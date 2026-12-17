@@ -638,6 +638,23 @@
       </div>
       <!-- ADMIN TAB 4: TRAINEE & EXAM RECORD MANAGEMENT -->
       <div id="adminTabTrainees" class="hidden space-y-4">
+        <!-- Progress Baseline Setting -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">📅 進度起算基準日（全體）</h3>
+            <p class="text-xs text-slate-500 mt-0.5">系統上線前已到職的客服，訓練期限改自基準日起算，不再一上線就大量逾期。未設定時維持以到職日起算；到職日晚於基準日的新人仍以到職日起算。個別學員可在下方名單設定專屬起算日覆寫全體基準日。</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">全體基準日</label>
+              <input id="progressBaselineDateInput" type="date" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-800" />
+            </div>
+            <button id="saveProgressBaselineBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-bold">儲存基準日</button>
+            <button id="clearProgressBaselineBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold">清除（回復到職日起算）</button>
+            <span id="progressBaselineStatusText" class="text-xs text-slate-600"></span>
+          </div>
+        </div>
+
         <!-- Create New Trainee Form -->
         <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
           <div>
@@ -910,6 +927,7 @@
       adminPassword: null, // 僅供舊版明文密碼遷移比對，遷移後清除
       adminPasswordHash: null,
       adminConfigLoaded: false,
+      progressBaselineDate: "", // 全體進度起算基準日（YYYY-MM-DD），空值=以到職日起算
       adminSessionFingerprint: null,
       isAdminAuthenticated: false,
       activeAdminTab: "ANALYTICS",
@@ -1059,6 +1077,10 @@
       adminNewTraineeHireDate: document.getElementById("adminNewTraineeHireDate"),
       adminNewTraineeMentor: document.getElementById("adminNewTraineeMentor"),
       adminCreateTraineeBtn: document.getElementById("adminCreateTraineeBtn"),
+      progressBaselineDateInput: document.getElementById("progressBaselineDateInput"),
+      saveProgressBaselineBtn: document.getElementById("saveProgressBaselineBtn"),
+      clearProgressBaselineBtn: document.getElementById("clearProgressBaselineBtn"),
+      progressBaselineStatusText: document.getElementById("progressBaselineStatusText"),
       adminTraineeCountBadge: document.getElementById("adminTraineeCountBadge"),
       adminTraineesListContainer: document.getElementById("adminTraineesListContainer"),
       adminRecordTraineeFilter: document.getElementById("adminRecordTraineeFilter"),
@@ -1083,6 +1105,82 @@
     function getTodayString() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    // ===== 進度起算基準日：全體基準日 + 逐人覆寫 =====
+    function isValidDateString(v) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ""))) return false;
+      const d = new Date(`${v}T00:00:00Z`);
+      return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
+    }
+    function formatTwDate(v) {
+      return isValidDateString(v) ? v.replaceAll("-", "/") : "未設定";
+    }
+    // 有效起算日 = max(學員個別起算日 || 全體基準日 || 到職日, 到職日)
+    // 新人到職日晚於基準日時以到職日為準，避免一入職就逾期；皆未設定回傳 ""
+    function effectiveProgressStartDate(t) {
+      if (!t) return "";
+      const hire = isValidDateString(t.hireDate) ? t.hireDate : "";
+      const base = (isValidDateString(t.progressStartDate) && t.progressStartDate)
+        || (isValidDateString(state.progressBaselineDate) && state.progressBaselineDate)
+        || hire;
+      if (!base) return "";
+      return hire && hire > base ? hire : base;
+    }
+    function progressStartSourceLabel(t) {
+      if (!t) return "";
+      const hire = isValidDateString(t.hireDate) ? t.hireDate : "";
+      if (isValidDateString(t.progressStartDate)) {
+        return hire && hire > t.progressStartDate
+          ? `個別起算日 ${formatTwDate(t.progressStartDate)}（到職較晚，以到職日 ${formatTwDate(hire)} 起算）`
+          : `個別起算日 ${formatTwDate(t.progressStartDate)}`;
+      }
+      if (isValidDateString(state.progressBaselineDate)) {
+        return hire && hire > state.progressBaselineDate
+          ? `全體基準日 ${formatTwDate(state.progressBaselineDate)}（到職較晚，以到職日 ${formatTwDate(hire)} 起算）`
+          : `全體基準日 ${formatTwDate(state.progressBaselineDate)}`;
+      }
+      return hire ? `到職日 ${formatTwDate(hire)}` : "未設定起算日";
+    }
+    // 自有效起算日起算的第幾天（起算日當天=第1天）；無起算日回傳 null，尚未起算回傳 <=0
+    function progressDayNumber(t, todayStr) {
+      const start = effectiveProgressStartDate(t);
+      if (!start) return null;
+      const today = isValidDateString(todayStr) ? todayStr : getTodayString();
+      return Math.floor((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1;
+    }
+    function renderProgressBaselineSetting() {
+      if (!els.progressBaselineDateInput) return;
+      if (document.activeElement !== els.progressBaselineDateInput) {
+        els.progressBaselineDateInput.value = isValidDateString(state.progressBaselineDate) ? state.progressBaselineDate : "";
+      }
+      els.progressBaselineStatusText.textContent = isValidDateString(state.progressBaselineDate)
+        ? `目前進度自 ${formatTwDate(state.progressBaselineDate)} 起算（個別覆寫者除外）`
+        : "目前未設定基準日，進度以各學員到職日起算";
+    }
+    async function saveProgressBaselineDate(value) {
+      if (!requireAdmin()) return;
+      if (value && !isValidDateString(value)) return showToast("基準日格式不正確，請選擇有效日期");
+      state.progressBaselineDate = value || "";
+      try {
+        if (state.progressBaselineDate) localStorage.setItem(`${APP_ID}_progressBaselineDate`, state.progressBaselineDate);
+        else localStorage.removeItem(`${APP_ID}_progressBaselineDate`);
+      } catch {}
+      renderProgressBaselineSetting();
+      if (state.activeView === "TRAINING") renderTrainingSummary();
+      if (state.activeView === "LEARNING") refreshV8();
+      if (!state.cloudReady || !state.db) return showToast("雲端尚未就緒，基準日已暫存本機");
+      try {
+        await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), {
+          progressBaselineDate: state.progressBaselineDate || deleteField(),
+          updatedAt: nowTimeString()
+        }, { merge: true });
+        showToast(state.progressBaselineDate ? `已儲存全體基準日 ${formatTwDate(state.progressBaselineDate)}` : "已清除基準日，回復以到職日起算");
+      } catch (err) {
+        console.error(err);
+        showToast("基準日雲端同步失敗，已暫存本機");
+      }
+      if (state.activeView === "ADMIN" && state.isAdminAuthenticated) renderAdminWorkspace();
     }
 
     function nowTimeString() {
@@ -1120,6 +1218,7 @@
             name: "新進客服專員 1",
             empId: "",
             hireDate: getTodayString(),
+            progressStartDate: "",
             mentor: "",
             entries: {},
             updatedAt: ""
@@ -1258,6 +1357,11 @@
         if (rawSubs) {
           state.submissions = JSON.parse(rawSubs) || {};
         }
+      } catch {}
+
+      try {
+        const savedBaseline = localStorage.getItem(`${APP_ID}_progressBaselineDate`) || "";
+        if (isValidDateString(savedBaseline)) state.progressBaselineDate = savedBaseline;
       } catch {}
 
       ensureDefaultTrainee();
@@ -1417,6 +1521,7 @@
                 name: data.name || "未命名學員",
                 empId: data.empId || "",
                 hireDate: data.hireDate || "",
+                progressStartDate: isValidDateString(data.progressStartDate) ? data.progressStartDate : "",
                 mentor: data.mentor || "",
                 entries: data.entries || {},
                 updatedAt: data.updatedAt || ""
@@ -1473,9 +1578,18 @@
         } else if (!state.adminPasswordHash) {
           state.adminPassword = null;
         }
+        state.progressBaselineDate = isValidDateString(data.progressBaselineDate) ? data.progressBaselineDate : "";
+        try {
+          if (state.progressBaselineDate) localStorage.setItem(`${APP_ID}_progressBaselineDate`, state.progressBaselineDate);
+          else localStorage.removeItem(`${APP_ID}_progressBaselineDate`);
+        } catch {}
         state.adminConfigLoaded = true;
         await refreshAdminSession();
         renderAdminLoginGate();
+        renderProgressBaselineSetting();
+        if (state.activeView === "TRAINING") renderTrainingSummary();
+        if (state.activeView === "LEARNING") refreshV8();
+        if (state.activeView === "ADMIN" && state.isAdminAuthenticated && ["TRAINEES", "V8", "REPORT_TRAINING"].includes(state.activeAdminTab)) renderAdminWorkspace();
       }, (err) => {
         console.error("adminConfig subscribe error:", err);
         renderAdminLoginGate();
@@ -1498,6 +1612,7 @@
           name: t.name,
           empId: t.empId || "",
           hireDate: t.hireDate,
+          progressStartDate: isValidDateString(t.progressStartDate) ? t.progressStartDate : "",
           mentor: t.mentor,
           entries: t.entries,
           updatedAt: t.updatedAt
@@ -1723,13 +1838,15 @@
       els.overallProgressBar.style.width = `${pct}%`;
       els.lastUpdatedText.textContent = t.updatedAt ? `更新：${t.updatedAt}` : "";
 
-      if (t.hireDate) {
-        const start = new Date(`${t.hireDate}T00:00:00`);
-        const now = new Date();
-        const diffDays = Math.floor((now - start) / 86400000) + 1;
-        els.tenureBadge.textContent = diffDays >= 1 ? `到職第 ${diffDays} 天` : `預計 ${t.hireDate} 到職`;
+      const progressDay = progressDayNumber(t);
+      if (progressDay !== null) {
+        els.tenureBadge.textContent = progressDay >= 1
+          ? `進度起算第 ${progressDay} 天（${progressStartSourceLabel(t)}）`
+          : `進度將自 ${formatTwDate(effectiveProgressStartDate(t))} 起算`;
+        els.tenureBadge.title = t.hireDate ? `到職日 ${formatTwDate(t.hireDate)}` : "";
       } else {
         els.tenureBadge.textContent = "尚未設定到職日";
+        els.tenureBadge.title = "";
       }
     }
 
@@ -2931,6 +3048,7 @@
         els.adminNewTraineeHireDate.value = getTodayString();
       }
 
+      renderProgressBaselineSetting();
       const traineesList = Object.values(state.trainees);
       els.adminTraineeCountBadge.textContent = `共 ${traineesList.length} 位學員`;
 
@@ -2952,17 +3070,19 @@
                 ${isCurrent ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold text-[10px]">目前選取中</span>` : ""}
               </div>
               <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5">
-                <span>到職日：${escapeHtml(tr.hireDate || "未設定")}</span>
+                <span>到職日：${escapeHtml(tr.hireDate ? formatTwDate(tr.hireDate) : "未設定")}</span>
+                <span>進度起算：${escapeHtml(progressStartSourceLabel(tr))}</span>
                 <span>小老師(負責人)：${escapeHtml(tr.mentor || "未設定")}</span>
                 <span>訓練進度：<strong class="text-emerald-700">${doneCount}/${TRAINING_ITEMS.length} (${pct}%)</strong></span>
                 <span>考試紀錄：<strong class="text-indigo-700">${examCount} 筆</strong></span>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-1.5 w-full sm:w-auto">
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-1.5 w-full sm:w-auto">
               <input data-admin-edit-name="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.name || "")}" placeholder="姓名／英文名" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
               <input data-admin-edit-emp="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.empId || "")}" placeholder="員工編號" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
-              <input data-admin-edit-hire="${escapeHtml(tr.id)}" type="date" value="${escapeHtml(tr.hireDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+              <input data-admin-edit-hire="${escapeHtml(tr.id)}" type="date" title="到職日" value="${escapeHtml(tr.hireDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+              <input data-admin-edit-progress-start="${escapeHtml(tr.id)}" type="date" title="個別進度起算日（清空回復全體基準日）" value="${escapeHtml(tr.progressStartDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
               <input data-admin-edit-mentor="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.mentor || "")}" placeholder="小老師" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
               <button type="button" data-admin-save-tr="${escapeHtml(tr.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold">儲存基本資料</button>
             </div>
@@ -3072,9 +3192,14 @@
           const q = (attr) => els.adminTraineesListContainer.querySelector(`input[data-admin-edit-${attr}="${CSS.escape(tr.id)}"]`)?.value.trim() || "";
           const name = q("name");
           if (!name) return showToast("學員姓名不可空白");
+          const hireDate = q("hire");
+          const progressStartDate = q("progress-start");
+          if (hireDate && !isValidDateString(hireDate)) return showToast("到職日格式不正確，請選擇有效日期");
+          if (progressStartDate && !isValidDateString(progressStartDate)) return showToast("個別起算日格式不正確，請選擇有效日期或清空");
           tr.name = name;
           tr.empId = q("emp");
-          tr.hireDate = q("hire");
+          tr.hireDate = hireDate;
+          tr.progressStartDate = progressStartDate;
           syncMentorAsOwner(tr, q("mentor"));
           tr.updatedAt = nowTimeString();
           saveLocalTrainees();
@@ -3082,7 +3207,7 @@
           if (state.cloudReady && state.db) {
             try {
               await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trainees", tr.id), {
-                name: tr.name, empId: tr.empId, hireDate: tr.hireDate, mentor: tr.mentor, entries: tr.entries, updatedAt: tr.updatedAt
+                name: tr.name, empId: tr.empId, hireDate: tr.hireDate, progressStartDate: tr.progressStartDate || "", mentor: tr.mentor, entries: tr.entries, updatedAt: tr.updatedAt
               }, { merge: true });
             } catch (err) {
               console.error(err);
@@ -3451,11 +3576,11 @@
 
     els.exportTrainingCsvBtn.addEventListener("click", () => {
       const t = getCurrentTrainee();
-      const rows = [["學員姓名/英文名", "員工編號", "到職日", "小老師(負責人)", "階段", "單元", "線上課程", "原編號", "訓練項目", "已完成", "完成日期", "負責人", "培訓複檢", "主任複檢"]];
+      const rows = [["學員姓名/英文名", "員工編號", "到職日", "進度起算", "小老師(負責人)", "階段", "單元", "線上課程", "原編號", "訓練項目", "已完成", "完成日期", "負責人", "培訓複檢", "主任複檢"]];
       TRAINING_ITEMS.forEach((it) => {
         const e = t.entries[it.id] || {};
         rows.push([
-          t.name || "", t.empId || "", t.hireDate || "", t.mentor || "",
+          t.name || "", t.empId || "", t.hireDate || "", progressStartSourceLabel(t), t.mentor || "",
           it.stageLabel, it.module, it.onlineCourse, it.origNum, it.item,
           e.checked ? "V" : "", e.doneDate || "", e.owner || t.mentor || "",
           e.trainerChecked ? "V" : "", e.directorChecked ? "V" : ""
@@ -3511,6 +3636,7 @@
         name: `新進客服專員 ${count}`,
         empId: "",
         hireDate: getTodayString(),
+        progressStartDate: "",
         mentor: prevMentor,
         entries: {},
         updatedAt: nowTimeString()
@@ -3690,6 +3816,19 @@
       renderAdminWorkspace();
     });
 
+    els.saveProgressBaselineBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
+      const value = els.progressBaselineDateInput.value.trim();
+      if (!value) return showToast("請先選擇基準日，或按「清除」回復到職日起算");
+      if (!isValidDateString(value)) return showToast("基準日格式不正確，請選擇有效日期");
+      await saveProgressBaselineDate(value);
+    });
+    els.clearProgressBaselineBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
+      els.progressBaselineDateInput.value = "";
+      await saveProgressBaselineDate("");
+    });
+
     els.adminCreateTraineeBtn.addEventListener("click", async () => {
       if (!requireAdmin()) return;
       const name = els.adminNewTraineeName.value.trim();
@@ -3708,6 +3847,7 @@
         name,
         empId,
         hireDate,
+        progressStartDate: "",
         mentor,
         entries: {},
         updatedAt: nowTimeString()
@@ -3886,7 +4026,7 @@
     const personal=kind=>recs(kind).filter(r=>r.traineeId===tid());
     const archived=id=>!!v8records['archive_'+id]?.archived;
     const people=()=>Object.values(state.trainees).filter(t=>!archived(t.id));
-    const days=t=>t.hireDate?Math.floor((Date.now()-new Date(t.hireDate+'T00:00:00').getTime())/86400000)+1:0;
+    const days=t=>{const d=progressDayNumber(t);return d===null?0:d;};
     const dueDays=i=>({W1:7,W2:14,W3:21,W4:28,W5_W6:42}[i.stage]||42);
     const todo=t=>TRAINING_ITEMS.filter(i=>!t.entries[i.id]?.checked);
     const overdue=t=>todo(t).filter(i=>days(t)>dueDays(i));
@@ -3899,25 +4039,89 @@
     const lines=xs=>xs.length?xs.join(''):'<p class="text-xs text-slate-500">目前沒有資料</p>';
     const line=(s,extra='')=>`<div class="border-b py-2 flex flex-wrap items-center justify-between gap-2 text-sm"><span>${h(s)}</span>${extra}</div>`;
     function wrongs(){return Object.values(state.submissions).filter(s=>s.traineeId===tid()).flatMap(s=>Object.entries(s.results||{}).filter(([k,r])=>r.isCorrect===false).map(([k,r])=>({q:state.examBank[s.examId]?.questions?.find(q=>q.id===k),s,k})));}
-    function renderV8(admin){const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
-    if(active==='dashboard'){b+=panel('全體教育訓練總覽',lines(people().map(p=>line(`${p.name}｜${pct(p)}%｜${days(p)?overdue(p).length?'🔴 逾期 '+overdue(p).length+' 項':'🟢 無逾期':'⚪ 未設定到職日'}｜待培訓 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.checked&&!p.entries[i.id]?.trainerChecked).length}｜待主任 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.trainerChecked&&!p.entries[i.id]?.directorChecked).length}`,btn('查看','select:'+p.id))))+`<p>待批改考卷：${Object.values(state.submissions).filter(s=>!s.essayGraded).length} 份</p>`);}
-    if(active==='schedule'||active==='today'){const plans=personal('plan').sort((a,b)=>a.date.localeCompare(b.date));b+=panel('學習排程', (admin?field('vdate','排程起始日','date',getTodayString())+field('vminutes','每天訓練分鐘','number','60')+field('vunit','每項預估分鐘','number','20')+btn('依未完成項目產生排程','generate'):'')+lines(plans.flatMap(p=>p.items.map(i=>line(`${p.date}｜${TRAINING_ITEMS.find(x=>x.id===i)?.item||i}｜${t.entries[i]?.checked?'完成':'待學習'}`))))+`<p class="text-xs">未排程項目：${todo(t).length}；逾期：${overdue(t).length}。排程按日曆日分配，休假須另行調整。</p>`);}
+
+    // Item pool + practice/cert/repeat practical modules
+    let poolQ='',poolSource='ALL',poolStage='ALL',poolUse='ALL';
+    const poolItems=()=>[
+      ...TRAINING_ITEMS.map(i=>({key:'T:'+i.id,source:'訓練進度',stage:i.stage,stageLabel:i.stageLabel,title:i.item,cat:i.module})),
+      ...recs('sop').map(r=>({key:'S:'+r.id,source:'SOP',stage:'',stageLabel:'SOP 知識中心',title:r.title,cat:'SOP V'+(r.version||'1.0')})),
+      ...recs('customItem').filter(r=>!r.deleted).map(r=>({key:'C:'+r.id,source:'自訂',stage:'',stageLabel:'自訂項目',title:r.title,cat:r.category||'自訂'}))
+    ];
+    const useOf=key=>v8records['itemuse_'+key]||{};
+    const poolFiltered=()=>poolItems().filter(i=>(poolSource==='ALL'||i.source===poolSource)&&(poolStage==='ALL'||i.stage===poolStage)&&(poolUse==='ALL'||(poolUse==='practice'&&useOf(i.key).practice)||(poolUse==='repeat'&&useOf(i.key).repeat)||(poolUse==='none'&&!useOf(i.key).practice&&!useOf(i.key).repeat))&&(!poolQ||(i.title+' '+i.cat+' '+i.stageLabel).toLowerCase().includes(poolQ.toLowerCase())));
+    const traineeName=id=>state.trainees[id]?.name||id||'—';
+    const dayDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);
+    const certState=r=>{if(!r.expiryDate)return{label:r.status||'未填到期日',cls:'bg-slate-100 text-slate-700'};const d=dayDiff(r.expiryDate,getTodayString());if(d<0)return{label:'🔴 已過期 '+(-d)+' 天',cls:'bg-red-100 text-red-800'};if(d<=30)return{label:'🟡 '+d+' 天內到期',cls:'bg-amber-100 text-amber-800'};return{label:'🟢 有效（剩 '+d+' 天）',cls:'bg-green-100 text-green-800'};};
+    const repeatDue=(r,done)=>done&&Number(r.cycle)>0?new Date(new Date(done+'T00:00:00').getTime()+Number(r.cycle)*86400000).toISOString().slice(0,10):(r.dueDate||r.date||'');
+    const repeatTargets=r=>r.traineeIds&&r.traineeIds!=='ALL'?people().filter(p=>r.traineeIds.includes(p.id)):people();
+    function repeatOverdue(){const out=[];for(const r of [...recs('repeatTask'),...recs('repeat')])for(const p of repeatTargets(r)){const done=v8records['repeatdone_'+r.id+'_'+p.id]?.date;const due=repeatDue(r,done);if(due&&getTodayString()>due&&(!done||Number(r.cycle)>0))out.push({r,p,due,done});}return out;}
+    function practiceFails(){const latest={};for(const r of recs('practice').sort((a,b)=>String(a.date||a.updatedAt||'').localeCompare(String(b.date||b.updatedAt||''))))latest[r.traineeId+'|'+(r.itemKey||r.title)]=r;return Object.values(latest).filter(r=>r.result==='不通過'||(r.result===undefined&&Number(r.score)<Number(r.pass)));}
+    function certAlerts(){return recs('cert').filter(r=>r.expiryDate&&dayDiff(r.expiryDate,getTodayString())<=30).sort((a,b)=>a.expiryDate.localeCompare(b.expiryDate));}
+    const badge=(txt,cls)=>`<span class="px-2 py-0.5 rounded-full text-xs font-bold ${cls}">${h(txt)}</span>`;
+    function dashboardAlerts(){const pf=practiceFails(),ca=certAlerts(),ro=repeatOverdue();const box=(title,items,tab)=>`<div class="border rounded-xl p-3"><div class="flex justify-between items-center"><b>${title}（${items.length}）</b>${btn('前往處理','A:'+tab)}</div>${items.length?lines(items.slice(0,10)):'<p class="text-xs text-green-700">目前無待辦</p>'}</div>`;
+      return `<div class="grid md:grid-cols-3 gap-3">${box('補考提醒',pf.map(r=>line(`${traineeName(r.traineeId)}｜${r.title}｜${r.date||''} 不通過`)),'practice')}${box('證照到期提醒',ca.map(r=>line(`${traineeName(r.traineeId)}｜${r.title}｜到期 ${r.expiryDate} ${certState(r).label}`)),'cert')}${box('複訓逾期',ro.map(x=>line(`${x.p.name}｜${x.r.title}｜截止 ${x.due}`)),'repeat')}</div>`;}
+    function poolPanel(){const list=poolFiltered();const sel=(id,opts,cur)=>`<select id="${id}" data-pool-filter="${id}" class="border rounded-lg p-2 text-sm">${opts.map(([v,l])=>`<option value="${h(v)}" ${cur===v?'selected':''}>${h(l)}</option>`).join('')}</select>`;
+      return panel('項目庫（勾選用途後，實務考核／定期複訓頁自動同步）',
+      `<div class="flex flex-wrap gap-2"><input id="vpoolq" placeholder="搜尋項目…" value="${h(poolQ)}" class="border rounded-lg p-2 text-sm flex-1 min-w-40">`
+      +sel('poolSource',[['ALL','全部來源'],['訓練進度','訓練進度'],['SOP','SOP'],['自訂','自訂']],poolSource)
+      +sel('poolStage',[['ALL','全部週次'],['W1','W1'],['W2','W2'],['W3','W3'],['W4','W4'],['W5_W6','W5-W6']],poolStage)
+      +sel('poolUse',[['ALL','全部用途'],['practice','已勾實務考核'],['repeat','已勾定期複訓'],['none','未勾選']],poolUse)+'</div>'
+      +`<div class="flex flex-wrap gap-2 items-center text-xs"><span>目前顯示 ${list.length} 項，批次套用到顯示項目：</span>${btn('全勾實務考核','poolBatch:practice:1')}${btn('取消實務考核','poolBatch:practice:0')}${btn('全勾定期複訓','poolBatch:repeat:1')}${btn('取消定期複訓','poolBatch:repeat:0')}</div>`
+      +`<div class="flex flex-wrap gap-2"><input id="vcustomtitle" placeholder="自訂項目名稱" class="border rounded-lg p-2 text-sm flex-1 min-w-40"><input id="vcustomcat" placeholder="分類（選填）" class="border rounded-lg p-2 text-sm">${btn('新增自訂項目','customSave')}</div>`
+      +`<div class="max-h-[520px] overflow-auto border rounded-xl">${lines(list.map(i=>{const u=useOf(i.key);return `<div class="border-b py-2 px-2 flex flex-wrap items-center gap-3 text-sm"><span class="flex-1 min-w-52"><b>${h(i.title)}</b><span class="block text-xs text-slate-500">${h(i.source)}｜${h(i.stageLabel)}｜${h(i.cat)}</span></span><label class="text-xs font-bold"><input type="checkbox" data-pool-use="practice" data-pool-key="${h(encodeURIComponent(i.key))}" ${u.practice?'checked':''}> 實務考核</label><label class="text-xs font-bold"><input type="checkbox" data-pool-use="repeat" data-pool-key="${h(encodeURIComponent(i.key))}" ${u.repeat?'checked':''}> 定期複訓</label>${i.source==='自訂'?btn('刪除','customDel:'+i.key.slice(2)):''}</div>`;}))}</div>`);}
+    const practiceRecordsHtml=list=>lines(list.slice().sort((a,b)=>String(b.date||b.updatedAt||'').localeCompare(String(a.date||a.updatedAt||''))).map(r=>{const pass=r.result?r.result==='通過':Number(r.score)>=Number(r.pass);const checks=Array.isArray(r.checks)&&r.checks.length?`｜檢核 ${r.checks.filter(c=>c.done).length}/${r.checks.length}`:'';return line(`${traineeName(r.traineeId)}｜${r.title}｜${r.date||''}｜${pass?'✅ 通過':'🔴 不通過（待補考）'}${r.score!==undefined&&r.result===undefined?'｜'+r.score+' 分':''}${checks}｜考核人 ${r.examiner||'主管'}${r.note?'｜'+r.note:''}`);}));
+    function practicePanel(admin){if(!admin)return panel('我的實務考核紀錄',practiceRecordsHtml(personal('practice')));
+      const items=poolItems().filter(i=>useOf(i.key).practice);
+      const defChecks=['流程步驟正確','應對話術正確','系統操作正確','態度與禮儀良好','完成後收尾確實'];
+      return panel('實務考核',`<p class="text-xs text-slate-500">項目來自項目庫勾選「實務考核」者（目前 ${items.length} 項）。${items.length?'':'請先到項目庫勾選。'}</p>`
+      +`<label class="block text-xs font-bold">客服<select id="vp_trainee" class="block w-full border rounded-lg p-2 mt-1">${people().map(p=>`<option value="${h(p.id)}" ${p.id===tid()?'selected':''}>${h(p.name)}（${h(p.empId||'')}）</option>`).join('')}</select></label>`
+      +`<label class="block text-xs font-bold">考核項目<select id="vp_item" class="block w-full border rounded-lg p-2 mt-1">${items.map(i=>`<option value="${h(encodeURIComponent(i.key))}">${h(i.title)}（${h(i.stageLabel)}）</option>`).join('')}</select></label>`
+      +`<div class="space-y-1"><p class="text-xs font-bold">檢核清單（文字可改，逐項打勾）</p>${defChecks.map(c=>`<div class="flex items-center gap-2"><input type="checkbox" class="vp-check-done w-5 h-5"><input class="vp-check-label border rounded-lg p-2 text-sm flex-1" value="${h(c)}"></div>`).join('')}${btn('＋新增檢核項','vpAddCheck')}</div>`
+      +`<div class="grid md:grid-cols-3 gap-2"><label class="block text-xs font-bold">結果<select id="vp_result" class="block w-full border rounded-lg p-2 mt-1"><option>通過</option><option>不通過</option></select></label>${field('vp_date','考核日期','date',getTodayString())}${field('vp_examiner','考核人','text','主管')}</div>`
+      +field('vp_note','評語')+btn('儲存考核紀錄','practiceSave2')
+      +`<h4 class="font-bold text-sm">考核紀錄（全體）</h4>`+practiceRecordsHtml(recs('practice')));}
+    function certPanel(admin){const list=(admin?recs('cert'):personal('cert')).slice().sort((a,b)=>String(a.expiryDate||'9999').localeCompare(String(b.expiryDate||'9999')));
+      const table=lines(list.map(r=>{const st=certState(r);return `<div class="border-b py-2 flex flex-wrap items-center justify-between gap-2 text-sm"><span>${h(traineeName(r.traineeId))}｜<b>${h(r.title)}</b>｜取得 ${h(r.issuedDate||'—')}｜到期 ${h(r.expiryDate||'—')}${r.note?'｜'+h(r.note):''}</span>${badge(st.label,st.cls)}</div>`;}));
+      if(!admin)return panel('我的資格認證',table);
+      return panel('資格認證（證照到期管理）',`<div class="grid md:grid-cols-2 gap-2"><label class="block text-xs font-bold">客服<select id="vc_trainee" class="block w-full border rounded-lg p-2 mt-1">${people().map(p=>`<option value="${h(p.id)}" ${p.id===tid()?'selected':''}>${h(p.name)}（${h(p.empId||'')}）</option>`).join('')}</select></label>`
+      +`<label class="block text-xs font-bold">證照名稱<input id="vc_title" placeholder="例：CPR/AED、消防安全、食品衛生" class="block w-full border rounded-lg p-2 mt-1"></label>`
+      +field('vc_issued','取得日','date')+field('vc_expiry','到期日','date')+field('vc_note','備註')+'</div>'
+      +btn('儲存證照','certSave2')+`<h4 class="font-bold text-sm">全體證照一覽（依到期日排序）</h4>`+table);}
+    function repeatPanel(admin){const tasks=recs('repeatTask'),legacy=recs('repeat');
+      const taskLine=r=>{const targets=repeatTargets(r);const doneCount=targets.filter(p=>v8records['repeatdone_'+r.id+'_'+p.id]).length;const myDone=v8records['repeatdone_'+r.id+'_'+tid()]?.date;const due=repeatDue(r,myDone);
+        if(admin){const od=targets.filter(p=>{const d=v8records['repeatdone_'+r.id+'_'+p.id]?.date;return getTodayString()>repeatDue(r,d)&&(!d||Number(r.cycle)>0);});return line(`${r.title}｜週期 ${r.cycle||0} 天｜截止 ${r.dueDate||r.date||''}｜完成 ${doneCount}/${targets.length}${od.length?'｜🔴 逾期：'+od.map(p=>p.name).join('、'):''}${r.examId?'｜連動考卷 '+r.examId:''}`);}
+        const overdueNow=due&&getTodayString()>due&&(!myDone||Number(r.cycle)>0);
+        return line(`${r.title}｜${myDone&&!Number(r.cycle)?'✅ 已完成 '+myDone:'截止 '+due+(overdueNow?' 🔴 已逾期':'')+(myDone?'｜上次完成 '+myDone:'')}`,(myDone&&!Number(r.cycle)?'':btn('完成確認','repeatDone:'+r.id))+(r.examId?btn('前往考試','goExam') :''));};
+      const visibleTasks=admin?tasks:tasks.filter(r=>repeatTargets(r).some(p=>p.id===tid()));
+      let body='';
+      if(admin){const items=poolItems().filter(i=>useOf(i.key).repeat);
+        body=`<p class="text-xs text-slate-500">項目來自項目庫勾選「定期複訓」者（目前 ${items.length} 項）。${items.length?'':'請先到項目庫勾選。'}</p>`
+        +`<label class="block text-xs font-bold">複訓項目<select id="vr_item" class="block w-full border rounded-lg p-2 mt-1">${items.map(i=>`<option value="${h(encodeURIComponent(i.key))}">${h(i.title)}（${h(i.stageLabel)}）</option>`).join('')}</select></label>`
+        +`<div class="grid md:grid-cols-2 gap-2">${field('vr_cycle','週期天數（0 為單次）','number','90')}${field('vr_start','起始日','date',getTodayString())}${field('vr_due','首次截止日','date',getTodayString())}`
+        +`<label class="block text-xs font-bold">對象<select id="vr_target" class="block w-full border rounded-lg p-2 mt-1"><option value="ALL">全體客服</option>${people().map(p=>`<option value="${h(p.id)}">${h(p.name)}</option>`).join('')}</select></label>`
+        +`<label class="block text-xs font-bold">連動小測驗（選填）<select id="vr_exam" class="block w-full border rounded-lg p-2 mt-1"><option value="">不連動，僅完成確認</option>${publishedExamIds().map(e=>`<option value="${h(e)}">${h(state.examBank[e]?.title||e)}</option>`).join('')}</select></label></div>`
+        +btn('發布複訓任務','repeatTaskSave');}
+      return panel('定期複訓',body+`<h4 class="font-bold text-sm">複訓任務</h4>`+lines(visibleTasks.map(taskLine))+(legacy.length?`<h4 class="font-bold text-sm">既有複訓（舊資料）</h4>`+lines(legacy.map(taskLine)):'') );}
+    function renderV8(admin){const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',pool:'項目庫',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',practice:'實務考核',cert:'資格認證',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
+    if(active==='dashboard'){b+=panel('全體教育訓練總覽',`<p class="text-xs text-slate-500">${isValidDateString(state.progressBaselineDate)?'進度自 '+formatTwDate(state.progressBaselineDate)+' 起算（全體基準日，個別覆寫者另有標示；到職較晚者以到職日起算）':'進度以各學員到職日起算（尚未設定全體基準日，可於主管後台學員管理設定）'}</p>`+lines(people().map(p=>line(`${p.name}｜${pct(p)}%｜${effectiveProgressStartDate(p)?overdue(p).length?'🔴 逾期 '+overdue(p).length+' 項':'🟢 無逾期':'⚪ 未設定起算日'}｜起算：${progressStartSourceLabel(p)}｜待培訓 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.checked&&!p.entries[i.id]?.trainerChecked).length}｜待主任 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.trainerChecked&&!p.entries[i.id]?.directorChecked).length}`,btn('查看','select:'+p.id)))) +dashboardAlerts()+`<p>待批改考卷：${Object.values(state.submissions).filter(s=>!s.essayGraded).length} 份</p>`);}
+    if(active==='schedule'||active==='today'){const plans=personal('plan').sort((a,b)=>a.date.localeCompare(b.date));b+=panel('學習排程', (admin?field('vdate','排程起始日','date',getTodayString())+field('vminutes','每天訓練分鐘','number','60')+field('vunit','每項預估分鐘','number','20')+btn('依未完成項目產生排程','generate'):'')+lines(plans.flatMap(p=>p.items.map(i=>line(`${p.date}｜${TRAINING_ITEMS.find(x=>x.id===i)?.item||i}｜${t.entries[i]?.checked?'完成':'待學習'}`))))+`<p class="text-xs">未排程項目：${todo(t).length}；逾期：${overdue(t).length}（${progressStartSourceLabel(t)}）。排程按日曆日分配，休假須另行調整。</p>`);}
     if(active==='sop'){b+=panel('SOP 知識中心',(admin?`<select id="vsopid" class="border rounded p-2 w-full"><option value="">新增 SOP</option>${recs('sop').map(r=>`<option value="${h(r.id)}">${h(r.title)}</option>`).join('')}</select>`+field('vtitle','名稱')+field('vversion','版本','text','1.0')+`<textarea id="vbody" placeholder="操作步驟及注意事項" class="border rounded p-2 w-full" rows="5"></textarea>`+field('vlink','教學文件／圖片／影片 HTTPS 連結')+btn('儲存 SOP','sopSave'):'')+field('vsearch','搜尋 SOP')+`<div id="vsoplist">${sopList('')}</div>`);}
     if(active==='notice'){b+=panel('SOP 公告及已讀確認',(admin?field('vtitle','公告標題')+`<textarea id="vbody" class="border rounded p-2 w-full" placeholder="公告內容"></textarea>`+btn('發布公告','noticeSave'):'')+lines(recs('notice').map(r=>`<div class="border rounded p-3"><b>${h(r.title)}</b><p class="whitespace-pre-wrap text-sm">${h(r.body)}</p>${admin?`<p class="text-xs">未讀：${h(people().filter(p=>!v8records['read_'+r.id+'_'+p.id]).map(p=>p.name).join('、')||'無')}</p>`:v8records['read_'+r.id+'_'+tid()]?'已讀':btn('確認已讀','read:'+r.id)}</div>`)));}
-    if(active==='practice'){b+=panel('實務操作評分',field('vtitle','考核項目')+field('vscore','分數 0–100','number','80')+field('vpass','及格標準','number','80')+field('vnote','評語')+btn('儲存考核','practiceSave')+lines(personal('practice').map(r=>line(`${r.title}｜${r.score} 分｜${r.score>=r.pass?'通過':'補強'}｜${r.note}`))));}
-    if(active==='cert'){b+=panel('獨立作業資格認證',field('vtitle','資格名稱')+`<select id="vstatus" class="border rounded p-2"><option>已認證</option><option>待認證</option><option>撤銷</option></select>`+btn('儲存資格','certSave')+lines(personal('cert').map(r=>line(r.title+'｜'+r.status))));}
-    if(active==='repeat'){b+=panel('定期複訓',(admin?field('vtitle','複訓主題')+field('vdate','截止日期','date',getTodayString())+field('vcycle','週期天數（0 為單次）','number','90')+btn('發布複訓','repeatSave'):'')+lines(recs('repeat').map(r=>{const done=v8records['repeatdone_'+r.id+'_'+tid()]?.date;const next=done&&r.cycle?new Date(new Date(done+'T00:00:00').getTime()+r.cycle*86400000).toISOString().slice(0,10):r.date;return line(`${r.title}｜${done&&!r.cycle?'已完成': '截止 '+next}｜${done?'上次 '+done:'未完成'}`,admin?'':btn('完成複訓','repeatDone:'+r.id));})));}
+    if(active==='pool'&&admin){b+=poolPanel();}
+    if(active==='practice'){b+=practicePanel(admin);}
+    if(active==='cert'){b+=certPanel(admin);}
+    if(active==='repeat'){b+=repeatPanel(admin);}
     if(active==='wrong'){b+=panel('個人錯題與補強',lines(wrongs().map(({q,s,k})=>line(`${s.examId}｜${q?.question||k}｜${q?.explanation||'請向主管確認原題版本'}`))));}
     if(active==='mock'){b+=panel('模擬考試（不計入正式成績）',publishedExamIds().map(e=>btn(e,'mock:'+e)).join(' ')+'<div id="vmock"></div>');}
-    if(active==='growth'){b+=panel('個人成長報告',`<p>整體訓練：${pct(t)}%</p>`+lines(STAGES.filter(s=>s.id!=='ALL').map(s=>{const a=TRAINING_ITEMS.filter(i=>i.stage===s.id),n=a.filter(i=>t.entries[i.id]?.checked).length;return line(`${s.label}｜${n}/${a.length}`,`<progress max="${a.length||1}" value="${n}"></progress>`)}))+lines(personal('practice').map(r=>line(`${r.title}｜${r.score} 分`)))+lines(personal('cert').map(r=>line(`${r.title}｜${r.status}`)))+btn('匯出個人成果','report'));}
+    if(active==='growth'){b+=panel('個人成長報告',`<p>整體訓練：${pct(t)}%</p>`+lines(STAGES.filter(s=>s.id!=='ALL').map(s=>{const a=TRAINING_ITEMS.filter(i=>i.stage===s.id),n=a.filter(i=>t.entries[i.id]?.checked).length;return line(`${s.label}｜${n}/${a.length}`,`<progress max="${a.length||1}" value="${n}"></progress>`)}))+lines(personal('practice').map(r=>line(`${r.title}｜${r.result||(r.score+' 分')}`)))+lines(personal('cert').map(r=>line(`${r.title}｜${r.status}`)))+btn('匯出個人成果','report'));}
     if(active==='archive'){b+=panel('封存及備份',lines(Object.values(state.trainees).map(p=>line(`${p.name}｜${archived(p.id)?'已封存':'使用中'}`,btn(archived(p.id)?'恢復':'封存','archive:'+p.id))))+btn('下載 JSON 備份','backup')+'<p class="text-xs">封存只影響 V8 總覽，不會刪除原始資料。備份包含員工資料，請妥善保存；還原須由管理者確認後執行。</p>');}
     if(active==='audit'){b+=panel('V8 異動紀錄',lines(recs('audit').sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100).map(r=>line(`${r.at}｜${r.actor}｜${r.action}｜${r.target}`))));}
     root.innerHTML=b;}
     function sopList(q){return lines(recs('sop').filter(r=>(r.title+' '+r.body).toLowerCase().includes(q.toLowerCase())).map(r=>`<div class="border rounded p-3"><b>${h(r.title)} V${h(r.version)}</b><p class="whitespace-pre-wrap text-sm">${h(r.body)}</p>${/^https:\/\//i.test(r.link||'')?`<a class="text-blue-700 underline" target="_blank" rel="noopener noreferrer" href="${h(r.link)}">開啟教學附件</a>`:''}</div>`));}
     function exportV8(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-    document.addEventListener('input',e=>{if(e.target.id==='vsearch')v8el('vsoplist').innerHTML=sopList(e.target.value);});
-    document.addEventListener('change',e=>{if(e.target.id==='vsopid'){const r=v8records[e.target.value]||{};for(const [k,v] of Object.entries({vtitle:r.title,vversion:r.version,vbody:r.body,vlink:r.link}))v8el(k).value=v||'';}});
-    document.addEventListener('click',async e=>{const a=e.target.closest('[data-v8]')?.dataset.v8;if(!a)return;const [op,id]=a.split(':');try{if(op==='A'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');v8admin=id;renderV8(true);return;}if(op==='U'){v8tab=id;renderV8(false);return;}if(op==='select'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');state.activeTraineeId=id;renderHeaderAndShared();renderV8(true);return;}const title=val('vtitle'),date=val('vdate');if(['sopSave','noticeSave','practiceSave','certSave','repeatSave'].includes(op)&&!title)throw Error('請輸入名稱');
+    document.addEventListener('input',e=>{if(e.target.id==='vsearch')v8el('vsoplist').innerHTML=sopList(e.target.value);if(e.target.id==='vpoolq'){poolQ=e.target.value;const pos=e.target.selectionStart;renderV8(true);const q=v8el('vpoolq');if(q){q.focus();q.setSelectionRange(pos,pos);}}});
+    document.addEventListener('change',async e=>{if(e.target.dataset.poolFilter){if(e.target.id==='poolSource')poolSource=e.target.value;if(e.target.id==='poolStage')poolStage=e.target.value;if(e.target.id==='poolUse')poolUse=e.target.value;renderV8(true);return;}if(e.target.dataset.poolUse){try{if(!state.isAdminAuthenticated)throw Error('需要主管登入');const key=decodeURIComponent(e.target.dataset.poolKey),cur=useOf(key);await v8save('itemuse_'+key,{kind:'itemUse',itemKey:key,practice:e.target.dataset.poolUse==='practice'?e.target.checked:!!cur.practice,repeat:e.target.dataset.poolUse==='repeat'?e.target.checked:!!cur.repeat});}catch(err){showToast(err.message||String(err));renderV8(true);}return;}if(e.target.id==='vsopid'){const r=v8records[e.target.value]||{};for(const [k,v] of Object.entries({vtitle:r.title,vversion:r.version,vbody:r.body,vlink:r.link}))v8el(k).value=v||'';}});
+    document.addEventListener('click',async e=>{const a=e.target.closest('[data-v8]')?.dataset.v8;if(!a)return;const ci=a.indexOf(':');const op=ci<0?a:a.slice(0,ci),id=ci<0?'':a.slice(ci+1);try{if(op==='A'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');v8admin=id;renderV8(true);return;}if(op==='U'){v8tab=id;renderV8(false);return;}if(op==='select'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');state.activeTraineeId=id;renderHeaderAndShared();renderV8(true);return;}const title=val('vtitle'),date=val('vdate');if(['sopSave','noticeSave','practiceSave','certSave','repeatSave'].includes(op)&&!title)throw Error('請輸入名稱');
     if(op==='generate'){const m=Number(val('vminutes')),u=Number(val('vunit'));if(!date||!Number.isFinite(m)||!Number.isFinite(u)||u<1||m<u)throw Error('請確認日期及分鐘數');const n=Math.floor(m/u),items=todo(getCurrentTrainee()).sort((a,b)=>dueDays(a)-dueDays(b));for(let j=0;j<items.length;j+=n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+Math.floor(j/n));const day=d.toISOString().slice(0,10);await v8save('plan_'+tid()+'_'+day,{kind:'plan',traineeId:tid(),date:day,items:items.slice(j,j+n).map(i=>i.id)});}}
     if(op==='sopSave'){const link=val('vlink');if(link&&!/^https:\/\//i.test(link))throw Error('附件需為 HTTPS 連結');await v8save(val('vsopid')||uid(),{kind:'sop',title,version:val('vversion')||'1.0',body:val('vbody'),link});}
     if(op==='noticeSave')await v8save(uid(),{kind:'notice',title,body:val('vbody')});
@@ -3926,6 +4130,15 @@
     if(op==='certSave')await v8save('cert_'+tid()+'_'+encodeURIComponent(title),{kind:'cert',traineeId:tid(),title,status:val('vstatus')});
     if(op==='repeatSave'){const cycle=Number(val('vcycle'));if(!date||!Number.isInteger(cycle)||cycle<0)throw Error('請確認日期及週期');await v8save(uid(),{kind:'repeat',title,date,cycle});}
     if(op==='repeatDone')await v8save('repeatdone_'+id+'_'+tid(),{kind:'repeatdone',traineeId:tid(),date:getTodayString()},false);
+
+    if(op==='customSave'){const ct=val('vcustomtitle');if(!ct)throw Error('請輸入自訂項目名稱');await v8save(uid(),{kind:'customItem',title:ct,category:val('vcustomcat')});renderV8(true);}
+    if(op==='customDel'){await v8save(id,{kind:'customItemDeleted',deleted:true});renderV8(true);}
+    if(op==='poolBatch'){const [use,on]=id.split(':');for(const i of poolFiltered()){const cur=useOf(i.key);await v8save('itemuse_'+i.key,{kind:'itemUse',itemKey:i.key,practice:use==='practice'?on==='1':!!cur.practice,repeat:use==='repeat'?on==='1':!!cur.repeat});}renderV8(true);}
+    if(op==='vpAddCheck'){const d=document.createElement('div');d.className='flex items-center gap-2';d.innerHTML='<input type="checkbox" class="vp-check-done w-5 h-5"><input class="vp-check-label border rounded-lg p-2 text-sm flex-1" placeholder="檢核項">';e.target.closest('[data-v8]').before(d);return;}
+    if(op==='practiceSave2'){const key=decodeURIComponent(val('vp_item')||'');const item=poolItems().find(i=>i.key===key);if(!item)throw Error('請先在項目庫勾選實務考核項目');const labels=[...document.querySelectorAll('.vp-check-label')],dones=[...document.querySelectorAll('.vp-check-done')];const checks=labels.map((el,i)=>({label:el.value.trim(),done:!!dones[i]?.checked})).filter(c=>c.label);await v8save(uid(),{kind:'practice',traineeId:val('vp_trainee'),itemKey:key,title:item.title,checks,result:val('vp_result'),date:val('vp_date')||getTodayString(),examiner:val('vp_examiner')||'主管',note:val('vp_note')});renderV8(true);}
+    if(op==='certSave2'){const ct=val('vc_title');if(!ct)throw Error('請輸入證照名稱');await v8save(uid(),{kind:'cert',traineeId:val('vc_trainee'),title:ct,status:'已認證',issuedDate:val('vc_issued'),expiryDate:val('vc_expiry'),note:val('vc_note')});renderV8(true);}
+    if(op==='repeatTaskSave'){const key=decodeURIComponent(val('vr_item')||'');const item=poolItems().find(i=>i.key===key);if(!item)throw Error('請先在項目庫勾選定期複訓項目');const cycle=Number(val('vr_cycle'));if(!val('vr_due')||!Number.isInteger(cycle)||cycle<0)throw Error('請確認截止日及週期');const target=val('vr_target');await v8save(uid(),{kind:'repeatTask',itemKey:key,title:item.title,cycle,startDate:val('vr_start'),dueDate:val('vr_due'),traineeIds:target==='ALL'?'ALL':[target],examId:val('vr_exam')});renderV8(true);}
+    if(op==='goExam'){switchView('EXAM');return;}
     if(op==='archive')await v8save('archive_'+id,{kind:'archive',traineeId:id,archived:!archived(id)});
     if(op==='backup'&&state.isAdminAuthenticated)exportV8('WG-backup.json',{trainees:state.trainees,examBank:state.examBank,submissions:state.submissions,catalog:catalogData(),v8records});
     if(op==='report')exportV8('WG-personal-report.json',{trainee:getCurrentTrainee(),completion:pct(getCurrentTrainee()),practice:personal('practice'),certificates:personal('cert'),exams:Object.values(state.submissions).filter(s=>s.traineeId===tid())});
@@ -3950,7 +4163,7 @@
       const pending=items.filter(i=>e(i).checked&&!e(i).trainerChecked).length, director=items.filter(i=>e(i).trainerChecked&&!e(i).directorChecked).length;
       return {n,l,c,d,pending,director,unlearned:n-l};
     }
-    function rDay(t){if(!t.hireDate)return null;const a=Date.parse(rDate()+"T00:00:00Z"),b=Date.parse(t.hireDate+"T00:00:00Z");return Number.isFinite(b)?Math.floor((a-b)/86400000)+1:null;}
+    function rDay(t){return progressDayNumber(t,rDate());}
     const rDue=i=>({W1:7,W2:14,W3:21,W4:28,W5_W6:42}[i.stage]||42);
     function rPass(s){
       if(!s.essayGraded)return "待批改";
@@ -3974,12 +4187,12 @@
       const doc={title:"客服教育訓練進度報告",meta:"報表日期："+rDate()+"｜範圍："+(STAGES.find(x=>x.id===reportState.stage)?.label||"全部")+"｜依目前啟用訓練項目統計；進度為即時狀態，非歷史快照",blocks:[]};
       const head=["姓名／員編","目前待學階段","學習","培訓複檢","主任複檢","尚未學習","待培訓","待主任","逾期未學"];
       const summary=list.map(t=>{const s=rStats(t,items),day=rDay(t),first=STAGES.slice(1).find(st=>TRAINING_ITEMS.some(i=>i.stage===st.id&&!t.entries?.[i.id]?.checked));
-        return [t.name+" / "+(t.empId||"—"),first?.label||"學習已完成（不等於結訓）",s.l+"/"+s.n+" "+rPercent(s.l,s.n),s.c+"/"+s.n+" "+rPercent(s.c,s.n),s.d+"/"+s.n+" "+rPercent(s.d,s.n),s.unlearned,s.pending,s.director,day===null?"未填到職日":items.filter(i=>day>rDue(i)&&!t.entries?.[i.id]?.checked).length];});
+        return [t.name+" / "+(t.empId||"—"),first?.label||"學習已完成（不等於結訓）",s.l+"/"+s.n+" "+rPercent(s.l,s.n),s.c+"/"+s.n+" "+rPercent(s.c,s.n),s.d+"/"+s.n+" "+rPercent(s.d,s.n),s.unlearned,s.pending,s.director,day===null?"未設定起算日":items.filter(i=>day>rDue(i)&&!t.entries?.[i.id]?.checked).length];});
       doc.blocks.push(rBlock("全體／選定員工總覽",[head,...summary]));
-      doc.blocks.push(rBlock("統計說明", [["到職日起算之日曆天數：W1 7天、W2 14天、W3 21天、W4 28天、W5–W6 42天。未納入休假或延期；逾期僅供提醒。完成率以目前選定且未停用的訓練項目為分母。"]]));
+      doc.blocks.push(rBlock("統計說明", [["進度起算日曆天數：W1 7天、W2 14天、W3 21天、W4 28天、W5–W6 42天。有效起算日為學員個別起算日、全體基準日、到職日依序取用，且不早於到職日"+(isValidDateString(state.progressBaselineDate)?"；目前全體基準日為 "+formatTwDate(state.progressBaselineDate):"；目前未設定全體基準日")+"。未納入休假或延期；逾期僅供提醒。完成率以目前選定且未停用的訓練項目為分母。"]]));
       for(const t of list){
         const s=rStats(t,items),attempts=rSubs().filter(x=>x.traineeId===t.id);
-        doc.blocks.push(rBlock("個人｜"+t.name,[["員編",t.empId||"—","到職日",t.hireDate||"—","小老師",t.mentor||"—"],["學習",s.l+"/"+s.n+" "+rPercent(s.l,s.n),"培訓",s.c+"/"+s.n+" "+rPercent(s.c,s.n),"主任",s.d+"/"+s.n+" "+rPercent(s.d,s.n)],["待處理","未學 "+s.unlearned+"；待培訓 "+s.pending+"；待主任 "+s.director]]));
+        doc.blocks.push(rBlock("個人｜"+t.name,[["員編",t.empId||"—","到職日",t.hireDate?formatTwDate(t.hireDate):"—","進度起算",progressStartSourceLabel(t),"小老師",t.mentor||"—"],["學習",s.l+"/"+s.n+" "+rPercent(s.l,s.n),"培訓",s.c+"/"+s.n+" "+rPercent(s.c,s.n),"主任",s.d+"/"+s.n+" "+rPercent(s.d,s.n)],["待處理","未學 "+s.unlearned+"；待培訓 "+s.pending+"；待主任 "+s.director]]));
         doc.blocks.push(rBlock("階段進度｜"+t.name,[["階段","學習","培訓複檢","主任複檢","待學習","待培訓","待主任"],...STAGES.slice(1).filter(st=>reportState.stage==="ALL"||st.id===reportState.stage).map(st=>{const q=rStats(t,items.filter(i=>i.stage===st.id));return [st.label,q.l+"/"+q.n+" "+rPercent(q.l,q.n),q.c+"/"+q.n+" "+rPercent(q.c,q.n),q.d+"/"+q.n+" "+rPercent(q.d,q.n),q.unlearned,q.pending,q.director];})]));
         doc.blocks.push(rBlock("單元進度｜"+t.name,[["單元","學習","培訓","主任"],...MODULES_META.filter(m=>items.some(i=>i.modId===m.id)).map(m=>{const q=rStats(t,items.filter(i=>i.modId===m.id));return [m.title,q.l+"/"+q.n,q.c+"/"+q.n,q.d+"/"+q.n];})]));
         doc.blocks.push(rBlock("歷次考試｜"+t.name,[["考卷","交卷時間","次數","成績","狀態"],...attempts.map(a=>[rTitle(a),a.submittedAt||"—",rAttempt(a),rScore(a),rPass(a)])]));
