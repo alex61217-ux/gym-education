@@ -62,25 +62,25 @@
         <div class="sm:col-span-3 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="traineeSelect" class="text-[11px] font-semibold text-amber-300/90 shrink-0">學員檔案</label>
           <select id="traineeSelect" class="w-full bg-slate-900 text-xs font-bold text-white focus:outline-none"></select>
-          <button id="newTraineeBtn" type="button" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold shrink-0">
+          <button id="newTraineeBtn" type="button" class="hidden px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold shrink-0" aria-hidden="true" tabindex="-1">
             ＋新增
           </button>
         </div>
         <div class="sm:col-span-3 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="traineeNameInput" class="text-[11px] font-semibold text-slate-400 shrink-0">姓名／英文名</label>
-          <input id="traineeNameInput" type="text" placeholder="輸入英文名字或姓名..." class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="traineeNameInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="empIdInput" class="text-[11px] font-semibold text-slate-400 shrink-0">員工編號</label>
-          <input id="empIdInput" type="text" placeholder="輸入員編..." class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="empIdInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="hireDateInput" class="text-[11px] font-semibold text-slate-400 shrink-0">到職日</label>
-          <input id="hireDateInput" type="date" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="hireDateInput" type="date" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="mentorInput" class="text-[11px] font-semibold text-slate-400 shrink-0">小老師(負責人)</label>
-          <input id="mentorInput" type="text" placeholder="小老師=負責人..." class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="mentorInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
       </div>
     </div>
@@ -111,7 +111,7 @@
           <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-black">📋</div>
           <h3 class="text-base font-bold text-slate-900">進度表介面（訓練實時進度表）</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            進入後可輸入<strong>英文名字</strong>與<strong>小老師名字</strong>並直接帶入；系統預設「<strong>小老師＝負責人</strong>」，自動填入負責人欄位並追蹤 W1～W5-W6 訓練與複檢進度。
+            選擇學員檔案後即可追蹤 W1～W5-W6 訓練與複檢進度；學員基本資料由主管於後台維護。
           </p>
         </div>
         <button id="portalGoTrainingBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition">
@@ -125,7 +125,7 @@
           <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-black">✍️</div>
           <h3 class="text-base font-bold text-slate-900">考試介面（客服即時考核）</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            點擊進入後先填寫<strong>英文名字</strong>、<strong>員工編號</strong>與<strong>考試項目</strong>（W5、W6 為獨立考卷），確認開始後才啟動倒數計時，並自動帶入姓名與員工編號欄。
+            選擇學員檔案與<strong>考試項目</strong>後開始測驗，確認開始後才啟動倒數計時。
           </p>
         </div>
         <button id="portalGoExamBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
@@ -156,20 +156,20 @@
     <!-- Quick English Name & Mentor(=Owner) Direct Apply Bar -->
     <div class="bg-amber-50/90 border border-amber-300/80 rounded-xl px-3.5 py-3 shadow-2xs space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-1">
-        <span class="text-xs font-bold text-amber-950">⚡ 進度表快速帶入：輸入英文名字與小老師（小老師＝負責人，自動同步帶入）</span>
-        <span class="text-[11px] text-amber-800">填入後按「直接帶入進度表」或直接離開欄位即自動套用</span>
+        <span class="text-xs font-bold text-amber-950">學員基本資料（僅供檢視，修改請至主管後台）</span>
+        <span class="text-[11px] text-amber-800">員工僅能選擇學員檔案，姓名與小老師由主管維護</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
         <div class="sm:col-span-5 flex items-center gap-2 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5">
           <label for="quickEngNameInput" class="text-xs font-bold text-slate-700 shrink-0">英文名字</label>
-          <input id="quickEngNameInput" type="text" placeholder="例如：Eric / Chloe..." class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
+          <input id="quickEngNameInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
         </div>
         <div class="sm:col-span-5 flex items-center gap-2 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5">
           <label for="quickMentorOwnerInput" class="text-xs font-bold text-slate-700 shrink-0">小老師（＝負責人）</label>
-          <input id="quickMentorOwnerInput" type="text" placeholder="輸入小老師名字（自動帶入負責人）..." class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
+          <input id="quickMentorOwnerInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center">
-          <button id="applyTrainingQuickBtn" type="button" class="w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition">
+          <button id="applyTrainingQuickBtn" type="button" class="hidden w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition" aria-hidden="true" tabindex="-1">
             直接帶入
           </button>
         </div>
@@ -251,7 +251,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">新進客服階段進度考核中心</h2>
-          <p class="text-xs text-slate-500 mt-0.5">請先填寫英文名字、員工編號與選擇考試項目（W5、W6 為獨立考卷）；點擊「開始測驗」後才開始計時，並自動帶入姓名與員工編號欄。</p>
+          <p class="text-xs text-slate-500 mt-0.5">請先在上方選擇學員檔案並選擇考試項目；姓名與員工編號由主管後台維護，點擊「開始測驗」後才開始計時。</p>
         </div>
         <div class="text-xs bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg font-medium">
           目前應考人：<strong id="examCurrentTraineeLabel">新進客服專員 1</strong>
@@ -260,16 +260,16 @@
 
       <!-- Pre-Exam Info & Exam Item Picker -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-        <div class="text-xs font-bold text-slate-800">1. 填寫應考人基本資料與考試項目（開始後才開始計時）</div>
+        <div class="text-xs font-bold text-slate-800">1. 確認應考人基本資料與考試項目（開始後才開始計時）</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="examEnglishNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">英文名字 <span class="text-rose-600">*</span></label>
-            <input id="examEnglishNameInput" type="text" placeholder="請輸入英文名字（如：Alex）"
+            <input id="examEnglishNameInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true"
               class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
           </div>
           <div>
             <label for="examEmpIdInput" class="block text-[11px] font-bold text-slate-700 mb-1">員工編號 <span class="text-rose-600">*</span></label>
-            <input id="examEmpIdInput" type="text" placeholder="請輸入員工編號（如：WG00123）"
+            <input id="examEmpIdInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true"
               class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
           </div>
           <div>
@@ -286,7 +286,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span class="text-[11px] text-slate-500">資料將直接帶入上方「姓名／英文名」與「員工編號」欄位，並於點擊開始後起算時間。</span>
+          <span class="text-[11px] text-slate-500">姓名與員工編號取自所選學員檔案；如資料有誤，請洽主管於後台修正。</span>
           <button id="startSelectedExamBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
             確認資料並開始計時測驗 →
           </button>
@@ -398,12 +398,15 @@
         <input
           id="adminPasswordInput"
           type="password"
-          placeholder="輸入密碼..."
+          placeholder="輸入密碼..." autocomplete="current-password"
           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
         />
-        <p id="adminDefaultHint" class="text-[11px] text-slate-400">
-          預設初始密碼為 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700 font-bold">wg8888</code>（登入後可於後台自訂密碼，更新系統不會清除已登入狀態與密碼）。
-        </p>
+        <div id="adminSetupConfirmWrap" class="hidden space-y-2">
+          <label for="adminPasswordConfirmInput" class="block text-xs font-semibold text-slate-700">再次確認新密碼</label>
+          <input id="adminPasswordConfirmInput" type="password" placeholder="再次輸入新密碼..." autocomplete="new-password"
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900" />
+        </div>
+        <p id="adminDefaultHint" class="text-[11px] text-slate-400">主管功能僅供主管本人使用。員工不需登入即可使用進度表、考試與學習中心。</p>
       </div>
       <button id="adminLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-sm font-bold transition">
         驗證並進入主管後台
@@ -645,12 +648,12 @@
           <div>
             <h3 class="text-sm font-bold text-slate-900">主管後台密碼管理</h3>
             <p class="text-xs text-slate-500 mt-1">
-              您設定的新密碼會同步儲存於雲端資料庫與本機持久化儲存區；未來更新網頁程式或重新整理瀏覽器，<strong>皆不會清除已登入的主管狀態與自訂密碼</strong>。
+              新密碼會以雜湊形式同步儲存於雲端；變更密碼後，其他裝置的舊主管登入狀態將失效，需以新密碼重新登入。
             </p>
           </div>
           <div class="space-y-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">設定新的主管密碼（至少 4 碼）</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">設定新的主管密碼（至少 8 碼）</label>
               <input id="newAdminPwdInput" type="password" placeholder="請輸入新密碼..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs" />
             </div>
             <div>
@@ -687,12 +690,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, deleteField, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const APP_ID = "wg-banqiao-cs-platform";
     const ADMIN_AUTH_STORAGE_KEY = "wg_banqiao_admin_session_v1";
     const ADMIN_PWD_STORAGE_KEY = "wg_banqiao_admin_pwd_v1";
-    const DEFAULT_ADMIN_PWD = "wg8888";
     const BASE_EXAM_IDS = ["W1", "W2", "W3", "W4", "W5", "W6"];
     const EXAM_IDS = [...BASE_EXAM_IDS];
     let examCloudReady = false;
@@ -850,8 +852,11 @@
       lastResultSubId: null,
       onlyWrongReview: false,
 
-      // Admin state
-      adminPassword: DEFAULT_ADMIN_PWD,
+      // Admin state（不含任何預設密碼；密碼由主管首次設定，雲端僅存雜湊）
+      adminPassword: null, // 僅供舊版明文密碼遷移比對，遷移後清除
+      adminPasswordHash: null,
+      adminConfigLoaded: false,
+      adminSessionFingerprint: null,
       isAdminAuthenticated: false,
       activeAdminTab: "ANALYTICS",
       editorExamId: "W1",
@@ -945,6 +950,10 @@
       // Admin els
       adminLoginGate: document.getElementById("adminLoginGate"),
       adminPasswordInput: document.getElementById("adminPasswordInput"),
+      adminPasswordConfirmInput: document.getElementById("adminPasswordConfirmInput"),
+      adminSetupConfirmWrap: document.getElementById("adminSetupConfirmWrap"),
+      adminDefaultHint: document.getElementById("adminDefaultHint"),
+
       adminLoginBtn: document.getElementById("adminLoginBtn"),
       adminWorkspace: document.getElementById("adminWorkspace"),
       exportAllResultsCsvBtn: document.getElementById("exportAllResultsCsvBtn"),
@@ -1064,15 +1073,87 @@
       });
     }
 
+
+    // ===== 主管密碼：無預設密碼，首次由主管設定；雲端僅存 SHA-256 雜湊 =====
+    async function hashAdminPassword(pwd) {
+      const data = new TextEncoder().encode("wg-admin-v2:" + pwd);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    function adminPasswordConfigured() {
+      return Boolean(state.adminPasswordHash || state.adminPassword);
+    }
+    async function refreshAdminSession() {
+      let valid = false;
+      if (state.adminSessionFingerprint) {
+        if (state.adminPasswordHash) valid = state.adminSessionFingerprint === state.adminPasswordHash;
+        else if (state.adminPassword) valid = state.adminSessionFingerprint === await hashAdminPassword(state.adminPassword);
+      }
+      const changed = state.isAdminAuthenticated !== valid;
+      state.isAdminAuthenticated = valid;
+      if (!valid && state.adminSessionFingerprint && adminPasswordConfigured()) {
+        state.adminSessionFingerprint = null;
+        try { localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY); } catch {}
+      }
+      if (changed) {
+        renderHeaderAndShared();
+        if (state.activeView === "ADMIN") renderAdminView();
+      }
+      return valid;
+    }
+    function renderAdminLoginGate() {
+      if (!els.adminLoginBtn) return;
+      const configured = adminPasswordConfigured();
+      const setupMode = state.adminConfigLoaded && !configured;
+      const loadingMode = !state.adminConfigLoaded && !configured;
+      els.adminSetupConfirmWrap.classList.toggle("hidden", !setupMode);
+      els.adminLoginBtn.disabled = loadingMode;
+      els.adminLoginBtn.textContent = setupMode ? "設定主管密碼並進入後台" : loadingMode ? "正在確認主管密碼設定…" : "驗證並進入主管後台";
+      els.adminDefaultHint.textContent = setupMode
+        ? "尚未設定主管密碼。請由主管本人立即設定至少 8 碼的密碼；設定完成後，主管功能僅能以此密碼開啟。"
+        : loadingMode
+          ? "正在向雲端確認主管密碼設定，請稍候…"
+          : "主管功能僅供主管本人使用。員工不需登入即可使用進度表、考試與學習中心。";
+    }
+    async function saveAdminPasswordHash(hash) {
+      state.adminPasswordHash = hash;
+      state.adminPassword = null;
+      state.adminSessionFingerprint = hash;
+      state.isAdminAuthenticated = true;
+      try {
+        localStorage.setItem(ADMIN_PWD_STORAGE_KEY, "sha256:" + hash);
+        localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "v2:" + hash);
+      } catch {}
+      if (state.cloudReady && state.db) {
+        await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), {
+          adminPasswordHash: hash,
+          adminPassword: deleteField(),
+          updatedAt: nowTimeString()
+        }, { merge: true });
+      }
+    }
+    function requireAdmin() {
+      if (state.isAdminAuthenticated) return true;
+      showToast("此功能僅供主管使用，請先登入主管後台");
+      return false;
+    }
+
     function loadPersistentState() {
       try {
-        const savedPwd = localStorage.getItem(ADMIN_PWD_STORAGE_KEY);
-        if (savedPwd && savedPwd.trim().length >= 4) {
-          state.adminPassword = savedPwd.trim();
+        const savedPwd = localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || "";
+        if (savedPwd.startsWith("sha256:") && savedPwd.length > 20) {
+          state.adminPasswordHash = savedPwd.slice(7);
+        } else if (savedPwd) {
+          // 舊版曾把明文密碼同步到每位訪客裝置；新版載入時清除，改以雲端設定為準
+          localStorage.removeItem(ADMIN_PWD_STORAGE_KEY);
         }
-        const savedSession = localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
-        if (savedSession === "true") {
-          state.isAdminAuthenticated = true;
+        const savedSession = localStorage.getItem(ADMIN_AUTH_STORAGE_KEY) || "";
+        if (savedSession.startsWith("v2:")) {
+          state.adminSessionFingerprint = savedSession.slice(3);
+          state.isAdminAuthenticated = Boolean(state.adminPasswordHash && state.adminSessionFingerprint === state.adminPasswordHash);
+        } else if (savedSession) {
+          // 舊版登入狀態不沿用，更新後需以主管密碼重新登入一次
+          localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
         }
       } catch {}
 
@@ -1306,11 +1387,24 @@
         }
       });
 
-      onSnapshot(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), (docSnap) => {
-        if (docSnap.exists() && docSnap.data().adminPassword) {
-          state.adminPassword = docSnap.data().adminPassword;
-          try { localStorage.setItem(ADMIN_PWD_STORAGE_KEY, state.adminPassword); } catch {}
+      onSnapshot(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), async (docSnap) => {
+        const data = docSnap.exists() ? docSnap.data() : {};
+        if (data.adminPasswordHash) {
+          state.adminPasswordHash = data.adminPasswordHash;
+          state.adminPassword = null;
+        } else if (data.adminPassword) {
+          // 舊版明文密碼：主管下次登入成功時自動遷移為雜湊並刪除明文欄位
+          state.adminPassword = data.adminPassword;
+          state.adminPasswordHash = null;
+        } else if (!state.adminPasswordHash) {
+          state.adminPassword = null;
         }
+        state.adminConfigLoaded = true;
+        await refreshAdminSession();
+        renderAdminLoginGate();
+      }, (err) => {
+        console.error("adminConfig subscribe error:", err);
+        renderAdminLoginGate();
       });
     }
 
@@ -1341,6 +1435,7 @@
     }
 
     async function persistExam(examId) {
+      if (!requireAdmin()) return;
       saveLocalExamBank();
       if (!state.cloudReady || !state.db) return;
       try {
@@ -1364,6 +1459,7 @@
     }
 
     async function deleteTraineeById(traineeId, alsoDeleteExams = false) {
+      if (!requireAdmin()) return;
       const target = state.trainees[traineeId];
       if (!target) return;
       const targetName = target.name || "未命名學員";
@@ -1395,6 +1491,7 @@
     }
 
     async function deleteSubmissionById(subId, silent = false) {
+      if (!requireAdmin()) return;
       if (!state.submissions[subId]) return;
       delete state.submissions[subId];
       saveLocalSubmissions();
@@ -1874,25 +1971,11 @@
 
     function validateAndStartExam(examId) {
       if(!publishedExamIds().includes(examId)||!state.examBank[examId]?.questions?.length)return showToast("考卷尚未開放或沒有題目");
-      const engName = els.examEnglishNameInput.value.trim();
-      const empId = els.examEmpIdInput.value.trim();
-      if (!engName) {
-        showToast("請先輸入英文名字");
-        els.examEnglishNameInput.focus();
-        return;
-      }
-      if (!empId) {
-        showToast("請先輸入員工編號");
-        els.examEmpIdInput.focus();
-        return;
-      }
-
       const t = getCurrentTrainee();
-      if((t.empId && t.empId.toLowerCase()!==empId.toLowerCase()) || (t.empId && t.name.trim().toLowerCase()!==engName.toLowerCase()))return showToast("應考資料與選取的學員不符，請先切換學員檔案");
-      if(Object.values(state.trainees).some(x=>x.id!==t.id&&x.empId&&x.empId.toLowerCase()===empId.toLowerCase()))return showToast("此員編已有學員檔案，請先切換");
-      t.name = engName;
-      t.empId = empId;
-      persistCurrentTrainee();
+      if (!t.name || !t.empId) {
+        showToast("此學員姓名或員編尚未設定，請洽主管於後台補齊後再考試");
+        return;
+      }
       startExam(examId);
     }
 
@@ -2111,6 +2194,10 @@
     function showExamResult(subId) {
       const sub = state.submissions[subId];
       if (!sub) return;
+      if (!state.isAdminAuthenticated && sub.traineeId !== state.activeTraineeId) {
+        showToast("僅能查看目前所選學員自己的成績與解析");
+        return;
+      }
       state.lastResultSubId = subId;
       const ex = sub.examSnapshot || state.examBank[sub.examId] || { title: sub.examTitle, questions: [] };
 
@@ -2197,6 +2284,7 @@
     // VIEW 3: SUPERVISOR ADMIN PANEL LOGIC
     // =========================================================================
     function renderAdminView() {
+      renderAdminLoginGate();
       els.adminLoginGate.classList.toggle("hidden", state.isAdminAuthenticated);
       els.adminWorkspace.classList.toggle("hidden", !state.isAdminAuthenticated);
       if (state.isAdminAuthenticated) {
@@ -2205,6 +2293,7 @@
     }
 
     function switchAdminSubTab(tab) {
+      if (!state.isAdminAuthenticated) { renderAdminView(); return; }
       state.activeAdminTab = tab;
       document.querySelectorAll("button.admin-subtab").forEach((btn) => {
         const active = btn.dataset.admintab === tab;
@@ -2226,6 +2315,7 @@
     }
 
     function renderAdminWorkspace() {
+      if (!state.isAdminAuthenticated) { els.adminWorkspace.classList.add("hidden"); return; }
       if(state.isAdminAuthenticated&&["REPORT_TRAINING","REPORT_EXAM"].includes(state.activeAdminTab))renderReports();
       if(state.activeAdminTab==="V8" && state.isAdminAuthenticated) renderV8(true);
       const subsList = Object.values(state.submissions);
@@ -2244,6 +2334,7 @@
     }
 
     function renderAdminAnalytics(subsList) {
+      if (!state.isAdminAuthenticated) return;
       const filterExam = state.analyticsExamFilter || "ALL";
       const targetExamIds = filterExam === "ALL" ? EXAM_IDS : [filterExam];
       const statsRows = [];
@@ -2314,6 +2405,7 @@
     }
 
     function renderAdminGrading(subsList) {
+      if (!state.isAdminAuthenticated) return;
       const filter = state.gradingStatusFilter || "ALL";
       let list = [...subsList].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
       if (filter === "PENDING") list = list.filter((s) => !s.essayGraded);
@@ -2390,6 +2482,7 @@
 
       els.submissionsListContainer.querySelectorAll("button[data-save-grade-sub]").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          if (!requireAdmin()) return;
           const subId = btn.dataset.saveGradeSub;
           const sub = state.submissions[subId];
           if (!sub) return;
@@ -2425,6 +2518,7 @@
     }
 
     function renderAdminTrainees(subsList) {
+      if (!state.isAdminAuthenticated) return;
       if (els.adminNewTraineeHireDate && !els.adminNewTraineeHireDate.value) {
         els.adminNewTraineeHireDate.value = getTodayString();
       }
@@ -2457,6 +2551,13 @@
               </div>
             </div>
 
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-1.5 w-full sm:w-auto">
+              <input data-admin-edit-name="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.name || "")}" placeholder="姓名／英文名" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+              <input data-admin-edit-emp="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.empId || "")}" placeholder="員工編號" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+              <input data-admin-edit-hire="${escapeHtml(tr.id)}" type="date" value="${escapeHtml(tr.hireDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+              <input data-admin-edit-mentor="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.mentor || "")}" placeholder="小老師" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+              <button type="button" data-admin-save-tr="${escapeHtml(tr.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold">儲存基本資料</button>
+            </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <button type="button" data-admin-select-tr="${escapeHtml(tr.id)}"
                 class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">
@@ -2555,8 +2656,38 @@
       }
 
       // Bind Trainee & Record Action Buttons
+      els.adminTraineesListContainer.querySelectorAll("button[data-admin-save-tr]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!requireAdmin()) return;
+          const tr = state.trainees[btn.dataset.adminSaveTr];
+          if (!tr) return;
+          const q = (attr) => els.adminTraineesListContainer.querySelector(`input[data-admin-edit-${attr}="${CSS.escape(tr.id)}"]`)?.value.trim() || "";
+          const name = q("name");
+          if (!name) return showToast("學員姓名不可空白");
+          tr.name = name;
+          tr.empId = q("emp");
+          tr.hireDate = q("hire");
+          syncMentorAsOwner(tr, q("mentor"));
+          tr.updatedAt = nowTimeString();
+          saveLocalTrainees();
+          renderHeaderAndShared();
+          if (state.cloudReady && state.db) {
+            try {
+              await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trainees", tr.id), {
+                name: tr.name, empId: tr.empId, hireDate: tr.hireDate, mentor: tr.mentor, entries: tr.entries, updatedAt: tr.updatedAt
+              }, { merge: true });
+            } catch (err) {
+              console.error(err);
+              return showToast("雲端同步失敗，已暫存本機");
+            }
+          }
+          renderAdminWorkspace();
+          showToast(`已更新學員「${tr.name}」基本資料`);
+        });
+      });
       els.adminTraineesListContainer.querySelectorAll("button[data-admin-select-tr]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (!requireAdmin()) return;
           state.activeTraineeId = btn.dataset.adminSelectTr;
           saveLocalTrainees();
           renderHeaderAndShared();
@@ -2567,6 +2698,7 @@
 
       els.adminTraineesListContainer.querySelectorAll("button[data-admin-confirm-del-tr]").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          if (!requireAdmin()) return;
           const trId = btn.dataset.adminConfirmDelTr;
           const delExams = btn.dataset.delExams === "1";
           state.pendingDeleteConfirmId = null;
@@ -2576,6 +2708,7 @@
 
       els.adminExamRecordsListContainer.querySelectorAll("button[data-admin-confirm-del-sub]").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          if (!requireAdmin()) return;
           const subId = btn.dataset.adminConfirmDelSub;
           state.pendingDeleteConfirmId = null;
           await deleteSubmissionById(subId, false);
@@ -2584,6 +2717,7 @@
 
       els.adminTabTrainees.querySelectorAll("button[data-admin-ask-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (!requireAdmin()) return;
           state.pendingDeleteConfirmId = btn.dataset.adminAskDel;
           renderAdminWorkspace();
         });
@@ -2591,6 +2725,7 @@
 
       els.adminTabTrainees.querySelectorAll("button[data-admin-cancel-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (!requireAdmin()) return;
           state.pendingDeleteConfirmId = null;
           renderAdminWorkspace();
         });
@@ -2598,6 +2733,7 @@
     }
 
     function renderAdminEditor() {
+      if (!state.isAdminAuthenticated) return;
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
@@ -2811,6 +2947,7 @@
     });
 
     els.exportAllResultsCsvBtn.addEventListener("click", () => {
+      if (!requireAdmin()) return;
       const rows = [["交卷時間", "考卷編號", "考卷名稱", "學員姓名/英文名", "員工編號", "小老師", "客觀題得分", "簡答題得分", "總分", "滿分", "簡答審閱狀態", "作答秒數"]];
       Object.values(state.submissions)
         .sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""))
@@ -2846,6 +2983,7 @@
     });
 
     els.newTraineeBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
       const count = Object.keys(state.trainees).length + 1;
       const newId = `trainee_${Date.now()}`;
       const prevMentor = getCurrentTrainee().mentor || "";
@@ -2868,42 +3006,15 @@
       showToast("已建立新學員檔案");
     });
 
-    els.traineeNameInput.addEventListener("change", () => {
-      const t = getCurrentTrainee();
-      t.name = els.traineeNameInput.value.trim() || "未命名學員";
-      persistCurrentTrainee();
-    });
+    els.traineeNameInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
 
-    els.empIdInput.addEventListener("change", () => {
-      const t = getCurrentTrainee();
-      t.empId = els.empIdInput.value.trim();
-      persistCurrentTrainee();
-    });
+    els.empIdInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
 
-    els.hireDateInput.addEventListener("change", () => {
-      const t = getCurrentTrainee();
-      t.hireDate = els.hireDateInput.value;
-      persistCurrentTrainee();
-    });
+    els.hireDateInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
 
-    els.mentorInput.addEventListener("change", () => {
-      const t = getCurrentTrainee();
-      syncMentorAsOwner(t, els.mentorInput.value);
-      persistCurrentTrainee();
-      if (state.activeView === "TRAINING") renderTrainingView();
-      showToast("已設定小老師（＝負責人）並同步帶入");
-    });
+    els.mentorInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
 
-    const applyQuickTrainingInfo = () => {
-      const t = getCurrentTrainee();
-      const eng = els.quickEngNameInput.value.trim();
-      const mentor = els.quickMentorOwnerInput.value.trim();
-      if (eng) t.name = eng;
-      syncMentorAsOwner(t, mentor);
-      persistCurrentTrainee();
-      if (state.activeView === "TRAINING") renderTrainingView();
-      showToast("已帶入英文名字與小老師（＝負責人）");
-    };
+    const applyQuickTrainingInfo = () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); };
     els.applyTrainingQuickBtn.addEventListener("click", applyQuickTrainingInfo);
     els.quickEngNameInput.addEventListener("change", applyQuickTrainingInfo);
     els.quickMentorOwnerInput.addEventListener("change", applyQuickTrainingInfo);
@@ -2986,26 +3097,48 @@
       if (state.lastResultSubId) showExamResult(state.lastResultSubId);
     });
 
-    els.adminLoginBtn.addEventListener("click", () => {
+    els.adminLoginBtn.addEventListener("click", async () => {
       const entered = els.adminPasswordInput.value.trim();
-      if (entered === state.adminPassword) {
-        state.isAdminAuthenticated = true;
-        try { localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "true"); } catch {}
+      const setupMode = state.adminConfigLoaded && !adminPasswordConfigured();
+      if (setupMode) {
+        if (!state.cloudReady || !state.db) return showToast("雲端尚未連線，請連線後再設定主管密碼");
+        if (entered.length < 8) return showToast("主管密碼至少需要 8 個字元");
+        if (entered !== els.adminPasswordConfirmInput.value.trim()) return showToast("兩次輸入的密碼不一致");
+        try {
+          await saveAdminPasswordHash(await hashAdminPassword(entered));
+        } catch (err) {
+          console.error(err);
+          return showToast("主管密碼設定失敗，請檢查網路後再試");
+        }
         els.adminPasswordInput.value = "";
+        els.adminPasswordConfirmInput.value = "";
         renderHeaderAndShared();
         renderAdminView();
-        showToast("主管權限驗證成功");
-      } else {
-        showToast("密碼錯誤，請重新輸入");
+        showToast("主管密碼已設定，請妥善保管");
+        return;
       }
+      if (!adminPasswordConfigured()) return showToast("正在確認主管密碼設定，請稍候再試");
+      if (!entered) return showToast("請輸入主管密碼");
+      const enteredHash = await hashAdminPassword(entered);
+      const ok = state.adminPasswordHash ? enteredHash === state.adminPasswordHash : entered === state.adminPassword;
+      if (!ok) return showToast("密碼錯誤，請重新輸入");
+      try { await saveAdminPasswordHash(enteredHash); } catch (err) { console.error(err); }
+      els.adminPasswordInput.value = "";
+      renderHeaderAndShared();
+      renderAdminView();
+      showToast("主管權限驗證成功");
     });
 
     els.adminPasswordInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") els.adminLoginBtn.click();
     });
+    els.adminPasswordConfirmInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") els.adminLoginBtn.click();
+    });
 
     els.adminLogoutBtn.addEventListener("click", () => {
       state.isAdminAuthenticated = false;
+      state.adminSessionFingerprint = null;
       try { localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY); } catch {}
       renderHeaderAndShared();
       renderAdminView();
@@ -3017,22 +3150,26 @@
     });
 
     els.analyticsExamFilter.addEventListener("change", () => {
+      if (!requireAdmin()) return;
       state.analyticsExamFilter = els.analyticsExamFilter.value;
       renderAdminWorkspace();
     });
 
     els.gradingStatusFilter.addEventListener("change", () => {
+      if (!requireAdmin()) return;
       state.gradingStatusFilter = els.gradingStatusFilter.value;
       renderAdminWorkspace();
     });
 
     els.adminRecordTraineeFilter.addEventListener("change", () => {
+      if (!requireAdmin()) return;
       state.adminRecordTraineeFilter = els.adminRecordTraineeFilter.value;
       state.pendingDeleteConfirmId = null;
       renderAdminWorkspace();
     });
 
     els.adminCreateTraineeBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
       const name = els.adminNewTraineeName.value.trim();
       if (!name) {
         showToast("請輸入學員姓名或英文名");
@@ -3101,11 +3238,13 @@
     }
     [["createExam","create"],["copyExam","copy"],["publishExam","publish"],["archiveExam","archive"]].forEach(([id,a])=>document.getElementById(id).addEventListener("click",()=>manageExam(a)));
     els.editorExamSelect.addEventListener("change", () => {
+      if (!requireAdmin()) return;
       state.editorExamId = els.editorExamSelect.value;
       renderAdminEditor();
     });
 
     els.saveExamMetaBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
@@ -3118,6 +3257,7 @@
     });
 
     els.addQuestionBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
@@ -3137,6 +3277,7 @@
     });
 
     els.resetDefaultExamBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
       const eid = state.editorExamId;
       if (!DEFAULT_EXAM_BANK[eid]) return;
       state.examBank[eid] = JSON.parse(JSON.stringify(DEFAULT_EXAM_BANK[eid]));
@@ -3146,36 +3287,22 @@
     });
 
     els.updateAdminPwdBtn.addEventListener("click", async () => {
+      if (!requireAdmin()) return;
       const p1 = els.newAdminPwdInput.value.trim();
       const p2 = els.confirmAdminPwdInput.value.trim();
-      if (p1.length < 4) {
-        showToast("新密碼至少需要 4 個字元");
-        return;
-      }
-      if (p1 !== p2) {
-        showToast("兩次輸入的新密碼不一致");
-        return;
-      }
-      state.adminPassword = p1;
-      state.isAdminAuthenticated = true;
+      if (p1.length < 8) return showToast("新密碼至少需要 8 個字元");
+      if (p1 !== p2) return showToast("兩次輸入的新密碼不一致");
+      if (!state.cloudReady || !state.db) return showToast("雲端尚未連線，請連線後再變更密碼");
       try {
-        localStorage.setItem(ADMIN_PWD_STORAGE_KEY, p1);
-        localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "true");
-      } catch {}
+        await saveAdminPasswordHash(await hashAdminPassword(p1));
+      } catch (err) {
+        console.error(err);
+        return showToast("密碼更新失敗，請檢查網路後再試");
+      }
       els.newAdminPwdInput.value = "";
       els.confirmAdminPwdInput.value = "";
-      if (state.cloudReady && state.db) {
-        try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), {
-            adminPassword: p1,
-            updatedAt: nowTimeString()
-          }, { merge: true });
-        } catch (err) {
-          console.error(err);
-        }
-      }
       renderHeaderAndShared();
-      showToast("已更新主管密碼並保存於雲端與本機");
+      showToast("已更新主管密碼；其他裝置需以新密碼重新登入");
     });
 
     window.addEventListener("resize", syncStickyOffsets);
@@ -3223,7 +3350,7 @@
     function exportV8(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
     document.addEventListener('input',e=>{if(e.target.id==='vsearch')v8el('vsoplist').innerHTML=sopList(e.target.value);});
     document.addEventListener('change',e=>{if(e.target.id==='vsopid'){const r=v8records[e.target.value]||{};for(const [k,v] of Object.entries({vtitle:r.title,vversion:r.version,vbody:r.body,vlink:r.link}))v8el(k).value=v||'';}});
-    document.addEventListener('click',async e=>{const a=e.target.closest('[data-v8]')?.dataset.v8;if(!a)return;const [op,id]=a.split(':');try{if(op==='A'){v8admin=id;renderV8(true);return;}if(op==='U'){v8tab=id;renderV8(false);return;}if(op==='select'){state.activeTraineeId=id;renderHeaderAndShared();renderV8(true);return;}const title=val('vtitle'),date=val('vdate');if(['sopSave','noticeSave','practiceSave','certSave','repeatSave'].includes(op)&&!title)throw Error('請輸入名稱');
+    document.addEventListener('click',async e=>{const a=e.target.closest('[data-v8]')?.dataset.v8;if(!a)return;const [op,id]=a.split(':');try{if(op==='A'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');v8admin=id;renderV8(true);return;}if(op==='U'){v8tab=id;renderV8(false);return;}if(op==='select'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');state.activeTraineeId=id;renderHeaderAndShared();renderV8(true);return;}const title=val('vtitle'),date=val('vdate');if(['sopSave','noticeSave','practiceSave','certSave','repeatSave'].includes(op)&&!title)throw Error('請輸入名稱');
     if(op==='generate'){const m=Number(val('vminutes')),u=Number(val('vunit'));if(!date||!Number.isFinite(m)||!Number.isFinite(u)||u<1||m<u)throw Error('請確認日期及分鐘數');const n=Math.floor(m/u),items=todo(getCurrentTrainee()).sort((a,b)=>dueDays(a)-dueDays(b));for(let j=0;j<items.length;j+=n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+Math.floor(j/n));const day=d.toISOString().slice(0,10);await v8save('plan_'+tid()+'_'+day,{kind:'plan',traineeId:tid(),date:day,items:items.slice(j,j+n).map(i=>i.id)});}}
     if(op==='sopSave'){const link=val('vlink');if(link&&!/^https:\/\//i.test(link))throw Error('附件需為 HTTPS 連結');await v8save(val('vsopid')||uid(),{kind:'sop',title,version:val('vversion')||'1.0',body:val('vbody'),link});}
     if(op==='noticeSave')await v8save(uid(),{kind:'notice',title,body:val('vbody')});
@@ -3236,7 +3363,7 @@
     if(op==='backup'&&state.isAdminAuthenticated)exportV8('WG-backup.json',{trainees:state.trainees,examBank:state.examBank,submissions:state.submissions,catalog:catalogData(),v8records});
     if(op==='report')exportV8('WG-personal-report.json',{trainee:getCurrentTrainee(),completion:pct(getCurrentTrainee()),practice:personal('practice'),certificates:personal('cert'),exams:Object.values(state.submissions).filter(s=>s.traineeId===tid())});
     if(op==='mock'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');v8el('vmock').innerHTML=qs.map((q,i)=>`<fieldset class="border p-2 my-2"><legend>${h(q.question)}</legend>${q.options.map((o,j)=>`<label class="block"><input type="radio" name="mock${i}" value="${j}"> ${h(o)}</label>`).join('')}</fieldset>`).join('')+btn('核對答案','mockGrade:'+id);}
-    if(op==='mockGrade'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))));}
+    if(op==='mockGrade'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;const canReview=state.isAdminAuthenticated||Object.values(state.submissions).some(x=>x.traineeId===tid()&&x.examId===id);v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,canReview?lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))):'<p class="text-sm text-slate-600">正式考試交卷後，才會開放逐題答案與解析。</p>');}
     }catch(err){showToast(err.message||String(err));}});
 
     document.getElementById("navLearningBtn").addEventListener("click",()=>switchView("LEARNING"));
