@@ -498,7 +498,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">全體客服考卷紀錄與簡答題批改</h3>
-              <p class="text-xs text-slate-500">客觀題（選擇／SOP 排序）已由系統自動計分；點開考卷即可針對簡答題給分與填寫主管評語。</p>
+              <p class="text-xs text-slate-500">客觀題（選擇／SOP 排序）已由系統自動計分；一次展開一份考卷批改，可用上方工具列切換上／下一位客服，儲存後自動跳到下一份待批改。</p>
             </div>
             <select id="gradingStatusFilter" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700">
               <option value="ALL">全部考卷紀錄</option>
@@ -916,6 +916,9 @@
       editorExamId: "W1",
       analyticsExamFilter: "ALL",
       gradingStatusFilter: "ALL",
+      gradingExpandedSubId: null,
+      gradingDrafts: {},
+      gradingScrollToSubId: null,
       adminRecordTraineeFilter: "ALL",
       pendingDeleteConfirmId: null,
 
@@ -1520,12 +1523,14 @@
     async function persistSubmission(sub) {
       state.submissions[sub.id] = sub;
       saveLocalSubmissions();
-      if (!state.cloudReady || !state.db) return;
+      if (!state.cloudReady || !state.db) return true;
       try {
         await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "examSubmissions", sub.id), sub, { merge: true });
+        return true;
       } catch (err) {
         console.error(err);
         showToast("考卷雲端儲存失敗，已暫存本機");
+        return false;
       }
     }
 
@@ -2668,31 +2673,97 @@
       `;
     }
 
+    // 批改草稿：未儲存的給分/評語先暫存在 state，收合、切換或雲端同步重繪都不遺失
+    function captureGradingDrafts() {
+      if (!els.submissionsListContainer) return;
+      const harvest = (selector, kind) => {
+        els.submissionsListContainer.querySelectorAll(selector).forEach((inp) => {
+          const subId = kind === "grades" ? inp.dataset.gradeSub : inp.dataset.noteSub;
+          const qid = kind === "grades" ? inp.dataset.gradeQid : inp.dataset.noteQid;
+          const sub = state.submissions[subId];
+          if (!sub || !qid) return;
+          const saved = kind === "grades"
+            ? String(sub.results?.[qid]?.earnedPoints ?? 0)
+            : String(sub.results?.[qid]?.supervisorNote || "");
+          const draft = state.gradingDrafts[subId] || (state.gradingDrafts[subId] = { grades: {}, notes: {} });
+          if (String(inp.value) !== saved) draft[kind][qid] = inp.value;
+          else delete draft[kind][qid];
+          if (!Object.keys(draft.grades).length && !Object.keys(draft.notes).length) delete state.gradingDrafts[subId];
+        });
+      };
+      harvest("input[data-grade-sub]", "grades");
+      harvest("input[data-note-sub]", "notes");
+    }
+
+    function sortedGradingList(subsList, filter) {
+      let list = [...subsList].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
+      if (filter === "PENDING") list = list.filter((x) => !x.essayGraded);
+      if (filter === "GRADED") list = list.filter((x) => !!x.essayGraded);
+      return list;
+    }
+
+    function openGradingSubmission(subId, scroll = true) {
+      if (!requireAdmin()) return;
+      captureGradingDrafts();
+      state.gradingExpandedSubId = subId;
+      state.gradingScrollToSubId = scroll ? subId : null;
+      renderAdminWorkspace();
+    }
+
     function renderAdminGrading(subsList) {
       if (!state.isAdminAuthenticated) return;
+      captureGradingDrafts();
       const filter = state.gradingStatusFilter || "ALL";
-      let list = [...subsList].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
-      if (filter === "PENDING") list = list.filter((s) => !s.essayGraded);
-      if (filter === "GRADED") list = list.filter((s) => !!s.essayGraded);
+      const list = sortedGradingList(subsList, filter);
 
       if (list.length === 0) {
+        state.gradingExpandedSubId = null;
+        state.gradingScrollToSubId = null;
         els.submissionsListContainer.innerHTML = `<div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl">目前沒有符合篩選條件的考卷紀錄。</div>`;
         return;
       }
 
-      els.submissionsListContainer.innerHTML = list.map((sub) => {
+      // 預設展開第一份待批改（無待批改則第一份）；目前展開的不在清單內時同樣重置
+      if (!list.some((x) => x.id === state.gradingExpandedSubId)) {
+        state.gradingExpandedSubId = (list.find((x) => !x.essayGraded) || list[0]).id;
+      }
+      const currentIdx = list.findIndex((x) => x.id === state.gradingExpandedSubId);
+      const current = list[currentIdx];
+      const pendingInList = list.filter((x) => !x.essayGraded).length;
+      const headerH = els.mainHeader ? Math.round(els.mainHeader.getBoundingClientRect().height) : 116;
+      const toolbarTop = headerH + 8;
+      const cardScrollMargin = headerH + 84;
+
+      const toolbarHtml = `
+        <div class="sticky z-30 bg-slate-900 text-white rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 shadow-lg" style="top:${toolbarTop}px">
+          <button type="button" data-grading-nav="prev" ${currentIdx <= 0 ? "disabled" : ""}
+            class="min-h-[44px] px-3 sm:px-4 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-bold disabled:opacity-35 disabled:cursor-not-allowed shrink-0">◀ 上一個</button>
+          <div class="text-center min-w-0">
+            <div class="text-sm font-black truncate">第 ${currentIdx + 1} / 共 ${list.length} 份｜${escapeHtml(current.traineeName || "未命名學員")}</div>
+            <div class="text-[11px] text-slate-300">待批改 ${pendingInList} 份${currentIdx >= list.length - 1 ? "｜已到最後一份" : ""}</div>
+          </div>
+          <button type="button" data-grading-nav="next" ${currentIdx >= list.length - 1 ? "disabled" : ""}
+            class="min-h-[44px] px-3 sm:px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black disabled:opacity-35 disabled:cursor-not-allowed shrink-0">下一個 ▶</button>
+        </div>`;
+
+      const cardsHtml = list.map((sub) => {
+        const expanded = sub.id === state.gradingExpandedSubId;
+        const draft = state.gradingDrafts[sub.id];
+        const hasDraft = !!draft && (Object.keys(draft.grades).length > 0 || Object.keys(draft.notes).length > 0);
         const ex = sub.examSnapshot || state.examBank[sub.examId] || { questions: [] };
         const shortQs = (ex.questions || []).filter((q) => q.type === "short" && sub.results?.[q.id]?.type === "short");
 
-        const shortHtml = shortQs.map((q, idx) => {
+        const shortHtml = expanded ? shortQs.map((q, idx) => {
           const r = sub.results?.[q.id] || { userAnswer: "", earnedPoints: 0, supervisorNote: "" };
+          const gradeVal = draft?.grades?.[q.id] ?? (r.earnedPoints ?? 0);
+          const noteVal = draft?.notes?.[q.id] ?? (r.supervisorNote || "");
           return `
             <div class="bg-amber-50/40 border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <strong class="text-slate-900">簡答題 ${idx + 1}（原始滿分 ${q.points} 分${sub.randomDrawApplied ? `，換算滿分 ${scaledQuestionPoints(q, ex)} 分` : ""}）：${escapeHtml(q.question)}</strong>
                 <div class="flex items-center gap-1.5">
                   <label class="text-slate-600 font-semibold">給分：</label>
-                  <input type="number" min="0" max="${q.points}" value="${r.earnedPoints ?? 0}"
+                  <input type="number" min="0" max="${q.points}" value="${escapeHtml(gradeVal)}"
                     data-grade-sub="${escapeHtml(sub.id)}" data-grade-qid="${escapeHtml(q.id)}"
                     class="w-16 bg-white border border-slate-300 rounded px-2 py-1 font-bold text-center text-slate-900" />
                   <span class="text-slate-500">/ ${q.points}</span>
@@ -2705,44 +2776,66 @@
               <div class="text-[11px] text-emerald-800 bg-emerald-50/70 border border-emerald-200 rounded-lg p-2 whitespace-pre-line">
                 <strong>參考標準答案：</strong>${escapeHtml(q.answer || "")}
               </div>
-              <input type="text" value="${escapeHtml(r.supervisorNote || "")}" placeholder="填寫主管評語（選填）..."
+              <input type="text" value="${escapeHtml(noteVal)}" placeholder="填寫主管評語（選填）..."
                 data-note-sub="${escapeHtml(sub.id)}" data-note-qid="${escapeHtml(q.id)}"
                 class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800" />
             </div>
           `;
-        }).join("");
+        }).join("") : "";
 
         return `
-          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2.5 bg-white">
+          <div id="grading-sub-${escapeHtml(sub.id)}" class="border ${expanded ? "border-amber-400 ring-1 ring-amber-300" : "border-slate-200"} rounded-xl p-3.5 space-y-2.5 bg-white" style="scroll-margin-top:${cardScrollMargin}px">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-open-grading-sub="${escapeHtml(sub.id)}" aria-expanded="${expanded}"
+                class="flex-1 min-w-[220px] min-h-[44px] text-left rounded-lg px-1 py-1 hover:bg-slate-50">
+                <span class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 text-[11px] font-bold">${escapeHtml(sub.examId)}</span>
                   <strong class="text-sm text-slate-900">${escapeHtml(sub.traineeName || "未命名學員")}</strong>
                   ${sub.empId ? `<span class="text-xs text-slate-500">（員編：${escapeHtml(sub.empId)}）</span>` : ""}
                   <span class="px-2 py-0.5 rounded text-[11px] font-bold ${sub.essayGraded ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
                     ${sub.essayGraded ? "✓ 已完成批改" : "⏳ 待批改簡答"}
                   </span>
-                </div>
-                <div class="text-[11px] text-slate-500 mt-0.5">
-                  ${escapeHtml(sub.examTitle)}｜交卷：${escapeHtml(sub.submittedAt || "-")}｜客觀題：${sub.autoScore} 分｜簡答題：${sub.essayScore ?? 0} 分${sub.randomDrawApplied ? `｜隨機抽題換算（原始總分 ${sub.rawTotalScore ?? "-"} / ${sub.rawMaxScore ?? "-"}，及格 90）` : ""}
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-base font-black ${sub.totalScore >= (sub.examSnapshot?.passingScore ?? 80) ? "text-emerald-600" : "text-amber-600"}">總分 ${sub.totalScore} / ${sub.maxScore}</span>
-                <button type="button" data-report-sub="${escapeHtml(sub.id)}" class="px-3 py-1.5 rounded-lg border border-indigo-400 text-indigo-700 text-xs font-bold">完整考卷／PDF</button>
-                ${shortQs.length > 0 ? `
+                  ${hasDraft ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold">未儲存草稿</span>` : ""}
+                  <span class="text-[11px] font-bold text-indigo-700">${expanded ? "▼ 批改中" : "▶ 點此展開"}</span>
+                </span>
+                <span class="block text-[11px] text-slate-500 mt-0.5">
+                  交卷：${escapeHtml(sub.submittedAt || "-")}｜總分 <strong class="${sub.totalScore >= (sub.examSnapshot?.passingScore ?? 80) ? "text-emerald-600" : "text-amber-600"}">${sub.totalScore} / ${sub.maxScore}</strong>${expanded ? `｜${escapeHtml(sub.examTitle)}｜客觀題：${sub.autoScore} 分｜簡答題：${sub.essayScore ?? 0} 分${sub.randomDrawApplied ? `｜隨機抽題換算（原始總分 ${sub.rawTotalScore ?? "-"} / ${sub.rawMaxScore ?? "-"}，及格 90）` : ""}` : ""}
+                </span>
+              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-report-sub="${escapeHtml(sub.id)}" class="min-h-[44px] px-3 py-1.5 rounded-lg border border-indigo-400 text-indigo-700 text-xs font-bold">完整考卷／PDF</button>
+                ${expanded && shortQs.length > 0 ? `
                   <button type="button" data-save-grade-sub="${escapeHtml(sub.id)}"
-                    class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold">
+                    class="min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold">
                     儲存批改與總分
                   </button>
                 ` : ""}
               </div>
             </div>
-            ${shortHtml ? `<div class="space-y-2 pt-1">${shortHtml}</div>` : ""}
+            ${expanded ? (shortHtml ? `<div class="space-y-2 pt-1">${shortHtml}</div>` : `<div class="text-xs text-slate-400 bg-slate-50 rounded-lg px-3 py-2">此考卷無簡答題，客觀題已自動計分。</div>`) : ""}
           </div>
         `;
       }).join("");
+
+      els.submissionsListContainer.innerHTML = toolbarHtml + cardsHtml;
+
+      // 工具列上一個／下一個
+      els.submissionsListContainer.querySelectorAll("button[data-grading-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = list[currentIdx + (btn.dataset.gradingNav === "next" ? 1 : -1)];
+          if (target) openGradingSubmission(target.id);
+        });
+      });
+      // 點摘要列展開該份（同時收合其他）；已展開的點按不收合，避免誤觸遺失位置
+      els.submissionsListContainer.querySelectorAll("button[data-open-grading-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.openGradingSub !== state.gradingExpandedSubId) openGradingSubmission(btn.dataset.openGradingSub);
+        });
+      });
+      // 輸入即存草稿，切換/重繪後還原
+      els.submissionsListContainer.querySelectorAll("input[data-grade-sub], input[data-note-sub]").forEach((inp) => {
+        inp.addEventListener("input", captureGradingDrafts);
+      });
 
       els.submissionsListContainer.querySelectorAll("button[data-save-grade-sub]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -2786,11 +2879,50 @@
           }
           sub.essayGraded = true;
 
-          await persistSubmission(sub);
-          renderAdminWorkspace();
-          showToast(`已儲存「${sub.traineeName}」的批改成績（總分 ${sub.totalScore} 分）`);
+          btn.disabled = true;
+          btn.textContent = "儲存中…";
+          const saved = await persistSubmission(sub);
+          if (!saved) {
+            // 儲存失敗不跳轉，留在目前考卷（輸入值已在本機，草稿機制保留畫面內容）
+            state.gradingExpandedSubId = subId;
+            state.gradingScrollToSubId = null;
+            renderAdminWorkspace();
+            return;
+          }
+          delete state.gradingDrafts[subId];
+
+          // 自動跳下一份待批改（先往後找，沒有再從頭找）；不在目前篩選內就切到「待批改」篩選
+          const allSorted = sortedGradingList(Object.values(state.submissions), "ALL");
+          const pos = allSorted.findIndex((x) => x.id === subId);
+          const nextPending = allSorted.slice(pos + 1).find((x) => !x.essayGraded)
+            || allSorted.slice(0, Math.max(pos, 0)).find((x) => !x.essayGraded);
+          if (nextPending) {
+            const inCurrentList = sortedGradingList(Object.values(state.submissions), state.gradingStatusFilter || "ALL")
+              .some((x) => x.id === nextPending.id);
+            if (!inCurrentList) {
+              state.gradingStatusFilter = "PENDING";
+              if (els.gradingStatusFilter) els.gradingStatusFilter.value = "PENDING";
+            }
+            state.gradingExpandedSubId = nextPending.id;
+            state.gradingScrollToSubId = nextPending.id;
+            renderAdminWorkspace();
+            showToast(`已儲存「${sub.traineeName}」（總分 ${sub.totalScore} 分），已跳到下一份待批改：${nextPending.traineeName || "未命名學員"}`);
+          } else {
+            state.gradingExpandedSubId = subId;
+            state.gradingScrollToSubId = null;
+            renderAdminWorkspace();
+            showToast(`已儲存「${sub.traineeName}」（總分 ${sub.totalScore} 分），已全部批改完成 🎉`);
+          }
         });
       });
+
+      if (state.gradingScrollToSubId) {
+        const targetId = state.gradingScrollToSubId;
+        state.gradingScrollToSubId = null;
+        requestAnimationFrame(() => {
+          document.getElementById(`grading-sub-${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
     }
 
     function renderAdminTrainees(subsList) {
@@ -3545,6 +3677,9 @@
     els.gradingStatusFilter.addEventListener("change", () => {
       if (!requireAdmin()) return;
       state.gradingStatusFilter = els.gradingStatusFilter.value;
+      captureGradingDrafts();
+      state.gradingExpandedSubId = null;
+      state.gradingScrollToSubId = null;
       renderAdminWorkspace();
     });
 
@@ -3833,7 +3968,7 @@
       const hasRaw=s.rawTotalScore!==undefined&&s.rawTotalScore!==null&&s.rawMaxScore!==undefined&&s.rawMaxScore!==null&&(s.randomDrawApplied||String(s.rawTotalScore)!==String(s.totalScore)||String(s.rawMaxScore)!==String(s.maxScore));
       return {value:s.totalScore??"—",max:s.maxScore??"—",passing:passing??"未留存",status:rPass(s),raw:hasRaw?String(s.rawTotalScore)+" / "+String(s.rawMaxScore):""};
     }
-    const rStatusStyle=status=>status==="通過"||status==="答對"?{bg:"#dcfce7",fg:"#166534",border:"#16a34a",icon:"✓"}:status==="未通過"||status==="答錯"?{bg:"#fee2e2",fg:"#991b1b",border:"#dc2626",icon:"✕"}:status==="待批改"?{bg:"#fef3c7",fg:"#92400e",border:"#d97706",icon:"◷"}:{bg:"#e2e8f0",fg:"#334155",border:"#64748b",icon:"●"};
+    const rStatusStyle=status=>status==="通過"||status==="答對"||status==="已批改・滿分"?{bg:"#dcfce7",fg:"#166534",border:"#16a34a",icon:"✓"}:status==="未通過"||status==="答錯"||status==="已批改・0分"?{bg:"#fee2e2",fg:"#991b1b",border:"#dc2626",icon:"✕"}:status==="部分得分"||status==="已批改・部分得分"?{bg:"#ffedd5",fg:"#9a3412",border:"#ea580c",icon:"◐"}:status==="待批改"?{bg:"#fef3c7",fg:"#92400e",border:"#d97706",icon:"◷"}:{bg:"#e2e8f0",fg:"#334155",border:"#64748b",icon:"●"};
     function rTrainingDoc(){
       const list=rPeople().filter(t=>reportState.person==="ALL"||t.id===reportState.person), items=rItems();
       const doc={title:"客服教育訓練進度報告",meta:"報表日期："+rDate()+"｜範圍："+(STAGES.find(x=>x.id===reportState.stage)?.label||"全部")+"｜依目前啟用訓練項目統計；進度為即時狀態，非歷史快照",blocks:[]};
@@ -3874,7 +4009,11 @@
         const scale=s.randomDrawApplied&&rNum(s.rawMaxScore)>0?100/rNum(s.rawMaxScore):0;
         const scaledScore=scale&&Number.isFinite(Number(rawScore))?Math.round(Number(rawScore)*scale*10)/10:rawScore;
         const scaledMax=scale&&Number.isFinite(Number(rawMax))?Math.round(Number(rawMax)*scale*10)/10:rawMax;
-        return {id,n:i+1,type,question:match?(q.question||"題目未留存"):"原題未留存（ID："+id+"）",opts,user,ans,score:scaledScore,max:scaledMax,rawScore,rawMax,scaled:!!scale,status:type==="short"?(s.essayGraded?"已批改":"待批改"):r.isCorrect===true?"答對":r.isCorrect===false?"答錯":"未判定",note:r.supervisorNote||"—",explanation:match?q.explanation||"—":"—",source:trusted?"原始快照":match?"現行題庫參考，不能保證原題相同":"原題缺失"};
+        const scoreNum=Number(rawScore),maxNum=Number(rawMax),hasScore=Number.isFinite(scoreNum)&&Number.isFinite(maxNum)&&maxNum>0;
+        const status=type==="short"
+          ?(!s.essayGraded?"待批改":!hasScore?"已批改":scoreNum>=maxNum-1e-9?"已批改・滿分":scoreNum<=0?"已批改・0分":"已批改・部分得分")
+          :(hasScore?(scoreNum>=maxNum-1e-9?"答對":scoreNum<=0?"答錯":"部分得分"):r.isCorrect===true?"答對":r.isCorrect===false?"答錯":"未判定");
+        return {id,n:i+1,type,question:match?(q.question||"題目未留存"):"原題未留存（ID："+id+"）",opts,user,ans,score:scaledScore,max:scaledMax,rawScore,rawMax,scaled:!!scale,status,note:r.supervisorNote||"—",explanation:match?q.explanation||"—":"—",source:trusted?"原始快照":match?"現行題庫參考，不能保證原題相同":"原題缺失"};
       });
     }
     function rExamDoc(list){
@@ -4012,13 +4151,13 @@
     function rXLSX(sheets){
       const xml=s=>String(s??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
       const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships",pkg="http://schemas.openxmlformats.org/package/2006/relationships";
-      const stylesXml='<styleSheet xmlns="'+ns+'"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF166534"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF991B1B"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+      const stylesXml='<styleSheet xmlns="'+ns+'"><fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF166534"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF991B1B"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF9A3412"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFEDD5"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="5" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
       const files=[["[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'],["_rels/.rels",'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],["xl/workbook.xml",'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'],["xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>'],["xl/styles.xml",stylesXml]];
       for(let i=0;i<sheets.length;i++){const rows=sheets[i][1];files.push(["xl/worksheets/sheet"+(i+1)+".xml",'<worksheet xmlns="'+ns+'"><sheetData>'+rows.map((row,j)=>'<row r="'+(j+1)+'">'+row.map((v,k)=>{let col="",n=k+1;while(n){n--;col=String.fromCharCode(65+n%26)+col;n=Math.floor(n/26);}const cell=v&&typeof v==="object"&&"v" in v?v:{v};return '<c r="'+col+(j+1)+'"'+(cell.s?' s="'+cell.s+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+xml(cell.v)+'</t></is></c>';}).join("")+'</row>').join("")+'</sheetData></worksheet>']);}
       return rZIP(files);
     }
     function rExamSheets(list){
-      const scoreStyle=status=>status==="通過"||status==="答對"?2:status==="未通過"||status==="答錯"?3:status==="待批改"?4:1;
+      const scoreStyle=status=>status==="通過"||status==="答對"||status==="已批改・滿分"?2:status==="未通過"||status==="答錯"||status==="已批改・0分"?3:status==="部分得分"||status==="已批改・部分得分"?5:status==="待批改"?4:1;
       const head=row=>row.map(v=>({v,s:1}));
       return [["成績總表",[head(["姓名","員編","考卷","交卷","次數","成績（換算）","狀態","及格門檻","原始成績","考卷ID"]),...list.map(s=>{const info=rScoreInfo(s);return [s.traineeName,s.empId,rTitle(s),s.submittedAt,rAttempt(s),{v:rScore(s),s:scoreStyle(info.status)},{v:info.status,s:scoreStyle(info.status)},info.passing,info.raw||"—",s.id];})]],["逐題作答",[head(["姓名","員編","考卷","交卷","考卷ID","題號","原題ID","題型","題目","選項","考生原始作答","正確或參考答案","得分（換算）","配分（換算）","原始得分","原始配分","狀態","主管評語","解析","資料來源"]),...list.flatMap(s=>rQuestionRows(s).map(q=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,s.id,q.n,q.id,q.type,q.question,q.opts,q.user,q.ans,{v:q.score,s:scoreStyle(q.status)},{v:q.max,s:1},q.rawScore,q.rawMax,{v:q.status,s:scoreStyle(q.status)},q.note,q.explanation,q.source]))]]];
     }
