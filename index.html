@@ -558,6 +558,21 @@
             </div>
           </div>
 
+          <div class="border border-indigo-200 bg-indigo-50/60 rounded-xl p-3 space-y-2">
+            <label class="flex items-center gap-2 text-sm font-bold text-slate-900"><input id="randomDrawEnabled" type="checkbox" class="rounded border-slate-300" /> 啟用隨機抽題（總分固定 100 分、及格 90 分）</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <label>總題數<input id="randomDrawTotal" type="number" min="1" max="500" value="30" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <label>單選題 %<input id="randomTypeMcq" type="number" min="0" max="100" value="70" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <label>SOP 排序題 %<input id="randomTypeOrder" type="number" min="0" max="100" value="10" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <label>簡答題 %<input id="randomTypeShort" type="number" min="0" max="100" value="20" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <label>簡單 %<input id="randomDiffEasy" type="number" min="0" max="100" value="30" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <label>中等 %<input id="randomDiffMedium" type="number" min="0" max="100" value="50" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <label>困難 %<input id="randomDiffHard" type="number" min="0" max="100" value="20" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+              <div class="flex items-end text-slate-600">題型與難易度占比各須加總 100%，按上方「儲存考卷設定」儲存。</div>
+            </div>
+            <div id="randomDrawWarning" class="text-xs font-semibold text-amber-700"></div>
+          </div>
+
           <div class="flex items-center justify-between text-xs text-slate-600 px-1">
             <span id="editorStatsText">目前共 0 題，總配分 0 分</span>
             <button id="resetDefaultExamBtn" type="button" class="text-rose-600 hover:underline font-medium">
@@ -976,6 +991,15 @@
       editorExamTitleInput: document.getElementById("editorExamTitleInput"),
       editorDurationInput: document.getElementById("editorDurationInput"),
       editorPassingInput: document.getElementById("editorPassingInput"),
+      randomDrawEnabled: document.getElementById("randomDrawEnabled"),
+      randomDrawTotal: document.getElementById("randomDrawTotal"),
+      randomTypeMcq: document.getElementById("randomTypeMcq"),
+      randomTypeOrder: document.getElementById("randomTypeOrder"),
+      randomTypeShort: document.getElementById("randomTypeShort"),
+      randomDiffEasy: document.getElementById("randomDiffEasy"),
+      randomDiffMedium: document.getElementById("randomDiffMedium"),
+      randomDiffHard: document.getElementById("randomDiffHard"),
+      randomDrawWarning: document.getElementById("randomDrawWarning"),
       saveExamMetaBtn: document.getElementById("saveExamMetaBtn"),
       editorStatsText: document.getElementById("editorStatsText"),
       resetDefaultExamBtn: document.getElementById("resetDefaultExamBtn"),
@@ -1876,6 +1900,123 @@
       return "簡答題";
     }
 
+
+    // ===== Random draw (隨機抽題) helpers =====
+    const RANDOM_TYPES = ["mcq", "order", "short"];
+    const RANDOM_DIFFS = ["easy", "medium", "hard"];
+    const DIFFICULTY_LABELS = { easy: "簡單", medium: "中等", hard: "困難" };
+    let mockDrawnQuestions = [];
+    function questionDifficulty(q) { return RANDOM_DIFFS.includes(q?.difficulty) ? q.difficulty : "medium"; }
+    function defaultRandomDrawConfig() {
+      return { enabled: false, totalQuestions: 30,
+        typePercents: { mcq: 70, order: 10, short: 20 },
+        difficultyPercents: { easy: 30, medium: 50, hard: 20 } };
+    }
+    function normalizeRandomDrawConfig(cfg) {
+      const d = defaultRandomDrawConfig();
+      if (!cfg || typeof cfg !== "object") return d;
+      const num = (v, fb) => Number.isFinite(Number(v)) ? Number(v) : fb;
+      return {
+        enabled: cfg.enabled === true,
+        totalQuestions: Math.max(1, Math.min(500, Math.round(num(cfg.totalQuestions, d.totalQuestions)))),
+        typePercents: { mcq: num(cfg.typePercents?.mcq, 70), order: num(cfg.typePercents?.order, 10), short: num(cfg.typePercents?.short, 20) },
+        difficultyPercents: { easy: num(cfg.difficultyPercents?.easy, 30), medium: num(cfg.difficultyPercents?.medium, 50), hard: num(cfg.difficultyPercents?.hard, 20) }
+      };
+    }
+    function randomDrawConfigError(cfg) {
+      const sum = (o) => Object.values(o).reduce((a, b) => a + Number(b || 0), 0);
+      if (!Number.isInteger(cfg.totalQuestions) || cfg.totalQuestions < 1) return "隨機抽題總題數須為至少 1 的整數";
+      if ([...Object.values(cfg.typePercents), ...Object.values(cfg.difficultyPercents)].some((v) => !Number.isFinite(v) || v < 0 || v > 100)) return "占比須介於 0–100";
+      if (Math.abs(sum(cfg.typePercents) - 100) > 0.001) return `題型占比目前加總 ${sum(cfg.typePercents)}%，須為 100%`;
+      if (Math.abs(sum(cfg.difficultyPercents) - 100) > 0.001) return `難易度占比目前加總 ${sum(cfg.difficultyPercents)}%，須為 100%`;
+      return "";
+    }
+    function allocateQuotas(total, percents, keys) {
+      const raw = keys.map((k) => total * (Number(percents[k]) || 0) / 100);
+      const quotas = {};
+      keys.forEach((k, i) => { quotas[k] = Math.floor(raw[i]); });
+      let left = total - keys.reduce((a, k) => a + quotas[k], 0);
+      keys.map((k, i) => ({ k, frac: raw[i] - Math.floor(raw[i]) }))
+        .sort((a, b) => b.frac - a.frac)
+        .forEach(({ k }) => { if (left > 0) { quotas[k]++; left--; } });
+      return quotas;
+    }
+    function shuffleCopy(arr, rng) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    // Stratified draw: exact type quotas first (when pool allows), then same-type
+    // swaps hill-climb difficulty distribution toward its quotas. Shortfalls are
+    // filled from remaining questions and reported in warnings.
+    function drawRandomQuestions(questions, rawCfg, rng = Math.random) {
+      const cfg = normalizeRandomDrawConfig(rawCfg);
+      const pool = shuffleCopy(questions || [], rng);
+      const total = Math.min(cfg.totalQuestions, pool.length);
+      const typeQuotas = allocateQuotas(total, cfg.typePercents, RANDOM_TYPES);
+      const diffQuotas = allocateQuotas(total, cfg.difficultyPercents, RANDOM_DIFFS);
+      const warnings = [];
+      if (pool.length < cfg.totalQuestions) warnings.push(`題庫僅 ${pool.length} 題，少於設定 ${cfg.totalQuestions} 題，將抽全部題目`);
+      const selected = [], selectedIds = new Set();
+      const take = (q) => { selected.push(q); selectedIds.add(q.id); };
+      RANDOM_TYPES.forEach((type) => {
+        const candidates = pool.filter((q) => q.type === type);
+        // Prefer difficulties still below quota while filling this type.
+        const diffCount = () => { const c = { easy: 0, medium: 0, hard: 0 }; selected.forEach((q) => c[questionDifficulty(q)]++); return c; };
+        candidates.sort((a, b) => {
+          const c = diffCount();
+          return (diffQuotas[questionDifficulty(b)] - c[questionDifficulty(b)]) - (diffQuotas[questionDifficulty(a)] - c[questionDifficulty(a)]);
+        });
+        candidates.slice(0, typeQuotas[type]).forEach(take);
+        if (candidates.length < typeQuotas[type]) warnings.push(`${getExamQuestionTypeLabel(type)}僅 ${candidates.length} 題，少於配額 ${typeQuotas[type]} 題，已由其他題型補足`);
+      });
+      pool.filter((q) => !selectedIds.has(q.id)).slice(0, total - selected.length).forEach(take);
+      // Improve difficulty fit with same-type swaps (keeps type counts unchanged).
+      const deviation = (list) => { const c = { easy: 0, medium: 0, hard: 0 }; list.forEach((q) => c[questionDifficulty(q)]++); return RANDOM_DIFFS.reduce((a, d) => a + Math.abs(c[d] - diffQuotas[d]), 0); };
+      for (let iter = 0; iter < 200; iter++) {
+        const cur = deviation(selected);
+        if (cur === 0) break;
+        let best = null;
+        selected.forEach((outQ, outIdx) => {
+          pool.filter((q) => !selectedIds.has(q.id) && q.type === outQ.type && questionDifficulty(q) !== questionDifficulty(outQ)).forEach((inQ) => {
+            const trial = [...selected]; trial[outIdx] = inQ;
+            const dev = deviation(trial);
+            if (dev < cur && (!best || dev < best.dev)) best = { outIdx, inQ, dev };
+          });
+        });
+        if (!best) break;
+        selectedIds.delete(selected[best.outIdx].id);
+        selected[best.outIdx] = best.inQ;
+        selectedIds.add(best.inQ.id);
+      }
+      const finalDiff = { easy: 0, medium: 0, hard: 0 };
+      selected.forEach((q) => finalDiff[questionDifficulty(q)]++);
+      RANDOM_DIFFS.forEach((d) => {
+        const avail = pool.filter((q) => questionDifficulty(q) === d).length;
+        if (avail < diffQuotas[d]) warnings.push(`${DIFFICULTY_LABELS[d]}題僅 ${avail} 題，少於配額 ${diffQuotas[d]} 題，已由其他難易度補足`);
+        else if (finalDiff[d] !== diffQuotas[d]) warnings.push(`${DIFFICULTY_LABELS[d]}題實際抽 ${finalDiff[d]} 題（配額 ${diffQuotas[d]} 題，受題型配額限制）`);
+      });
+      return { questions: shuffleCopy(selected, rng), warnings: [...new Set(warnings)], typeQuotas, difficultyQuotas: diffQuotas };
+    }
+    function randomDrawShortageText(questions, rawCfg) {
+      const cfg = normalizeRandomDrawConfig(rawCfg);
+      if (!cfg.enabled) return "";
+      const total = Math.min(cfg.totalQuestions, (questions || []).length);
+      const tq = allocateQuotas(total, cfg.typePercents, RANDOM_TYPES);
+      const dq = allocateQuotas(total, cfg.difficultyPercents, RANDOM_DIFFS);
+      const notes = [];
+      if ((questions || []).length < cfg.totalQuestions) notes.push(`題庫共 ${(questions || []).length} 題，少於設定 ${cfg.totalQuestions} 題`);
+      RANDOM_TYPES.forEach((t) => { const n = (questions || []).filter((q) => q.type === t).length; if (n < tq[t]) notes.push(`${getExamQuestionTypeLabel(t)} ${n}/${tq[t]} 題不足`); });
+      RANDOM_DIFFS.forEach((d) => { const n = (questions || []).filter((q) => questionDifficulty(q) === d).length; if (n < dq[d]) notes.push(`${DIFFICULTY_LABELS[d]} ${n}/${dq[d]} 題不足（未設定難易度者以中等計）`); });
+      return notes.length ? `⚠️ 題庫不足提示：${notes.join("；")}。不足部分開考時將自動以其他題目補足。` : "題庫數量足以依目前占比抽題。";
+    }
+    const roundScore1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
+    function scaledQuestionPoints(q, ex) {
+      const rawMax = Number(ex?.randomDrawApplied?.rawMaxScore) || (ex?.questions || []).reduce((a, x) => a + (Number(x.points) || 0), 0);
+      if (!ex?.randomDrawApplied || !rawMax) return Number(q.points) || 0;
+      return roundScore1((Number(q.points) || 0) * 100 / rawMax);
+    }
+
     function renderExamLobby() {
       const t = getCurrentTrainee();
       els.examCurrentTraineeLabel.textContent = `${t.name || "未命名學員"}${t.empId ? `（員編：${t.empId}）` : ""}${t.mentor ? `（小老師：${t.mentor}）` : ""}`;
@@ -1886,7 +2027,8 @@
         const ex = state.examBank[eid];
         if (!ex) return "";
         const qs = ex.questions || [];
-        const totalPts = qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
+        const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
+        const totalPts = drawCfg.enabled ? 100 : qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
         const mcqCount = qs.filter((q) => q.type === "mcq").length;
         const orderCount = qs.filter((q) => q.type === "order").length;
         const shortCount = qs.filter((q) => q.type === "short").length;
@@ -1905,6 +2047,7 @@
               </div>
               <h3 class="text-sm font-bold text-slate-900">${escapeHtml(ex.title)}</h3>
               <div class="flex flex-wrap gap-1 pt-0.5 text-[11px]">
+                ${drawCfg.enabled ? `<span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">隨機抽 ${Math.min(drawCfg.totalQuestions, qs.length)} 題｜滿分 100｜及格 90</span>` : ""}
                 <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">單選 ${mcqCount} 題</span>
                 <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">SOP排序 ${orderCount} 題</span>
                 <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">簡答 ${shortCount} 題</span>
@@ -1914,7 +2057,7 @@
             <div class="pt-2 border-t border-slate-200/80 space-y-2">
               ${latest ? `
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-600">最近成績：<strong class="${latest.totalScore >= (ex.passingScore || 80) ? "text-emerald-600" : "text-rose-600"}">${latest.totalScore} 分</strong></span>
+                  <span class="text-slate-600">最近成績：<strong class="${latest.totalScore >= (drawCfg.enabled ? 90 : (ex.passingScore || 80)) ? "text-emerald-600" : "text-rose-600"}">${latest.totalScore} 分</strong></span>
                   <button type="button" data-view-result="${escapeHtml(latest.id)}" class="text-indigo-600 hover:underline font-semibold">查看解析 →</button>
                 </div>
               ` : `<div class="text-[11px] text-slate-400">尚未作答紀錄</div>`}
@@ -1953,7 +2096,7 @@
             </div>
             <div class="flex items-center gap-3">
               <div class="text-right">
-                <div class="font-extrabold text-sm ${s.totalScore >= 80 ? "text-emerald-600" : "text-amber-600"}">${s.totalScore} / ${s.maxScore} 分</div>
+                <div class="font-extrabold text-sm ${s.totalScore >= (s.examSnapshot?.passingScore ?? 80) ? "text-emerald-600" : "text-amber-600"}">${s.totalScore} / ${s.maxScore} 分</div>
                 <div class="text-[10px] ${s.essayGraded ? "text-emerald-600" : "text-amber-600"}">${s.essayGraded ? "已完成全卷批改" : "客觀題已計分（簡答待審）"}</div>
               </div>
               <button type="button" data-hist-result="${escapeHtml(s.id)}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">
@@ -1985,12 +2128,24 @@
       const t = getCurrentTrainee();
 
       state.activeExamSnapshot=JSON.parse(JSON.stringify(ex));
+      const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
+      if (drawCfg.enabled) {
+        const drawn = drawRandomQuestions(state.activeExamSnapshot.questions || [], drawCfg);
+        state.activeExamSnapshot.questions = drawn.questions;
+        state.activeExamSnapshot.passingScore = 90;
+        state.activeExamSnapshot.randomDrawApplied = {
+          ...drawCfg,
+          drawnQuestionIds: drawn.questions.map((q) => q.id),
+          rawMaxScore: drawn.questions.reduce((a, q) => a + (Number(q.points) || 0), 0),
+          warnings: drawn.warnings
+        };
+      }
       state.activeExamTrainee=JSON.parse(JSON.stringify(t));
       state.activeExamId = examId;
       state.examStartedAt = Date.now();
       state.examDraftAnswers = {};
 
-      (ex.questions || []).forEach((q) => {
+      (state.activeExamSnapshot.questions || []).forEach((q) => {
         if (q.type === "order" && Array.isArray(q.steps)) {
           const arr = [...q.steps];
           for (let i = arr.length - 1; i > 0; i--) {
@@ -2009,7 +2164,7 @@
       els.examRunnerCard.classList.remove("hidden");
       els.runnerStageBadge.textContent = examId;
       els.runnerTitle.textContent = ex.title;
-      els.runnerCandidateMeta.textContent = `姓名／英文名：${t.name || "-"}｜員工編號：${t.empId || "-"}`;
+      els.runnerCandidateMeta.textContent = `姓名／英文名：${t.name || "-"}｜員工編號：${t.empId || "-"}${state.activeExamSnapshot.randomDrawApplied ? `｜隨機抽題共 ${state.activeExamSnapshot.questions.length} 題｜總分 100 分｜及格 90 分` : ""}`;
 
       renderRunnerQuestions();
       syncStickyOffsets();
@@ -2094,7 +2249,7 @@
                 <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">第 ${idx + 1} 題</span>
                 <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">${getExamQuestionTypeLabel(q.type)}</span>
               </div>
-              <span class="text-xs font-bold text-slate-500">配分：${q.points} 分</span>
+              <span class="text-xs font-bold text-slate-500">配分：${scaledQuestionPoints(q, ex)} 分${ex.randomDrawApplied ? "（換算後）" : ""}</span>
             </div>
             <p class="text-sm font-bold text-slate-900 leading-relaxed">${escapeHtml(q.question)}</p>
             ${inputHtml}
@@ -2165,6 +2320,11 @@
         }
       });
 
+      const isRandomDraw = !!ex.randomDrawApplied;
+      const rawAutoScore = autoScore;
+      const rawMaxScore = maxScore;
+      const scale = isRandomDraw && rawMaxScore > 0 ? 100 / rawMaxScore : 1;
+      const scaledAutoScore = roundScore1(rawAutoScore * scale);
       const subId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const submission = {
         id: subId,
@@ -2177,10 +2337,15 @@
         examSnapshot: ex,
         submittedAt: `${getTodayString()} ${new Date().toTimeString().slice(0, 5)}`,
         timeSpentSec,
-        autoScore,
+        autoScore: scaledAutoScore,
         essayScore: 0,
-        totalScore: autoScore,
-        maxScore,
+        totalScore: scaledAutoScore,
+        maxScore: isRandomDraw ? 100 : maxScore,
+        rawAutoScore,
+        rawEssayScore: 0,
+        rawTotalScore: rawAutoScore,
+        rawMaxScore,
+        randomDrawApplied: ex.randomDrawApplied || null,
         essayGraded: !hasShort,
         results: questionResults
       };
@@ -2207,7 +2372,7 @@
 
       els.resultExamTitle.textContent = `${sub.examTitle}（應考人：${sub.traineeName}${sub.empId ? `｜員編：${sub.empId}` : ""}）`;
       els.resultAutoScore.textContent = `${sub.autoScore} 分`;
-      els.resultTotalScore.textContent = `${sub.totalScore} / ${sub.maxScore} 分`;
+      els.resultTotalScore.textContent = `${sub.totalScore} / ${sub.maxScore} 分${sub.randomDrawApplied ? `（及格 90 分；原始 ${sub.rawTotalScore ?? "-"} / ${sub.rawMaxScore ?? "-"} 分）` : ""}`;
       els.resultEssayStatus.textContent = sub.essayGraded ? "已完成全卷批改" : "簡答題待主管後台審閱";
       els.resultTimeSpent.textContent = `${Math.floor((sub.timeSpentSec || 0) / 60)} 分 ${(sub.timeSpentSec || 0) % 60} 秒`;
 
@@ -2222,14 +2387,16 @@
         const r = sub.results?.[q.id] || {};
         let badge = "";
         let borderTone = "border-slate-200";
+        const scaledEarned = ex.randomDrawApplied && sub.rawMaxScore ? roundScore1((r.earnedPoints ?? 0) * 100 / sub.rawMaxScore) : (r.earnedPoints ?? 0);
+        const scaledMax = scaledQuestionPoints(q, ex);
         if (q.type === "short") {
-          badge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">簡答題｜得分 ${r.earnedPoints ?? 0} / ${q.points}</span>`;
+          badge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">簡答題｜得分 ${scaledEarned} / ${scaledMax}${ex.randomDrawApplied ? `（原始 ${r.earnedPoints ?? 0} / ${q.points}）` : ""}</span>`;
           borderTone = "border-amber-200 bg-amber-50/20";
         } else if (r.isCorrect) {
-          badge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ 答對（+${r.earnedPoints} 分）</span>`;
+          badge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ 答對（+${scaledEarned} 分）</span>`;
           borderTone = "border-emerald-200 bg-emerald-50/20";
         } else {
-          badge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold">✕ 答錯（0 / ${q.points} 分）</span>`;
+          badge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold">✕ 答錯（0 / ${scaledMax} 分）</span>`;
           borderTone = "border-rose-200 bg-rose-50/30";
         }
 
@@ -2425,7 +2592,7 @@
           return `
             <div class="bg-amber-50/40 border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <strong class="text-slate-900">簡答題 ${idx + 1}（滿分 ${q.points} 分）：${escapeHtml(q.question)}</strong>
+                <strong class="text-slate-900">簡答題 ${idx + 1}（原始滿分 ${q.points} 分${sub.randomDrawApplied ? `，換算滿分 ${scaledQuestionPoints(q, ex)} 分` : ""}）：${escapeHtml(q.question)}</strong>
                 <div class="flex items-center gap-1.5">
                   <label class="text-slate-600 font-semibold">給分：</label>
                   <input type="number" min="0" max="${q.points}" value="${r.earnedPoints ?? 0}"
@@ -2461,11 +2628,11 @@
                   </span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
-                  ${escapeHtml(sub.examTitle)}｜交卷：${escapeHtml(sub.submittedAt || "-")}｜客觀題：${sub.autoScore} 分｜簡答題：${sub.essayScore ?? 0} 分
+                  ${escapeHtml(sub.examTitle)}｜交卷：${escapeHtml(sub.submittedAt || "-")}｜客觀題：${sub.autoScore} 分｜簡答題：${sub.essayScore ?? 0} 分${sub.randomDrawApplied ? `｜隨機抽題換算（原始總分 ${sub.rawTotalScore ?? "-"} / ${sub.rawMaxScore ?? "-"}，及格 90）` : ""}
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-base font-black ${sub.totalScore >= 80 ? "text-emerald-600" : "text-amber-600"}">總分 ${sub.totalScore} / ${sub.maxScore}</span>
+                <span class="text-base font-black ${sub.totalScore >= (sub.examSnapshot?.passingScore ?? 80) ? "text-emerald-600" : "text-amber-600"}">總分 ${sub.totalScore} / ${sub.maxScore}</span>
                 <button type="button" data-report-sub="${escapeHtml(sub.id)}" class="px-3 py-1.5 rounded-lg border border-indigo-400 text-indigo-700 text-xs font-bold">完整考卷／PDF</button>
                 ${shortQs.length > 0 ? `
                   <button type="button" data-save-grade-sub="${escapeHtml(sub.id)}"
@@ -2506,8 +2673,20 @@
             }
           });
 
-          sub.essayScore = essaySum;
-          sub.totalScore = (Number(sub.autoScore) || 0) + essaySum;
+          if (sub.randomDrawApplied && sub.rawMaxScore) {
+            const rawAuto = Number(sub.rawAutoScore ?? sub.autoScore) || 0;
+            sub.rawEssayScore = essaySum;
+            sub.rawTotalScore = rawAuto + essaySum;
+            sub.autoScore = roundScore1(rawAuto * 100 / sub.rawMaxScore);
+            sub.essayScore = roundScore1(essaySum * 100 / sub.rawMaxScore);
+            sub.totalScore = roundScore1(sub.rawTotalScore * 100 / sub.rawMaxScore);
+            sub.maxScore = 100;
+          } else {
+            sub.essayScore = essaySum;
+            sub.rawEssayScore = essaySum;
+            sub.rawTotalScore = (Number(sub.rawAutoScore ?? sub.autoScore) || 0) + essaySum;
+            sub.totalScore = (Number(sub.autoScore) || 0) + essaySum;
+          }
           sub.essayGraded = true;
 
           await persistSubmission(sub);
@@ -2745,10 +2924,20 @@
       els.editorExamTitleInput.value = ex.title || "";
       els.editorDurationInput.value = ex.durationMinutes || 20;
       els.editorPassingInput.value = ex.passingScore || 80;
+      const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
+      els.randomDrawEnabled.checked = drawCfg.enabled;
+      els.randomDrawTotal.value = drawCfg.totalQuestions;
+      els.randomTypeMcq.value = drawCfg.typePercents.mcq;
+      els.randomTypeOrder.value = drawCfg.typePercents.order;
+      els.randomTypeShort.value = drawCfg.typePercents.short;
+      els.randomDiffEasy.value = drawCfg.difficultyPercents.easy;
+      els.randomDiffMedium.value = drawCfg.difficultyPercents.medium;
+      els.randomDiffHard.value = drawCfg.difficultyPercents.hard;
+      els.randomDrawWarning.textContent = randomDrawShortageText(ex.questions || [], drawCfg);
 
       const qs = ex.questions || [];
       const totalPts = qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
-      els.editorStatsText.textContent = `目前考卷共 ${qs.length} 題，總配分 ${totalPts} 分`;
+      els.editorStatsText.textContent = `目前考卷共 ${qs.length} 題，總配分 ${totalPts} 分${drawCfg.enabled ? `｜隨機抽 ${Math.min(drawCfg.totalQuestions, qs.length)} 題，換算總分 100 分、及格 90 分` : ""}`;
 
       els.editorQuestionsContainer.innerHTML = qs.map((q, idx) => {
         let typeSpecificFields = "";
@@ -2795,6 +2984,11 @@
                   <option value="order" ${q.type === "order" ? "selected" : ""}>SOP 排序題</option>
                   <option value="short" ${q.type === "short" ? "selected" : ""}>簡答題</option>
                 </select>
+                <select data-ed-difficulty="${idx}" class="bg-slate-100 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800" title="難易度">
+                  <option value="easy" ${questionDifficulty(q) === "easy" ? "selected" : ""}>簡單</option>
+                  <option value="medium" ${questionDifficulty(q) === "medium" ? "selected" : ""}>中等</option>
+                  <option value="hard" ${questionDifficulty(q) === "hard" ? "selected" : ""}>困難</option>
+                </select>
                 <div class="flex items-center gap-1 text-xs">
                   <span class="text-slate-500">配分</span>
                   <input type="number" min="1" max="100" value="${q.points || 5}" data-ed-pts="${idx}"
@@ -2840,6 +3034,16 @@
           if (newType === "short" && !q.answer) {
             q.answer = "請依會所標準 SOP 填寫。";
           }
+          await persistExam(eid);
+          renderAdminEditor();
+        });
+      });
+
+      els.editorQuestionsContainer.querySelectorAll("select[data-ed-difficulty]").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          if (!requireAdmin()) return;
+          const idx = Number(sel.dataset.edDifficulty);
+          state.examBank[eid].questions[idx].difficulty = RANDOM_DIFFS.includes(sel.value) ? sel.value : "medium";
           await persistExam(eid);
           renderAdminEditor();
         });
@@ -2948,14 +3152,14 @@
 
     els.exportAllResultsCsvBtn.addEventListener("click", () => {
       if (!requireAdmin()) return;
-      const rows = [["交卷時間", "考卷編號", "考卷名稱", "學員姓名/英文名", "員工編號", "小老師", "客觀題得分", "簡答題得分", "總分", "滿分", "簡答審閱狀態", "作答秒數"]];
+      const rows = [["交卷時間", "考卷編號", "考卷名稱", "學員姓名/英文名", "員工編號", "小老師", "客觀題得分", "簡答題得分", "總分", "滿分", "原始總分", "原始滿分", "抽題題數", "簡答審閱狀態", "作答秒數"]];
       Object.values(state.submissions)
         .sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""))
         .forEach((s) => {
           rows.push([
             s.submittedAt || "", s.examId || "", s.examTitle || "", s.traineeName || "",
             s.empId || "", s.mentor || "", s.autoScore ?? 0, s.essayScore ?? 0,
-            s.totalScore ?? 0, s.maxScore ?? 100, s.essayGraded ? "已批改" : "待批改", s.timeSpentSec ?? 0
+            s.totalScore ?? 0, s.maxScore ?? 100, s.rawTotalScore ?? "", s.rawMaxScore ?? "", s.randomDrawApplied?.drawnQuestionIds?.length ?? "", s.essayGraded ? "已批改" : "待批改", s.timeSpentSec ?? 0
           ]);
         });
       downloadCsv(`WorldGym板橋雙十_全體考核成績_${getTodayString()}.csv`, rows);
@@ -3216,7 +3420,7 @@
         if(action==="create"&&!title)return showToast("請輸入考卷名稱");
         if(action==="copy"&&!old)return;
         id="EX_"+crypto.randomUUID().replace(/-/g,"");
-        next=action==="copy"?JSON.parse(JSON.stringify(old)):{durationMinutes:20,passingScore:80,questions:[]};
+        next=action==="copy"?JSON.parse(JSON.stringify(old)):{durationMinutes:20,passingScore:80,randomDraw:defaultRandomDrawConfig(),questions:[]};
         next={...next,id,title:title||old.title+"（副本）",status:"draft"};
       }else{
         if(!old)return;
@@ -3225,7 +3429,9 @@
           const qs=next.questions||[];
           if(!qs.length||qs.some(q=>!q.question?.trim()||q.question==="請輸入新考題題目..."))return showToast("請完成題目內容後再發布");
           const total=qs.reduce((a,q)=>a+Number(q.points||0),0);
-          if(total!==100)return showToast("發布前請將總配分調整為100分，目前："+total);
+          const pubCfg=normalizeRandomDrawConfig(next.randomDraw);
+          if(pubCfg.enabled){const cfgErr=randomDrawConfigError(pubCfg);if(cfgErr)return showToast(cfgErr);next.passingScore=90;}
+          else if(total!==100)return showToast("發布前請將總配分調整為100分，目前："+total);
           next.status="published";
         }else{if(!confirm("確定封存此考卷？歷史成績將保留。"))return;next.status="archived";}
       }
@@ -3248,12 +3454,22 @@
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
+      const drawCfg = {
+        enabled: els.randomDrawEnabled.checked,
+        totalQuestions: Number(els.randomDrawTotal.value),
+        typePercents: { mcq: Number(els.randomTypeMcq.value), order: Number(els.randomTypeOrder.value), short: Number(els.randomTypeShort.value) },
+        difficultyPercents: { easy: Number(els.randomDiffEasy.value), medium: Number(els.randomDiffMedium.value), hard: Number(els.randomDiffHard.value) }
+      };
+      const cfgErr = randomDrawConfigError(drawCfg);
+      if (cfgErr) return showToast(cfgErr + "，未儲存");
       ex.title = els.editorExamTitleInput.value.trim() || ex.title;
       ex.durationMinutes = Math.max(5, Number(els.editorDurationInput.value) || 20);
-      ex.passingScore = Math.max(0, Math.min(100, Number(els.editorPassingInput.value) || 80));
+      ex.randomDraw = drawCfg;
+      ex.passingScore = drawCfg.enabled ? 90 : Math.max(0, Math.min(100, Number(els.editorPassingInput.value) || 80));
       await persistExam(eid);
       refreshExamSelectors();
-      showToast("已儲存考卷設定");
+      renderAdminEditor();
+      showToast(drawCfg.enabled ? "已儲存考卷設定（隨機抽題：總分100、及格90）" : "已儲存考卷設定");
     });
 
     els.addQuestionBtn.addEventListener("click", async () => {
@@ -3265,6 +3481,7 @@
       ex.questions.push({
         id: `${eid}_Q_${crypto.randomUUID()}`,
         type: "mcq",
+        difficulty: "medium",
         points: 5,
         question: "請輸入新考題題目...",
         options: ["選項 A", "選項 B", "選項 C", "選項 D"],
@@ -3362,8 +3579,8 @@
     if(op==='archive')await v8save('archive_'+id,{kind:'archive',traineeId:id,archived:!archived(id)});
     if(op==='backup'&&state.isAdminAuthenticated)exportV8('WG-backup.json',{trainees:state.trainees,examBank:state.examBank,submissions:state.submissions,catalog:catalogData(),v8records});
     if(op==='report')exportV8('WG-personal-report.json',{trainee:getCurrentTrainee(),completion:pct(getCurrentTrainee()),practice:personal('practice'),certificates:personal('cert'),exams:Object.values(state.submissions).filter(s=>s.traineeId===tid())});
-    if(op==='mock'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');v8el('vmock').innerHTML=qs.map((q,i)=>`<fieldset class="border p-2 my-2"><legend>${h(q.question)}</legend>${q.options.map((o,j)=>`<label class="block"><input type="radio" name="mock${i}" value="${j}"> ${h(o)}</label>`).join('')}</fieldset>`).join('')+btn('核對答案','mockGrade:'+id);}
-    if(op==='mockGrade'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;const canReview=state.isAdminAuthenticated||Object.values(state.submissions).some(x=>x.traineeId===tid()&&x.examId===id);v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,canReview?lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))):'<p class="text-sm text-slate-600">正式考試交卷後，才會開放逐題答案與解析。</p>');}
+    if(op==='mock'){const allMcq=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const mCfg=normalizeRandomDrawConfig(state.examBank[id]?.randomDraw);mockDrawnQuestions=mCfg.enabled?drawRandomQuestions(allMcq,{...mCfg,totalQuestions:Math.max(1,Math.round(mCfg.totalQuestions*mCfg.typePercents.mcq/100)),typePercents:{mcq:100,order:0,short:0}}).questions:allMcq;const qs=mockDrawnQuestions;v8el('vmock').innerHTML=qs.map((q,i)=>`<fieldset class="border p-2 my-2"><legend>${h(q.question)}</legend>${q.options.map((o,j)=>`<label class="block"><input type="radio" name="mock${i}" value="${j}"> ${h(o)}</label>`).join('')}</fieldset>`).join('')+btn('核對答案','mockGrade:'+id);}
+    if(op==='mockGrade'){const qs=mockDrawnQuestions.length?mockDrawnQuestions:(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;const canReview=state.isAdminAuthenticated||Object.values(state.submissions).some(x=>x.traineeId===tid()&&x.examId===id);v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,canReview?lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))):'<p class="text-sm text-slate-600">正式考試交卷後，才會開放逐題答案與解析。</p>');}
     }catch(err){showToast(err.message||String(err));}});
 
     document.getElementById("navLearningBtn").addEventListener("click",()=>switchView("LEARNING"));
