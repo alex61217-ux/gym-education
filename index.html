@@ -573,6 +573,45 @@
             <div id="randomDrawWarning" class="text-xs font-semibold text-amber-700"></div>
           </div>
 
+          <div id="bulkDifficultyPanel" class="border border-teal-200 bg-teal-50/60 rounded-xl p-3 space-y-2">
+            <div>
+              <h4 class="font-bold text-sm text-slate-900">難易度批次標記</h4>
+              <p class="text-xs text-slate-600">不用逐題展開編輯：先用篩選／搜尋找出題目，勾選後一鍵設為簡單／中等／困難；也可直接點每行右側小按鈕單題切換。設定後會立即自動保存並同步（與下方單題難易度下拉相同），不需再按「儲存考卷設定」。</p>
+            </div>
+            <div id="bulkDiffStats" class="space-y-1"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <label class="font-semibold text-slate-600">搜尋題幹關鍵字
+                <input id="bulkDiffSearch" type="search" placeholder="輸入關鍵字…" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-normal" />
+              </label>
+              <label class="font-semibold text-slate-600">依題型篩選
+                <select id="bulkDiffTypeFilter" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold">
+                  <option value="ALL">全部題型</option>
+                  <option value="mcq">單選題</option>
+                  <option value="order">SOP 排序題</option>
+                  <option value="short">簡答題</option>
+                </select>
+              </label>
+              <label class="font-semibold text-slate-600">依目前難易度篩選
+                <select id="bulkDiffDiffFilter" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold">
+                  <option value="ALL">全部難易度</option>
+                  <option value="easy">簡單</option>
+                  <option value="medium">中等（含未標記）</option>
+                  <option value="hard">困難</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button id="bulkDiffSelectAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-700">全選目前顯示</button>
+              <button id="bulkDiffClearBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-700">取消全選</button>
+              <span id="bulkDiffSelectedText" class="font-semibold text-slate-600">已勾選 0 題</span>
+              <span class="font-bold text-slate-700 sm:ml-auto">勾選題目批次設為：</span>
+              <button type="button" data-bulk-diff-set="easy" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">簡單</button>
+              <button type="button" data-bulk-diff-set="medium" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold">中等</button>
+              <button type="button" data-bulk-diff-set="hard" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">困難</button>
+            </div>
+            <div id="bulkDiffList" class="max-h-96 overflow-y-auto rounded-lg border border-slate-200 bg-white divide-y divide-slate-100"></div>
+          </div>
+
           <div class="flex items-center justify-between text-xs text-slate-600 px-1">
             <span id="editorStatsText">目前共 0 題，總配分 0 分</span>
             <button id="resetDefaultExamBtn" type="button" class="text-rose-600 hover:underline font-medium">
@@ -1004,6 +1043,14 @@
       editorStatsText: document.getElementById("editorStatsText"),
       resetDefaultExamBtn: document.getElementById("resetDefaultExamBtn"),
       editorQuestionsContainer: document.getElementById("editorQuestionsContainer"),
+      bulkDiffStats: document.getElementById("bulkDiffStats"),
+      bulkDiffSearch: document.getElementById("bulkDiffSearch"),
+      bulkDiffTypeFilter: document.getElementById("bulkDiffTypeFilter"),
+      bulkDiffDiffFilter: document.getElementById("bulkDiffDiffFilter"),
+      bulkDiffSelectAllBtn: document.getElementById("bulkDiffSelectAllBtn"),
+      bulkDiffClearBtn: document.getElementById("bulkDiffClearBtn"),
+      bulkDiffSelectedText: document.getElementById("bulkDiffSelectedText"),
+      bulkDiffList: document.getElementById("bulkDiffList"),
       adminNewTraineeName: document.getElementById("adminNewTraineeName"),
       adminNewTraineeEmpId: document.getElementById("adminNewTraineeEmpId"),
       adminNewTraineeHireDate: document.getElementById("adminNewTraineeHireDate"),
@@ -2010,6 +2057,56 @@
       RANDOM_DIFFS.forEach((d) => { const n = (questions || []).filter((q) => questionDifficulty(q) === d).length; if (n < dq[d]) notes.push(`${DIFFICULTY_LABELS[d]} ${n}/${dq[d]} 題不足（未設定難易度者以中等計）`); });
       return notes.length ? `⚠️ 題庫不足提示：${notes.join("；")}。不足部分開考時將自動以其他題目補足。` : "題庫數量足以依目前占比抽題。";
     }
+    // ===== Bulk difficulty tagging (難易度批次標記) helpers =====
+    let bulkDiffSelected = new Set();
+    let bulkDiffExamId = null;
+    let bulkDiffVisibleCount = 0;
+    function bulkDiffStatsCalc(questions) {
+      const qs = questions || [];
+      const counts = { easy: 0, medium: 0, hard: 0 };
+      let unset = 0;
+      qs.forEach((q) => {
+        if (!RANDOM_DIFFS.includes(q?.difficulty)) unset++;
+        counts[questionDifficulty(q)]++;
+      });
+      const total = qs.length;
+      const percents = {};
+      RANDOM_DIFFS.forEach((d) => { percents[d] = total ? Math.round(counts[d] / total * 1000) / 10 : 0; });
+      return { total, counts, percents, unset };
+    }
+    function bulkDiffTargetPercents(ex) {
+      const cfg = normalizeRandomDrawConfig(ex?.randomDraw);
+      // 未啟用隨機抽題時，用預設 30/50/20 對照；啟用時用該考卷抽題設定占比。
+      return cfg.enabled
+        ? { enabled: true, percents: cfg.difficultyPercents }
+        : { enabled: false, percents: defaultRandomDrawConfig().difficultyPercents };
+    }
+    function bulkDiffMatches(q, filters = {}) {
+      const type = filters.type || "ALL";
+      const difficulty = filters.difficulty || "ALL";
+      const keyword = String(filters.keyword || "").trim().toLowerCase();
+      if (type !== "ALL" && q?.type !== type) return false;
+      if (difficulty !== "ALL" && questionDifficulty(q) !== difficulty) return false;
+      if (keyword && !String(q?.question || "").toLowerCase().includes(keyword)) return false;
+      return true;
+    }
+    function bulkDiffFilteredIndices(questions, filters = {}) {
+      const out = [];
+      (questions || []).forEach((q, idx) => { if (bulkDiffMatches(q, filters)) out.push(idx); });
+      return out;
+    }
+    function bulkDiffApply(questions, indices, difficulty) {
+      if (!RANDOM_DIFFS.includes(difficulty) || !Array.isArray(questions)) return 0;
+      let changed = 0;
+      [...new Set(indices || [])].forEach((idx) => {
+        const q = questions[idx];
+        if (!q) return;
+        if (q.difficulty !== difficulty) changed++;
+        q.difficulty = difficulty;
+      });
+      return changed;
+    }
+    // ===== End bulk difficulty helpers =====
     const roundScore1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
     function scaledQuestionPoints(q, ex) {
       const rawMax = Number(ex?.randomDrawApplied?.rawMaxScore) || (ex?.questions || []).reduce((a, x) => a + (Number(x.points) || 0), 0);
@@ -2911,6 +3008,91 @@
       });
     }
 
+    function bulkDiffCurrentFilters() {
+      return {
+        keyword: els.bulkDiffSearch?.value || "",
+        type: els.bulkDiffTypeFilter?.value || "ALL",
+        difficulty: els.bulkDiffDiffFilter?.value || "ALL"
+      };
+    }
+    function updateBulkDiffSelectedText(total) {
+      if (els.bulkDiffSelectedText) {
+        els.bulkDiffSelectedText.textContent = `已勾選 ${bulkDiffSelected.size} 題｜目前顯示 ${bulkDiffVisibleCount} / ${total} 題`;
+      }
+    }
+    function renderBulkDifficulty(eid) {
+      if (!state.isAdminAuthenticated || !els.bulkDiffList || !els.bulkDiffStats) return;
+      const ex = state.examBank[eid];
+      if (!ex) return;
+      if (bulkDiffExamId !== eid) { bulkDiffExamId = eid; bulkDiffSelected = new Set(); }
+      const qs = ex.questions || [];
+      bulkDiffSelected = new Set([...bulkDiffSelected].filter((idx) => idx >= 0 && idx < qs.length));
+      const stats = bulkDiffStatsCalc(qs);
+      const target = bulkDiffTargetPercents(ex);
+      const diffStyles = {
+        easy: "bg-emerald-600 text-white border-emerald-600",
+        medium: "bg-amber-500 text-white border-amber-500",
+        hard: "bg-rose-600 text-white border-rose-600"
+      };
+      els.bulkDiffStats.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          ${RANDOM_DIFFS.map((d) => {
+            const gapPp = Math.round((stats.percents[d] - target.percents[d]) * 10) / 10;
+            const gapQuestions = Math.round((stats.percents[d] - target.percents[d]) / 100 * stats.total);
+            const hint = !stats.total ? "尚無題目"
+              : gapQuestions === 0 ? "與目標接近 ✓"
+              : gapQuestions < 0 ? `偏少，約再標 ${Math.abs(gapQuestions)} 題`
+              : `偏多約 ${gapQuestions} 題`;
+            return `<div class="rounded-lg border border-slate-200 bg-white px-2 py-1.5">
+              <div class="text-xs font-bold text-slate-700">${DIFFICULTY_LABELS[d]} ${stats.counts[d]} 題（${stats.percents[d]}%）</div>
+              <div class="text-[11px] text-slate-500">目標 ${target.percents[d]}%（${gapPp > 0 ? "+" : ""}${gapPp} 個百分點）</div>
+              <div class="text-[11px] font-semibold ${gapQuestions === 0 ? "text-emerald-700" : "text-amber-700"}">${hint}</div>
+            </div>`;
+          }).join("")}
+        </div>
+        <p class="text-[11px] text-slate-500">${target.enabled
+          ? "目標占比取自本考卷隨機抽題設定。"
+          : "本考卷未啟用隨機抽題，目標占比以預設簡單 30%／中等 50%／困難 20% 對照。"}${stats.unset ? ` 其中 ${stats.unset} 題尚未標記難易度，目前以中等計。` : ""}</p>`;
+      const visible = bulkDiffFilteredIndices(qs, bulkDiffCurrentFilters());
+      bulkDiffVisibleCount = visible.length;
+      const prevScrollTop = els.bulkDiffList.scrollTop;
+      els.bulkDiffList.innerHTML = visible.length ? visible.map((idx) => {
+        const q = qs[idx];
+        const cur = questionDifficulty(q);
+        const stem = String(q.question || "");
+        const shortStem = stem.length > 40 ? stem.slice(0, 40) + "…" : stem;
+        return `<div class="flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-slate-50">
+          <input type="checkbox" data-bulk-check="${idx}" ${bulkDiffSelected.has(idx) ? "checked" : ""} class="shrink-0 rounded border-slate-300" aria-label="勾選第 ${idx + 1} 題" />
+          <span class="shrink-0 font-bold text-slate-500">#${idx + 1}</span>
+          <span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${getExamQuestionTypeLabel(q.type)}</span>
+          <span class="flex-1 min-w-0 truncate text-slate-800" title="${escapeHtml(stem)}">${escapeHtml(shortStem)}</span>
+          <span class="flex shrink-0 gap-1">
+            ${RANDOM_DIFFS.map((d) => `<button type="button" data-bulk-one="${idx}" data-bulk-one-diff="${d}" aria-pressed="${cur === d}" title="設為${DIFFICULTY_LABELS[d]}" class="px-1.5 py-1 rounded border text-[11px] font-bold ${cur === d ? diffStyles[d] : "bg-white text-slate-500 border-slate-300"}">${DIFFICULTY_LABELS[d]}</button>`).join("")}
+          </span>
+        </div>`;
+      }).join("") : `<p class="px-3 py-4 text-xs text-slate-500">沒有符合篩選條件的題目，請調整關鍵字或篩選。</p>`;
+      els.bulkDiffList.scrollTop = prevScrollTop;
+      updateBulkDiffSelectedText(stats.total);
+      els.bulkDiffList.onchange = (ev) => {
+        const box = ev.target.closest("input[data-bulk-check]");
+        if (!box) return;
+        const idx = Number(box.dataset.bulkCheck);
+        if (box.checked) bulkDiffSelected.add(idx); else bulkDiffSelected.delete(idx);
+        updateBulkDiffSelectedText(qs.length);
+      };
+      els.bulkDiffList.onclick = async (ev) => {
+        const btn = ev.target.closest("button[data-bulk-one]");
+        if (!btn || !requireAdmin()) return;
+        const idx = Number(btn.dataset.bulkOne);
+        const difficulty = btn.dataset.bulkOneDiff;
+        if (!state.examBank[eid]?.questions?.[idx] || !RANDOM_DIFFS.includes(difficulty)) return;
+        bulkDiffApply(state.examBank[eid].questions, [idx], difficulty);
+        await persistExam(eid);
+        renderAdminEditor();
+        showToast(`第 ${idx + 1} 題已設為${DIFFICULTY_LABELS[difficulty]}並自動保存`);
+      };
+    }
+
     function renderAdminEditor() {
       if (!state.isAdminAuthenticated) return;
       const eid = state.editorExamId;
@@ -2938,6 +3120,7 @@
       const qs = ex.questions || [];
       const totalPts = qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
       els.editorStatsText.textContent = `目前考卷共 ${qs.length} 題，總配分 ${totalPts} 分${drawCfg.enabled ? `｜隨機抽 ${Math.min(drawCfg.totalQuestions, qs.length)} 題，換算總分 100 分、及格 90 分` : ""}`;
+      renderBulkDifficulty(eid);
 
       els.editorQuestionsContainer.innerHTML = qs.map((q, idx) => {
         let typeSpecificFields = "";
@@ -3449,6 +3632,38 @@
       renderAdminEditor();
     });
 
+    // 難易度批次標記：篩選／搜尋只重繪清單，不重繪整個編輯器（保留輸入焦點與捲動位置）
+    els.bulkDiffSearch.addEventListener("input", () => { if (requireAdmin()) renderBulkDifficulty(state.editorExamId); });
+    els.bulkDiffTypeFilter.addEventListener("change", () => { if (requireAdmin()) renderBulkDifficulty(state.editorExamId); });
+    els.bulkDiffDiffFilter.addEventListener("change", () => { if (requireAdmin()) renderBulkDifficulty(state.editorExamId); });
+    els.bulkDiffSelectAllBtn.addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      const qs = state.examBank[state.editorExamId]?.questions || [];
+      bulkDiffFilteredIndices(qs, bulkDiffCurrentFilters()).forEach((idx) => bulkDiffSelected.add(idx));
+      renderBulkDifficulty(state.editorExamId);
+    });
+    els.bulkDiffClearBtn.addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      bulkDiffSelected = new Set();
+      renderBulkDifficulty(state.editorExamId);
+    });
+    document.querySelectorAll("button[data-bulk-diff-set]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!requireAdmin()) return;
+        const eid = state.editorExamId;
+        const ex = state.examBank[eid];
+        const difficulty = btn.dataset.bulkDiffSet;
+        if (!ex || !RANDOM_DIFFS.includes(difficulty)) return;
+        const indices = [...bulkDiffSelected].filter((idx) => ex.questions?.[idx]);
+        if (!indices.length) return showToast("請先勾選要批次設定的題目");
+        bulkDiffApply(ex.questions, indices, difficulty);
+        bulkDiffSelected = new Set();
+        await persistExam(eid);
+        renderAdminEditor();
+        showToast(`已將 ${indices.length} 題設為${DIFFICULTY_LABELS[difficulty]}並自動保存`);
+      });
+    });
+
     els.saveExamMetaBtn.addEventListener("click", async () => {
       if (!requireAdmin()) return;
       const eid = state.editorExamId;
@@ -3612,7 +3827,13 @@
     const rTitle=s=>s.examTitle||state.examBank[s.examId]?.title||s.examId||"未命名考卷";
     const rScore=s=>String(s.totalScore??"—")+" / "+String(s.maxScore??"—");
     const rType=t=>({mcq:"單選題",order:"SOP 排序題",short:"簡答題"}[t]||t);
-    const rBlock=(title,rows)=>({title,rows:rows.map(r=>r.map(x=>String(x??"")))});
+    const rBlock=(title,rows,meta)=>({title,rows:rows.map(r=>r.map(x=>String(x??""))),...(meta?{meta}:{})});
+    function rScoreInfo(s){
+      const passing=s.examSnapshot?.passingScore??(s.randomDrawApplied?90:undefined);
+      const hasRaw=s.rawTotalScore!==undefined&&s.rawTotalScore!==null&&s.rawMaxScore!==undefined&&s.rawMaxScore!==null&&(s.randomDrawApplied||String(s.rawTotalScore)!==String(s.totalScore)||String(s.rawMaxScore)!==String(s.maxScore));
+      return {value:s.totalScore??"—",max:s.maxScore??"—",passing:passing??"未留存",status:rPass(s),raw:hasRaw?String(s.rawTotalScore)+" / "+String(s.rawMaxScore):""};
+    }
+    const rStatusStyle=status=>status==="通過"||status==="答對"?{bg:"#dcfce7",fg:"#166534",border:"#16a34a",icon:"✓"}:status==="未通過"||status==="答錯"?{bg:"#fee2e2",fg:"#991b1b",border:"#dc2626",icon:"✕"}:status==="待批改"?{bg:"#fef3c7",fg:"#92400e",border:"#d97706",icon:"◷"}:{bg:"#e2e8f0",fg:"#334155",border:"#64748b",icon:"●"};
     function rTrainingDoc(){
       const list=rPeople().filter(t=>reportState.person==="ALL"||t.id===reportState.person), items=rItems();
       const doc={title:"客服教育訓練進度報告",meta:"報表日期："+rDate()+"｜範圍："+(STAGES.find(x=>x.id===reportState.stage)?.label||"全部")+"｜依目前啟用訓練項目統計；進度為即時狀態，非歷史快照",blocks:[]};
@@ -3649,20 +3870,45 @@
         }else if(match&&type==="order")ans=fmt(q.steps);
         else if(match&&type==="short")ans=q.answer||"未提供";
         if(!trusted&&ans!=="未留存")ans="現行題庫參考（非原始答案）："+ans;
-        return {id,n:i+1,type,question:match?(q.question||"題目未留存"):"原題未留存（ID："+id+"）",opts,user,ans,score:r.earnedPoints??"—",max:r.maxPoints??(trusted?q.points:"—"),status:type==="short"?(s.essayGraded?"已批改":"待批改"):r.isCorrect===true?"答對":r.isCorrect===false?"答錯":"未判定",note:r.supervisorNote||"—",explanation:match?q.explanation||"—":"—",source:trusted?"原始快照":match?"現行題庫參考，不能保證原題相同":"原題缺失"};
+        const rawScore=r.earnedPoints??"—",rawMax=r.maxPoints??(trusted?q.points:"—");
+        const scale=s.randomDrawApplied&&rNum(s.rawMaxScore)>0?100/rNum(s.rawMaxScore):0;
+        const scaledScore=scale&&Number.isFinite(Number(rawScore))?Math.round(Number(rawScore)*scale*10)/10:rawScore;
+        const scaledMax=scale&&Number.isFinite(Number(rawMax))?Math.round(Number(rawMax)*scale*10)/10:rawMax;
+        return {id,n:i+1,type,question:match?(q.question||"題目未留存"):"原題未留存（ID："+id+"）",opts,user,ans,score:scaledScore,max:scaledMax,rawScore,rawMax,scaled:!!scale,status:type==="short"?(s.essayGraded?"已批改":"待批改"):r.isCorrect===true?"答對":r.isCorrect===false?"答錯":"未判定",note:r.supervisorNote||"—",explanation:match?q.explanation||"—":"—",source:trusted?"原始快照":match?"現行題庫參考，不能保證原題相同":"原題缺失"};
       });
     }
     function rExamDoc(list){
       const doc={title:"完整考卷與歷史作答紀錄",meta:"匯出日期："+rDate()+"｜共 "+list.length+" 份｜機密：限授權主管使用",blocks:[]};
       for(const s of list){
-        doc.blocks.push(rBlock("考卷｜"+rTitle(s),[["姓名",s.traineeName||"—","員編",s.empId||"—"],["交卷時間",s.submittedAt||"—","第幾次應考",rAttempt(s)],["成績",rScore(s),"狀態",rPass(s)],["作答時間",Math.floor(rNum(s.timeSpentSec)/60)+" 分 "+rNum(s.timeSpentSec)%60+" 秒","及格門檻",s.examSnapshot?.passingScore??"未留存"],["考卷來源",s.examSnapshot?"開考時原始快照":"歷史紀錄缺少快照；只列原始作答 ID，匹配的現行題目僅供參考"],["考卷 ID",s.id]]));
+        const info=rScoreInfo(s);
+        const infoRows=[["姓名",s.traineeName||"—","員編",s.empId||"—"],["交卷時間",s.submittedAt||"—","第幾次應考",rAttempt(s)],["作答時間",Math.floor(rNum(s.timeSpentSec)/60)+" 分 "+rNum(s.timeSpentSec)%60+" 秒","及格門檻",info.passing]];
+        if(info.raw)infoRows.push(["原始成績",info.raw+" 分（上方大字為換算成績）","狀態",info.status]);
+        infoRows.push(["考卷來源",s.examSnapshot?"開考時原始快照":"歷史紀錄缺少快照；只列原始作答 ID，匹配的現行題目僅供參考"],["考卷 ID",s.id]);
+        doc.blocks.push(rBlock("考卷｜"+rTitle(s),infoRows,{kind:"exam",score:info}));
         for(const q of rQuestionRows(s)){
-          doc.blocks.push(rBlock("第 "+q.n+" 題｜"+rType(q.type)+"｜"+q.status+"｜"+q.score+" / "+q.max+" 分",[["題目",q.question],["選項",q.opts],["考生作答",q.user],["正確／參考答案",q.ans],["解析",q.explanation],["主管評語",q.note],["資料來源",q.source]]));
+          const qRows=[["題目",q.question],["選項",q.opts],["考生作答",q.user],["正確／參考答案",q.ans],["解析",q.explanation],["主管評語",q.note],["資料來源",q.source]];
+          if(q.scaled)qRows.splice(1,0,["得分","換算 "+q.score+" / "+q.max+" 分（原始 "+q.rawScore+" / "+q.rawMax+" 分）"]);
+          doc.blocks.push(rBlock("第 "+q.n+" 題｜"+rType(q.type)+"｜"+q.status+"｜"+q.score+" / "+q.max+" 分",qRows,{kind:"question",status:q.status,score:q.score,max:q.max}));
         }
       }
       return doc;
     }
-    const rPreview=doc=>'<div class="bg-slate-900 text-amber-300 rounded-xl p-4"><h2 class="text-xl font-bold">WORLD GYM｜板橋雙十</h2><h3 class="font-bold">'+rEscape(doc.title)+'</h3><p class="text-xs text-white">'+rEscape(doc.meta)+'</p></div>'+doc.blocks.map(b=>'<section class="border rounded-xl bg-white p-3 my-3"><h3 class="font-bold text-slate-900 mb-2">'+rEscape(b.title)+'</h3><div class="overflow-x-auto"><table class="w-full text-xs border-collapse">'+b.rows.map((r,i)=>'<tr class="'+(i===0?'bg-slate-100':'')+'">'+r.map(c=>'<td class="border p-2 align-top whitespace-pre-wrap">'+rEscape(c)+'</td>').join('')+'</tr>').join('')+'</table></div></section>').join('');
+    const rScoreBanner=(info,rows)=>{
+      const st=rStatusStyle(info.status);
+      const lines=rows.map(r=>r.length===4?r[0]+"："+r[1]+"　｜　"+r[2]+"："+r[3]:r.length===2?r[0]+"："+r[1]:r.join("　｜　"));
+      return '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px 20px;margin:10px 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid">'
+        +'<div style="flex:1 1 320px;font-size:13px;line-height:1.9;color:#1e293b">'+lines.map(l=>rEscape(l)).join("<br>")+'</div>'
+        +'<div style="text-align:center;min-width:150px;border-left:1px solid #e2e8f0;padding-left:20px">'
+        +'<div style="font-size:40px;line-height:1.05;font-weight:900;color:#0f172a">'+rEscape(info.value)+'<span style="font-size:16px;font-weight:800"> 分</span></div>'
+        +'<div style="font-size:12px;color:#64748b;margin:2px 0 8px">滿分 '+rEscape(info.max)+' 分'+(info.raw?'<br>原始成績 '+rEscape(info.raw)+' 分（大字為換算成績）':'')+'</div>'
+        +'<span style="display:inline-block;font-size:15px;font-weight:900;color:'+st.fg+';background:'+st.bg+';border:2px solid '+st.border+';border-radius:999px;padding:4px 16px;white-space:nowrap">'+st.icon+' '+rEscape(info.status)+'</span>'
+        +'</div></div>';
+    };
+    const rBlockHeader=b=>{
+      if(b.meta?.kind==="question"){const st=rStatusStyle(b.meta.status);return '<h3 class="font-bold text-slate-900 mb-2" style="border-left:6px solid '+st.border+';background:'+st.bg+';padding:7px 10px;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact">'+rEscape(b.title.replace(/｜[^｜]+｜[^｜]+$/,""))+'　<span style="display:inline-block;color:'+st.fg+';background:#fff;border:1.5px solid '+st.border+';border-radius:999px;padding:1px 10px;font-size:12px;font-weight:900;vertical-align:middle">'+st.icon+' '+rEscape(b.meta.status)+'</span>　<span style="font-size:16px;font-weight:900;color:'+st.fg+'">'+rEscape(b.meta.score)+' / '+rEscape(b.meta.max)+' 分</span></h3>';}
+      return '<h3 class="font-bold text-slate-900 mb-2">'+rEscape(b.title)+'</h3>';
+    };
+    const rPreview=doc=>'<div class="bg-slate-900 text-amber-300 rounded-xl p-4"><h2 class="text-xl font-bold">WORLD GYM｜板橋雙十</h2><h3 class="font-bold">'+rEscape(doc.title)+'</h3><p class="text-xs text-white">'+rEscape(doc.meta)+'</p></div>'+doc.blocks.map(b=>'<section class="border rounded-xl bg-white p-3 my-3" style="break-inside:auto">'+rBlockHeader(b)+(b.meta?.kind==="exam"?rScoreBanner(b.meta.score,b.rows):'<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">'+b.rows.map((r,i)=>'<tr class="'+(i===0?'bg-slate-100':'')+'">'+r.map(c=>'<td class="border p-2 align-top whitespace-pre-wrap">'+rEscape(c)+'</td>').join('')+'</tr>').join('')+'</table></div>')+'</section>').join('');
     const rSelect=(k,opts)=>'<select class="border rounded p-2 text-sm max-w-full" data-report-field="'+k+'">'+opts.map(([v,l])=>'<option value="'+rEscape(v)+'" '+(String(reportState[k])===String(v)?'selected':'')+'>'+rEscape(l)+'</option>').join('')+'</select>';
     const rButton=(label,action)=>'<button type="button" data-report-action="'+action+'" class="bg-slate-900 text-amber-300 rounded-lg px-3 py-2 text-xs font-bold">'+label+'</button>';
     function rFilteredSubs(){
@@ -3700,11 +3946,39 @@
       function save(){if(!pageNo)return;c.fillStyle="#64748b";font(19);c.fillText("內部教育訓練資料｜第 "+pageNo+" 頁",M,H-45);const b=atob(canvas.toDataURL("image/jpeg",.89).split(",")[1]);pages.push(Uint8Array.from(b,x=>x.charCodeAt(0)));}
       function next(){save();pageNo++;c.fillStyle="#fff";c.fillRect(0,0,W,H);c.fillStyle="#111827";c.fillRect(0,0,W,112);c.fillStyle="#e9bc62";font(29,true);c.fillText("WORLD GYM｜板橋雙十會所",M,49);c.fillStyle="#fff";font(24,true);c.fillText(doc.title,M,86);y=145;}
       function paragraph(v,size=24,color="#182232",bold=false){for(const l of wrap(v,WIDTH,size,bold)){if(y+size+12>FOOT)next();font(size,bold);c.fillStyle=color;c.fillText(l,M,y+size);y+=size+12;}y+=7;}
+      function scoreBox(info,rows){
+        const lines=rows.map(r=>r.length===4?r[0]+"："+r[1]+"　｜　"+r[2]+"："+r[3]:r.length===2?r[0]+"："+r[1]:r.join("　｜　"));
+        const wrapped=lines.flatMap(l=>wrap(l,WIDTH-430,23));
+        const boxH=Math.max(info.raw?244:210,wrapped.length*35+36);
+        if(y+boxH+18>FOOT)next();
+        const st=rStatusStyle(info.status);
+        c.fillStyle="#f8fafc";c.beginPath();c.roundRect(M,y,WIDTH,boxH,18);c.fill();
+        c.strokeStyle="#e2e8f0";c.lineWidth=2;c.stroke();
+        let ly=y+24;
+        for(const l of wrapped){font(23);c.fillStyle="#1e293b";c.fillText(l,M+28,ly+23);ly+=35;}
+        const dividerX=W-M-330;
+        c.strokeStyle="#e2e8f0";c.lineWidth=2;c.beginPath();c.moveTo(dividerX,y+24);c.lineTo(dividerX,y+boxH-24);c.stroke();
+        const cx=dividerX+165;
+        c.textAlign="center";
+        c.fillStyle="#0f172a";font(84,true);c.fillText(String(info.value)+" 分",cx,y+92);
+        font(22);c.fillStyle="#64748b";c.fillText("滿分 "+info.max+" 分",cx,y+126);
+        let badgeY=y+142;
+        if(info.raw){font(19);c.fillText("原始 "+info.raw+" 分",cx,badgeY);badgeY+=28;}
+        const badge=st.icon+" "+info.status;
+        font(30,true);const bw=c.measureText(badge).width+52,bx=cx-bw/2;
+        c.fillStyle=st.bg;c.beginPath();c.roundRect(bx,badgeY,bw,54,27);c.fill();
+        c.strokeStyle=st.border;c.lineWidth=3;c.stroke();
+        c.fillStyle=st.fg;c.fillText(badge,cx,badgeY+38);
+        c.textAlign="left";
+        y+=boxH+18;
+      }
       next();paragraph(doc.meta,21,"#64748b");
       let examSeen=false;
       for(const b of doc.blocks){
         if(b.title.startsWith("考卷｜")){if(examSeen)next();examSeen=true;}
-        if(y+130>FOOT)next();for(const line of wrap(b.title,WIDTH-20,25,true)){if(y+42>FOOT)next();c.fillStyle="#f1f5f9";c.fillRect(M,y,WIDTH,42);font(25,true);c.fillStyle="#111827";c.fillText(line,M+10,y+29);y+=42;}y+=7;
+        const qStyle=b.meta?.kind==="question"?rStatusStyle(b.meta.status):null;
+        if(y+130>FOOT)next();for(const line of wrap(b.title,WIDTH-20,25,true)){if(y+42>FOOT)next();c.fillStyle=qStyle?qStyle.bg:"#f1f5f9";c.fillRect(M,y,WIDTH,42);if(qStyle){c.fillStyle=qStyle.border;c.fillRect(M,y,10,42);}font(25,true);c.fillStyle=qStyle?qStyle.fg:"#111827";c.fillText(line,M+(qStyle?22:10),y+29);y+=42;}y+=7;
+        if(b.meta?.kind==="exam"){scoreBox(b.meta.score,b.rows);y+=14;continue;}
         const table=b.rows.length>1&&b.rows[0].length>=3&&b.rows.every(r=>r.length===b.rows[0].length);
         if(table){
           const n=b.rows[0].length;const labels=b.rows[0];
@@ -3738,12 +4012,15 @@
     function rXLSX(sheets){
       const xml=s=>String(s??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
       const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships",pkg="http://schemas.openxmlformats.org/package/2006/relationships";
-      const files=[["[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'],["_rels/.rels",'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],["xl/workbook.xml",'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'],["xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'</Relationships>']];
-      for(let i=0;i<sheets.length;i++){const rows=sheets[i][1];files.push(["xl/worksheets/sheet"+(i+1)+".xml",'<worksheet xmlns="'+ns+'"><sheetData>'+rows.map((row,j)=>'<row r="'+(j+1)+'">'+row.map((v,k)=>{let col="",n=k+1;while(n){n--;col=String.fromCharCode(65+n%26)+col;n=Math.floor(n/26);}return '<c r="'+col+(j+1)+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';}).join("")+'</row>').join("")+'</sheetData></worksheet>']);}
+      const stylesXml='<styleSheet xmlns="'+ns+'"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF166534"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF991B1B"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+      const files=[["[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'],["_rels/.rels",'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],["xl/workbook.xml",'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'],["xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>'],["xl/styles.xml",stylesXml]];
+      for(let i=0;i<sheets.length;i++){const rows=sheets[i][1];files.push(["xl/worksheets/sheet"+(i+1)+".xml",'<worksheet xmlns="'+ns+'"><sheetData>'+rows.map((row,j)=>'<row r="'+(j+1)+'">'+row.map((v,k)=>{let col="",n=k+1;while(n){n--;col=String.fromCharCode(65+n%26)+col;n=Math.floor(n/26);}const cell=v&&typeof v==="object"&&"v" in v?v:{v};return '<c r="'+col+(j+1)+'"'+(cell.s?' s="'+cell.s+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+xml(cell.v)+'</t></is></c>';}).join("")+'</row>').join("")+'</sheetData></worksheet>']);}
       return rZIP(files);
     }
     function rExamSheets(list){
-      return [["成績總表",[["姓名","員編","考卷","交卷","次數","成績","狀態","考卷ID"],...list.map(s=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,rAttempt(s),rScore(s),rPass(s),s.id])]],["逐題作答",[["姓名","員編","考卷","交卷","考卷ID","題號","原題ID","題型","題目","選項","考生原始作答","正確或參考答案","得分","配分","狀態","主管評語","解析","資料來源"],...list.flatMap(s=>rQuestionRows(s).map(q=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,s.id,q.n,q.id,q.type,q.question,q.opts,q.user,q.ans,q.score,q.max,q.status,q.note,q.explanation,q.source]))]]];
+      const scoreStyle=status=>status==="通過"||status==="答對"?2:status==="未通過"||status==="答錯"?3:status==="待批改"?4:1;
+      const head=row=>row.map(v=>({v,s:1}));
+      return [["成績總表",[head(["姓名","員編","考卷","交卷","次數","成績（換算）","狀態","及格門檻","原始成績","考卷ID"]),...list.map(s=>{const info=rScoreInfo(s);return [s.traineeName,s.empId,rTitle(s),s.submittedAt,rAttempt(s),{v:rScore(s),s:scoreStyle(info.status)},{v:info.status,s:scoreStyle(info.status)},info.passing,info.raw||"—",s.id];})]],["逐題作答",[head(["姓名","員編","考卷","交卷","考卷ID","題號","原題ID","題型","題目","選項","考生原始作答","正確或參考答案","得分（換算）","配分（換算）","原始得分","原始配分","狀態","主管評語","解析","資料來源"]),...list.flatMap(s=>rQuestionRows(s).map(q=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,s.id,q.n,q.id,q.type,q.question,q.opts,q.user,q.ans,{v:q.score,s:scoreStyle(q.status)},{v:q.max,s:1},q.rawScore,q.rawMax,{v:q.status,s:scoreStyle(q.status)},q.note,q.explanation,q.source]))]]];
     }
     function rPrint(doc){const w=window.open("","_blank");if(!w)return showToast("瀏覽器封鎖列印視窗，請允許彈出視窗");w.document.write('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>'+rEscape(doc.title)+'</title><style>body{font-family:Arial,"Microsoft JhengHei",sans-serif;padding:16px;color:#172033}table{border-collapse:collapse;width:100%;font-size:11px}td{border:1px solid #bbb;padding:5px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}h2,h3{break-after:avoid}tr{break-inside:avoid}section{margin:15px 0}@page{size:A4;margin:12mm}</style>'+rPreview(doc)+'</html>');w.document.close();w.focus();w.print();}
     async function rAudit(action,count){
