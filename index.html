@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V9.1 教育訓練報表暨完整考卷版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
+  <title>V9.1.1 教育訓練報表暨完整考卷版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -62,25 +62,25 @@
         <div class="sm:col-span-3 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="traineeSelect" class="text-[11px] font-semibold text-amber-300/90 shrink-0">學員檔案</label>
           <select id="traineeSelect" class="w-full bg-slate-900 text-xs font-bold text-white focus:outline-none"></select>
-          <button id="newTraineeBtn" type="button" class="hidden px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold shrink-0" aria-hidden="true" tabindex="-1">
+          <button id="newTraineeBtn" type="button" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold shrink-0">
             ＋新增
           </button>
         </div>
         <div class="sm:col-span-3 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="traineeNameInput" class="text-[11px] font-semibold text-slate-400 shrink-0">姓名／英文名</label>
-          <input id="traineeNameInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="traineeNameInput" type="text" placeholder="輸入英文名字或姓名..." class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="empIdInput" class="text-[11px] font-semibold text-slate-400 shrink-0">員工編號</label>
-          <input id="empIdInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="empIdInput" type="text" placeholder="輸入員編..." class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="hireDateInput" class="text-[11px] font-semibold text-slate-400 shrink-0">到職日</label>
-          <input id="hireDateInput" type="date" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="hireDateInput" type="date" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <label for="mentorInput" class="text-[11px] font-semibold text-slate-400 shrink-0">小老師(負責人)</label>
-          <input id="mentorInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" title="學員基本資料僅主管可於後台修改" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+          <input id="mentorInput" type="text" placeholder="小老師=負責人..." class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
         </div>
       </div>
     </div>
@@ -111,7 +111,7 @@
           <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-black">📋</div>
           <h3 class="text-base font-bold text-slate-900">進度表介面（訓練實時進度表）</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            選擇學員檔案後即可追蹤 W1～W5-W6 訓練與複檢進度；學員基本資料由主管於後台維護。
+            進入後可輸入<strong>英文名字</strong>與<strong>小老師名字</strong>並直接帶入；系統預設「<strong>小老師＝負責人</strong>」，自動填入負責人欄位並追蹤 W1～W5-W6 訓練與複檢進度。
           </p>
         </div>
         <button id="portalGoTrainingBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition">
@@ -125,7 +125,7 @@
           <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-black">✍️</div>
           <h3 class="text-base font-bold text-slate-900">考試介面（客服即時考核）</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            選擇學員檔案與<strong>考試項目</strong>後開始測驗，確認開始後才啟動倒數計時。
+            點擊進入後先填寫<strong>英文名字</strong>、<strong>員工編號</strong>與<strong>考試項目</strong>（W5、W6 為獨立考卷），確認開始後才啟動倒數計時，並自動帶入姓名與員工編號欄。
           </p>
         </div>
         <button id="portalGoExamBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
@@ -156,20 +156,20 @@
     <!-- Quick English Name & Mentor(=Owner) Direct Apply Bar -->
     <div class="bg-amber-50/90 border border-amber-300/80 rounded-xl px-3.5 py-3 shadow-2xs space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-1">
-        <span class="text-xs font-bold text-amber-950">學員基本資料（僅供檢視，修改請至主管後台）</span>
-        <span class="text-[11px] text-amber-800">員工僅能選擇學員檔案，姓名與小老師由主管維護</span>
+        <span class="text-xs font-bold text-amber-950">⚡ 進度表快速帶入：輸入英文名字與小老師（小老師＝負責人，自動同步帶入）</span>
+        <span class="text-[11px] text-amber-800">填入後按「直接帶入進度表」或直接離開欄位即自動套用</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
         <div class="sm:col-span-5 flex items-center gap-2 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5">
           <label for="quickEngNameInput" class="text-xs font-bold text-slate-700 shrink-0">英文名字</label>
-          <input id="quickEngNameInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
+          <input id="quickEngNameInput" type="text" placeholder="例如：Eric / Chloe..." class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
         </div>
         <div class="sm:col-span-5 flex items-center gap-2 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5">
           <label for="quickMentorOwnerInput" class="text-xs font-bold text-slate-700 shrink-0">小老師（＝負責人）</label>
-          <input id="quickMentorOwnerInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true" class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
+          <input id="quickMentorOwnerInput" type="text" placeholder="輸入小老師名字（自動帶入負責人）..." class="w-full bg-transparent text-xs font-medium text-slate-900 focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex items-center">
-          <button id="applyTrainingQuickBtn" type="button" class="hidden w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition" aria-hidden="true" tabindex="-1">
+          <button id="applyTrainingQuickBtn" type="button" class="w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition">
             直接帶入
           </button>
         </div>
@@ -251,7 +251,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">新進客服階段進度考核中心</h2>
-          <p class="text-xs text-slate-500 mt-0.5">請先在上方選擇學員檔案並選擇考試項目；姓名與員工編號由主管後台維護，點擊「開始測驗」後才開始計時。</p>
+          <p class="text-xs text-slate-500 mt-0.5">請先填寫英文名字、員工編號與選擇考試項目（W5、W6 為獨立考卷）；點擊「開始測驗」後才開始計時，並自動帶入姓名與員工編號欄。</p>
         </div>
         <div class="text-xs bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg font-medium">
           目前應考人：<strong id="examCurrentTraineeLabel">新進客服專員 1</strong>
@@ -260,16 +260,16 @@
 
       <!-- Pre-Exam Info & Exam Item Picker -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-        <div class="text-xs font-bold text-slate-800">1. 確認應考人基本資料與考試項目（開始後才開始計時）</div>
+        <div class="text-xs font-bold text-slate-800">1. 填寫應考人基本資料與考試項目（開始後才開始計時）</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="examEnglishNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">英文名字 <span class="text-rose-600">*</span></label>
-            <input id="examEnglishNameInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true"
+            <input id="examEnglishNameInput" type="text" placeholder="請輸入英文名字（如：Alex）"
               class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
           </div>
           <div>
             <label for="examEmpIdInput" class="block text-[11px] font-bold text-slate-700 mb-1">員工編號 <span class="text-rose-600">*</span></label>
-            <input id="examEmpIdInput" type="text" placeholder="由主管後台設定" readonly aria-readonly="true"
+            <input id="examEmpIdInput" type="text" placeholder="請輸入員工編號（如：WG00123）"
               class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
           </div>
           <div>
@@ -286,7 +286,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span class="text-[11px] text-slate-500">姓名與員工編號取自所選學員檔案；如資料有誤，請洽主管於後台修正。</span>
+          <span class="text-[11px] text-slate-500">資料將直接帶入上方「姓名／英文名」與「員工編號」欄位，並於點擊開始後起算時間。</span>
           <button id="startSelectedExamBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
             確認資料並開始計時測驗 →
           </button>
@@ -398,15 +398,12 @@
         <input
           id="adminPasswordInput"
           type="password"
-          placeholder="輸入密碼..." autocomplete="current-password"
+          placeholder="輸入密碼..."
           class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
         />
-        <div id="adminSetupConfirmWrap" class="hidden space-y-2">
-          <label for="adminPasswordConfirmInput" class="block text-xs font-semibold text-slate-700">再次確認新密碼</label>
-          <input id="adminPasswordConfirmInput" type="password" placeholder="再次輸入新密碼..." autocomplete="new-password"
-            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900" />
-        </div>
-        <p id="adminDefaultHint" class="text-[11px] text-slate-400">主管功能僅供主管本人使用。員工不需登入即可使用進度表、考試與學習中心。</p>
+        <p id="adminDefaultHint" class="text-[11px] text-slate-400">
+          預設初始密碼為 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700 font-bold">wg8888</code>（登入後可於後台自訂密碼，更新系統不會清除已登入狀態與密碼）。
+        </p>
       </div>
       <button id="adminLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-sm font-bold transition">
         驗證並進入主管後台
@@ -498,7 +495,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">全體客服考卷紀錄與簡答題批改</h3>
-              <p class="text-xs text-slate-500">客觀題（選擇／SOP 排序）已由系統自動計分；一次展開一份考卷批改，可用上方工具列切換上／下一位客服，儲存後自動跳到下一份待批改。</p>
+              <p class="text-xs text-slate-500">客觀題（選擇／SOP 排序）已由系統自動計分；點開考卷即可針對簡答題給分與填寫主管評語。</p>
             </div>
             <select id="gradingStatusFilter" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700">
               <option value="ALL">全部考卷紀錄</option>
@@ -536,7 +533,11 @@
           <div class="border border-amber-300 bg-amber-50 rounded-xl p-3 space-y-2">
             <h4 class="font-bold text-sm">獨立考卷管理｜目前狀態：<span id="examLifecycle"></span></h4>
             <div class="flex flex-wrap gap-2"><input id="newExamTitle" placeholder="輸入新考卷名稱" class="border rounded p-2 text-xs flex-1" maxlength="120"><button id="createExam" class="bg-slate-900 text-amber-300 rounded p-2 text-xs">＋ 新增考卷</button><button id="copyExam" class="border rounded p-2 text-xs">複製目前考卷</button><button id="publishExam" class="bg-emerald-700 text-white rounded p-2 text-xs">發布／恢復</button><button id="archiveExam" class="border rounded p-2 text-xs">封存／下架</button></div>
-            <p class="text-xs text-slate-600">新考卷預設草稿，新增題目及設定完成後再發布。封存不會刪除歷史成績。新發布考卷目前對所有可使用考試介面的人開放。</p>
+            <div class="flex flex-wrap items-center gap-2 border-t border-amber-200 pt-2">
+ <input id="examJsonImport" type="file" accept=".json,application/json" class="hidden" />
+ <button id="examJsonImportBtn" type="button" class="bg-indigo-700 text-white rounded p-2 text-xs font-bold">📥 匯入考卷 JSON</button>
+ <span class="text-xs text-slate-600">選擇題庫檔 → 確認摘要 → 建立草稿；不覆蓋同 ID 考卷。</span>
+ </div><p class="text-xs text-slate-600">新考卷預設草稿，新增題目及設定完成後再發布。封存不會刪除歷史成績。新發布考卷目前對所有可使用考試介面的人開放。</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div class="sm:col-span-6">
@@ -556,60 +557,6 @@
                 儲存考卷設定
               </button>
             </div>
-          </div>
-
-          <div class="border border-indigo-200 bg-indigo-50/60 rounded-xl p-3 space-y-2">
-            <label class="flex items-center gap-2 text-sm font-bold text-slate-900"><input id="randomDrawEnabled" type="checkbox" class="rounded border-slate-300" /> 啟用隨機抽題（總分固定 100 分、及格 90 分）</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <label>總題數<input id="randomDrawTotal" type="number" min="1" max="500" value="30" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <label>單選題 %<input id="randomTypeMcq" type="number" min="0" max="100" value="70" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <label>SOP 排序題 %<input id="randomTypeOrder" type="number" min="0" max="100" value="10" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <label>簡答題 %<input id="randomTypeShort" type="number" min="0" max="100" value="20" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <label>簡單 %<input id="randomDiffEasy" type="number" min="0" max="100" value="30" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <label>中等 %<input id="randomDiffMedium" type="number" min="0" max="100" value="50" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <label>困難 %<input id="randomDiffHard" type="number" min="0" max="100" value="20" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
-              <div class="flex items-end text-slate-600">題型與難易度占比各須加總 100%，按上方「儲存考卷設定」儲存。</div>
-            </div>
-            <div id="randomDrawWarning" class="text-xs font-semibold text-amber-700"></div>
-          </div>
-
-          <div id="bulkDifficultyPanel" class="border border-teal-200 bg-teal-50/60 rounded-xl p-3 space-y-2">
-            <div>
-              <h4 class="font-bold text-sm text-slate-900">難易度批次標記</h4>
-              <p class="text-xs text-slate-600">不用逐題展開編輯：先用篩選／搜尋找出題目，勾選後一鍵設為簡單／中等／困難；也可直接點每行右側小按鈕單題切換。設定後會立即自動保存並同步（與下方單題難易度下拉相同），不需再按「儲存考卷設定」。</p>
-            </div>
-            <div id="bulkDiffStats" class="space-y-1"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <label class="font-semibold text-slate-600">搜尋題幹關鍵字
-                <input id="bulkDiffSearch" type="search" placeholder="輸入關鍵字…" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-normal" />
-              </label>
-              <label class="font-semibold text-slate-600">依題型篩選
-                <select id="bulkDiffTypeFilter" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold">
-                  <option value="ALL">全部題型</option>
-                  <option value="mcq">單選題</option>
-                  <option value="order">SOP 排序題</option>
-                  <option value="short">簡答題</option>
-                </select>
-              </label>
-              <label class="font-semibold text-slate-600">依目前難易度篩選
-                <select id="bulkDiffDiffFilter" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold">
-                  <option value="ALL">全部難易度</option>
-                  <option value="easy">簡單</option>
-                  <option value="medium">中等（含未標記）</option>
-                  <option value="hard">困難</option>
-                </select>
-              </label>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <button id="bulkDiffSelectAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-700">全選目前顯示</button>
-              <button id="bulkDiffClearBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-700">取消全選</button>
-              <span id="bulkDiffSelectedText" class="font-semibold text-slate-600">已勾選 0 題</span>
-              <span class="font-bold text-slate-700 sm:ml-auto">勾選題目批次設為：</span>
-              <button type="button" data-bulk-diff-set="easy" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">簡單</button>
-              <button type="button" data-bulk-diff-set="medium" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold">中等</button>
-              <button type="button" data-bulk-diff-set="hard" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">困難</button>
-            </div>
-            <div id="bulkDiffList" class="max-h-96 overflow-y-auto rounded-lg border border-slate-200 bg-white divide-y divide-slate-100"></div>
           </div>
 
           <div class="flex items-center justify-between text-xs text-slate-600 px-1">
@@ -638,23 +585,6 @@
       </div>
       <!-- ADMIN TAB 4: TRAINEE & EXAM RECORD MANAGEMENT -->
       <div id="adminTabTrainees" class="hidden space-y-4">
-        <!-- Progress Baseline Setting -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">📅 進度起算基準日（全體）</h3>
-            <p class="text-xs text-slate-500 mt-0.5">系統上線前已到職的客服，訓練期限改自基準日起算，不再一上線就大量逾期。未設定時維持以到職日起算；到職日晚於基準日的新人仍以到職日起算。個別學員可在下方名單設定專屬起算日覆寫全體基準日。</p>
-          </div>
-          <div class="flex flex-wrap items-end gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">全體基準日</label>
-              <input id="progressBaselineDateInput" type="date" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-800" />
-            </div>
-            <button id="saveProgressBaselineBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-bold">儲存基準日</button>
-            <button id="clearProgressBaselineBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold">清除（回復到職日起算）</button>
-            <span id="progressBaselineStatusText" class="text-xs text-slate-600"></span>
-          </div>
-        </div>
-
         <!-- Create New Trainee Form -->
         <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
           <div>
@@ -719,12 +649,12 @@
           <div>
             <h3 class="text-sm font-bold text-slate-900">主管後台密碼管理</h3>
             <p class="text-xs text-slate-500 mt-1">
-              新密碼會以雜湊形式同步儲存於雲端；變更密碼後，其他裝置的舊主管登入狀態將失效，需以新密碼重新登入。
+              您設定的新密碼會同步儲存於雲端資料庫與本機持久化儲存區；未來更新網頁程式或重新整理瀏覽器，<strong>皆不會清除已登入的主管狀態與自訂密碼</strong>。
             </p>
           </div>
           <div class="space-y-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">設定新的主管密碼（至少 8 碼）</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">設定新的主管密碼（至少 4 碼）</label>
               <input id="newAdminPwdInput" type="password" placeholder="請輸入新密碼..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs" />
             </div>
             <div>
@@ -761,11 +691,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, deleteField, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const APP_ID = "wg-banqiao-cs-platform";
     const ADMIN_AUTH_STORAGE_KEY = "wg_banqiao_admin_session_v1";
     const ADMIN_PWD_STORAGE_KEY = "wg_banqiao_admin_pwd_v1";
+    const DEFAULT_ADMIN_PWD = "wg8888";
     const BASE_EXAM_IDS = ["W1", "W2", "W3", "W4", "W5", "W6"];
     const EXAM_IDS = [...BASE_EXAM_IDS];
     let examCloudReady = false;
@@ -923,20 +854,13 @@
       lastResultSubId: null,
       onlyWrongReview: false,
 
-      // Admin state（不含任何預設密碼；密碼由主管首次設定，雲端僅存雜湊）
-      adminPassword: null, // 僅供舊版明文密碼遷移比對，遷移後清除
-      adminPasswordHash: null,
-      adminConfigLoaded: false,
-      progressBaselineDate: "", // 全體進度起算基準日（YYYY-MM-DD），空值=以到職日起算
-      adminSessionFingerprint: null,
+      // Admin state
+      adminPassword: DEFAULT_ADMIN_PWD,
       isAdminAuthenticated: false,
       activeAdminTab: "ANALYTICS",
       editorExamId: "W1",
       analyticsExamFilter: "ALL",
       gradingStatusFilter: "ALL",
-      gradingExpandedSubId: null,
-      gradingDrafts: {},
-      gradingScrollToSubId: null,
       adminRecordTraineeFilter: "ALL",
       pendingDeleteConfirmId: null,
 
@@ -1025,10 +949,6 @@
       // Admin els
       adminLoginGate: document.getElementById("adminLoginGate"),
       adminPasswordInput: document.getElementById("adminPasswordInput"),
-      adminPasswordConfirmInput: document.getElementById("adminPasswordConfirmInput"),
-      adminSetupConfirmWrap: document.getElementById("adminSetupConfirmWrap"),
-      adminDefaultHint: document.getElementById("adminDefaultHint"),
-
       adminLoginBtn: document.getElementById("adminLoginBtn"),
       adminWorkspace: document.getElementById("adminWorkspace"),
       exportAllResultsCsvBtn: document.getElementById("exportAllResultsCsvBtn"),
@@ -1051,36 +971,15 @@
       editorExamTitleInput: document.getElementById("editorExamTitleInput"),
       editorDurationInput: document.getElementById("editorDurationInput"),
       editorPassingInput: document.getElementById("editorPassingInput"),
-      randomDrawEnabled: document.getElementById("randomDrawEnabled"),
-      randomDrawTotal: document.getElementById("randomDrawTotal"),
-      randomTypeMcq: document.getElementById("randomTypeMcq"),
-      randomTypeOrder: document.getElementById("randomTypeOrder"),
-      randomTypeShort: document.getElementById("randomTypeShort"),
-      randomDiffEasy: document.getElementById("randomDiffEasy"),
-      randomDiffMedium: document.getElementById("randomDiffMedium"),
-      randomDiffHard: document.getElementById("randomDiffHard"),
-      randomDrawWarning: document.getElementById("randomDrawWarning"),
       saveExamMetaBtn: document.getElementById("saveExamMetaBtn"),
       editorStatsText: document.getElementById("editorStatsText"),
       resetDefaultExamBtn: document.getElementById("resetDefaultExamBtn"),
       editorQuestionsContainer: document.getElementById("editorQuestionsContainer"),
-      bulkDiffStats: document.getElementById("bulkDiffStats"),
-      bulkDiffSearch: document.getElementById("bulkDiffSearch"),
-      bulkDiffTypeFilter: document.getElementById("bulkDiffTypeFilter"),
-      bulkDiffDiffFilter: document.getElementById("bulkDiffDiffFilter"),
-      bulkDiffSelectAllBtn: document.getElementById("bulkDiffSelectAllBtn"),
-      bulkDiffClearBtn: document.getElementById("bulkDiffClearBtn"),
-      bulkDiffSelectedText: document.getElementById("bulkDiffSelectedText"),
-      bulkDiffList: document.getElementById("bulkDiffList"),
       adminNewTraineeName: document.getElementById("adminNewTraineeName"),
       adminNewTraineeEmpId: document.getElementById("adminNewTraineeEmpId"),
       adminNewTraineeHireDate: document.getElementById("adminNewTraineeHireDate"),
       adminNewTraineeMentor: document.getElementById("adminNewTraineeMentor"),
       adminCreateTraineeBtn: document.getElementById("adminCreateTraineeBtn"),
-      progressBaselineDateInput: document.getElementById("progressBaselineDateInput"),
-      saveProgressBaselineBtn: document.getElementById("saveProgressBaselineBtn"),
-      clearProgressBaselineBtn: document.getElementById("clearProgressBaselineBtn"),
-      progressBaselineStatusText: document.getElementById("progressBaselineStatusText"),
       adminTraineeCountBadge: document.getElementById("adminTraineeCountBadge"),
       adminTraineesListContainer: document.getElementById("adminTraineesListContainer"),
       adminRecordTraineeFilter: document.getElementById("adminRecordTraineeFilter"),
@@ -1105,82 +1004,6 @@
     function getTodayString() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    }
-
-    // ===== 進度起算基準日：全體基準日 + 逐人覆寫 =====
-    function isValidDateString(v) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ""))) return false;
-      const d = new Date(`${v}T00:00:00Z`);
-      return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
-    }
-    function formatTwDate(v) {
-      return isValidDateString(v) ? v.replaceAll("-", "/") : "未設定";
-    }
-    // 有效起算日 = max(學員個別起算日 || 全體基準日 || 到職日, 到職日)
-    // 新人到職日晚於基準日時以到職日為準，避免一入職就逾期；皆未設定回傳 ""
-    function effectiveProgressStartDate(t) {
-      if (!t) return "";
-      const hire = isValidDateString(t.hireDate) ? t.hireDate : "";
-      const base = (isValidDateString(t.progressStartDate) && t.progressStartDate)
-        || (isValidDateString(state.progressBaselineDate) && state.progressBaselineDate)
-        || hire;
-      if (!base) return "";
-      return hire && hire > base ? hire : base;
-    }
-    function progressStartSourceLabel(t) {
-      if (!t) return "";
-      const hire = isValidDateString(t.hireDate) ? t.hireDate : "";
-      if (isValidDateString(t.progressStartDate)) {
-        return hire && hire > t.progressStartDate
-          ? `個別起算日 ${formatTwDate(t.progressStartDate)}（到職較晚，以到職日 ${formatTwDate(hire)} 起算）`
-          : `個別起算日 ${formatTwDate(t.progressStartDate)}`;
-      }
-      if (isValidDateString(state.progressBaselineDate)) {
-        return hire && hire > state.progressBaselineDate
-          ? `全體基準日 ${formatTwDate(state.progressBaselineDate)}（到職較晚，以到職日 ${formatTwDate(hire)} 起算）`
-          : `全體基準日 ${formatTwDate(state.progressBaselineDate)}`;
-      }
-      return hire ? `到職日 ${formatTwDate(hire)}` : "未設定起算日";
-    }
-    // 自有效起算日起算的第幾天（起算日當天=第1天）；無起算日回傳 null，尚未起算回傳 <=0
-    function progressDayNumber(t, todayStr) {
-      const start = effectiveProgressStartDate(t);
-      if (!start) return null;
-      const today = isValidDateString(todayStr) ? todayStr : getTodayString();
-      return Math.floor((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1;
-    }
-    function renderProgressBaselineSetting() {
-      if (!els.progressBaselineDateInput) return;
-      if (document.activeElement !== els.progressBaselineDateInput) {
-        els.progressBaselineDateInput.value = isValidDateString(state.progressBaselineDate) ? state.progressBaselineDate : "";
-      }
-      els.progressBaselineStatusText.textContent = isValidDateString(state.progressBaselineDate)
-        ? `目前進度自 ${formatTwDate(state.progressBaselineDate)} 起算（個別覆寫者除外）`
-        : "目前未設定基準日，進度以各學員到職日起算";
-    }
-    async function saveProgressBaselineDate(value) {
-      if (!requireAdmin()) return;
-      if (value && !isValidDateString(value)) return showToast("基準日格式不正確，請選擇有效日期");
-      state.progressBaselineDate = value || "";
-      try {
-        if (state.progressBaselineDate) localStorage.setItem(`${APP_ID}_progressBaselineDate`, state.progressBaselineDate);
-        else localStorage.removeItem(`${APP_ID}_progressBaselineDate`);
-      } catch {}
-      renderProgressBaselineSetting();
-      if (state.activeView === "TRAINING") renderTrainingSummary();
-      if (state.activeView === "LEARNING") refreshV8();
-      if (!state.cloudReady || !state.db) return showToast("雲端尚未就緒，基準日已暫存本機");
-      try {
-        await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), {
-          progressBaselineDate: state.progressBaselineDate || deleteField(),
-          updatedAt: nowTimeString()
-        }, { merge: true });
-        showToast(state.progressBaselineDate ? `已儲存全體基準日 ${formatTwDate(state.progressBaselineDate)}` : "已清除基準日，回復以到職日起算");
-      } catch (err) {
-        console.error(err);
-        showToast("基準日雲端同步失敗，已暫存本機");
-      }
-      if (state.activeView === "ADMIN" && state.isAdminAuthenticated) renderAdminWorkspace();
     }
 
     function nowTimeString() {
@@ -1218,7 +1041,6 @@
             name: "新進客服專員 1",
             empId: "",
             hireDate: getTodayString(),
-            progressStartDate: "",
             mentor: "",
             entries: {},
             updatedAt: ""
@@ -1246,87 +1068,15 @@
       });
     }
 
-
-    // ===== 主管密碼：無預設密碼，首次由主管設定；雲端僅存 SHA-256 雜湊 =====
-    async function hashAdminPassword(pwd) {
-      const data = new TextEncoder().encode("wg-admin-v2:" + pwd);
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-    function adminPasswordConfigured() {
-      return Boolean(state.adminPasswordHash || state.adminPassword);
-    }
-    async function refreshAdminSession() {
-      let valid = false;
-      if (state.adminSessionFingerprint) {
-        if (state.adminPasswordHash) valid = state.adminSessionFingerprint === state.adminPasswordHash;
-        else if (state.adminPassword) valid = state.adminSessionFingerprint === await hashAdminPassword(state.adminPassword);
-      }
-      const changed = state.isAdminAuthenticated !== valid;
-      state.isAdminAuthenticated = valid;
-      if (!valid && state.adminSessionFingerprint && adminPasswordConfigured()) {
-        state.adminSessionFingerprint = null;
-        try { localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY); } catch {}
-      }
-      if (changed) {
-        renderHeaderAndShared();
-        if (state.activeView === "ADMIN") renderAdminView();
-      }
-      return valid;
-    }
-    function renderAdminLoginGate() {
-      if (!els.adminLoginBtn) return;
-      const configured = adminPasswordConfigured();
-      const setupMode = state.adminConfigLoaded && !configured;
-      const loadingMode = !state.adminConfigLoaded && !configured;
-      els.adminSetupConfirmWrap.classList.toggle("hidden", !setupMode);
-      els.adminLoginBtn.disabled = loadingMode;
-      els.adminLoginBtn.textContent = setupMode ? "設定主管密碼並進入後台" : loadingMode ? "正在確認主管密碼設定…" : "驗證並進入主管後台";
-      els.adminDefaultHint.textContent = setupMode
-        ? "尚未設定主管密碼。請由主管本人立即設定至少 8 碼的密碼；設定完成後，主管功能僅能以此密碼開啟。"
-        : loadingMode
-          ? "正在向雲端確認主管密碼設定，請稍候…"
-          : "主管功能僅供主管本人使用。員工不需登入即可使用進度表、考試與學習中心。";
-    }
-    async function saveAdminPasswordHash(hash) {
-      state.adminPasswordHash = hash;
-      state.adminPassword = null;
-      state.adminSessionFingerprint = hash;
-      state.isAdminAuthenticated = true;
-      try {
-        localStorage.setItem(ADMIN_PWD_STORAGE_KEY, "sha256:" + hash);
-        localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "v2:" + hash);
-      } catch {}
-      if (state.cloudReady && state.db) {
-        await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), {
-          adminPasswordHash: hash,
-          adminPassword: deleteField(),
-          updatedAt: nowTimeString()
-        }, { merge: true });
-      }
-    }
-    function requireAdmin() {
-      if (state.isAdminAuthenticated) return true;
-      showToast("此功能僅供主管使用，請先登入主管後台");
-      return false;
-    }
-
     function loadPersistentState() {
       try {
-        const savedPwd = localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || "";
-        if (savedPwd.startsWith("sha256:") && savedPwd.length > 20) {
-          state.adminPasswordHash = savedPwd.slice(7);
-        } else if (savedPwd) {
-          // 舊版曾把明文密碼同步到每位訪客裝置；新版載入時清除，改以雲端設定為準
-          localStorage.removeItem(ADMIN_PWD_STORAGE_KEY);
+        const savedPwd = localStorage.getItem(ADMIN_PWD_STORAGE_KEY);
+        if (savedPwd && savedPwd.trim().length >= 4) {
+          state.adminPassword = savedPwd.trim();
         }
-        const savedSession = localStorage.getItem(ADMIN_AUTH_STORAGE_KEY) || "";
-        if (savedSession.startsWith("v2:")) {
-          state.adminSessionFingerprint = savedSession.slice(3);
-          state.isAdminAuthenticated = Boolean(state.adminPasswordHash && state.adminSessionFingerprint === state.adminPasswordHash);
-        } else if (savedSession) {
-          // 舊版登入狀態不沿用，更新後需以主管密碼重新登入一次
-          localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+        const savedSession = localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
+        if (savedSession === "true") {
+          state.isAdminAuthenticated = true;
         }
       } catch {}
 
@@ -1357,11 +1107,6 @@
         if (rawSubs) {
           state.submissions = JSON.parse(rawSubs) || {};
         }
-      } catch {}
-
-      try {
-        const savedBaseline = localStorage.getItem(`${APP_ID}_progressBaselineDate`) || "";
-        if (isValidDateString(savedBaseline)) state.progressBaselineDate = savedBaseline;
       } catch {}
 
       ensureDefaultTrainee();
@@ -1521,7 +1266,6 @@
                 name: data.name || "未命名學員",
                 empId: data.empId || "",
                 hireDate: data.hireDate || "",
-                progressStartDate: isValidDateString(data.progressStartDate) ? data.progressStartDate : "",
                 mentor: data.mentor || "",
                 entries: data.entries || {},
                 updatedAt: data.updatedAt || ""
@@ -1566,33 +1310,11 @@
         }
       });
 
-      onSnapshot(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), async (docSnap) => {
-        const data = docSnap.exists() ? docSnap.data() : {};
-        if (data.adminPasswordHash) {
-          state.adminPasswordHash = data.adminPasswordHash;
-          state.adminPassword = null;
-        } else if (data.adminPassword) {
-          // 舊版明文密碼：主管下次登入成功時自動遷移為雜湊並刪除明文欄位
-          state.adminPassword = data.adminPassword;
-          state.adminPasswordHash = null;
-        } else if (!state.adminPasswordHash) {
-          state.adminPassword = null;
+      onSnapshot(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), (docSnap) => {
+        if (docSnap.exists() && docSnap.data().adminPassword) {
+          state.adminPassword = docSnap.data().adminPassword;
+          try { localStorage.setItem(ADMIN_PWD_STORAGE_KEY, state.adminPassword); } catch {}
         }
-        state.progressBaselineDate = isValidDateString(data.progressBaselineDate) ? data.progressBaselineDate : "";
-        try {
-          if (state.progressBaselineDate) localStorage.setItem(`${APP_ID}_progressBaselineDate`, state.progressBaselineDate);
-          else localStorage.removeItem(`${APP_ID}_progressBaselineDate`);
-        } catch {}
-        state.adminConfigLoaded = true;
-        await refreshAdminSession();
-        renderAdminLoginGate();
-        renderProgressBaselineSetting();
-        if (state.activeView === "TRAINING") renderTrainingSummary();
-        if (state.activeView === "LEARNING") refreshV8();
-        if (state.activeView === "ADMIN" && state.isAdminAuthenticated && ["TRAINEES", "V8", "REPORT_TRAINING"].includes(state.activeAdminTab)) renderAdminWorkspace();
-      }, (err) => {
-        console.error("adminConfig subscribe error:", err);
-        renderAdminLoginGate();
       });
     }
 
@@ -1612,7 +1334,6 @@
           name: t.name,
           empId: t.empId || "",
           hireDate: t.hireDate,
-          progressStartDate: isValidDateString(t.progressStartDate) ? t.progressStartDate : "",
           mentor: t.mentor,
           entries: t.entries,
           updatedAt: t.updatedAt
@@ -1624,7 +1345,6 @@
     }
 
     async function persistExam(examId) {
-      if (!requireAdmin()) return;
       saveLocalExamBank();
       if (!state.cloudReady || !state.db) return;
       try {
@@ -1638,19 +1358,16 @@
     async function persistSubmission(sub) {
       state.submissions[sub.id] = sub;
       saveLocalSubmissions();
-      if (!state.cloudReady || !state.db) return true;
+      if (!state.cloudReady || !state.db) return;
       try {
         await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "examSubmissions", sub.id), sub, { merge: true });
-        return true;
       } catch (err) {
         console.error(err);
         showToast("考卷雲端儲存失敗，已暫存本機");
-        return false;
       }
     }
 
     async function deleteTraineeById(traineeId, alsoDeleteExams = false) {
-      if (!requireAdmin()) return;
       const target = state.trainees[traineeId];
       if (!target) return;
       const targetName = target.name || "未命名學員";
@@ -1682,7 +1399,6 @@
     }
 
     async function deleteSubmissionById(subId, silent = false) {
-      if (!requireAdmin()) return;
       if (!state.submissions[subId]) return;
       delete state.submissions[subId];
       saveLocalSubmissions();
@@ -1838,15 +1554,13 @@
       els.overallProgressBar.style.width = `${pct}%`;
       els.lastUpdatedText.textContent = t.updatedAt ? `更新：${t.updatedAt}` : "";
 
-      const progressDay = progressDayNumber(t);
-      if (progressDay !== null) {
-        els.tenureBadge.textContent = progressDay >= 1
-          ? `進度起算第 ${progressDay} 天（${progressStartSourceLabel(t)}）`
-          : `進度將自 ${formatTwDate(effectiveProgressStartDate(t))} 起算`;
-        els.tenureBadge.title = t.hireDate ? `到職日 ${formatTwDate(t.hireDate)}` : "";
+      if (t.hireDate) {
+        const start = new Date(`${t.hireDate}T00:00:00`);
+        const now = new Date();
+        const diffDays = Math.floor((now - start) / 86400000) + 1;
+        els.tenureBadge.textContent = diffDays >= 1 ? `到職第 ${diffDays} 天` : `預計 ${t.hireDate} 到職`;
       } else {
         els.tenureBadge.textContent = "尚未設定到職日";
-        els.tenureBadge.title = "";
       }
     }
 
@@ -2069,173 +1783,6 @@
       return "簡答題";
     }
 
-
-    // ===== Random draw (隨機抽題) helpers =====
-    const RANDOM_TYPES = ["mcq", "order", "short"];
-    const RANDOM_DIFFS = ["easy", "medium", "hard"];
-    const DIFFICULTY_LABELS = { easy: "簡單", medium: "中等", hard: "困難" };
-    let mockDrawnQuestions = [];
-    function questionDifficulty(q) { return RANDOM_DIFFS.includes(q?.difficulty) ? q.difficulty : "medium"; }
-    function defaultRandomDrawConfig() {
-      return { enabled: false, totalQuestions: 30,
-        typePercents: { mcq: 70, order: 10, short: 20 },
-        difficultyPercents: { easy: 30, medium: 50, hard: 20 } };
-    }
-    function normalizeRandomDrawConfig(cfg) {
-      const d = defaultRandomDrawConfig();
-      if (!cfg || typeof cfg !== "object") return d;
-      const num = (v, fb) => Number.isFinite(Number(v)) ? Number(v) : fb;
-      return {
-        enabled: cfg.enabled === true,
-        totalQuestions: Math.max(1, Math.min(500, Math.round(num(cfg.totalQuestions, d.totalQuestions)))),
-        typePercents: { mcq: num(cfg.typePercents?.mcq, 70), order: num(cfg.typePercents?.order, 10), short: num(cfg.typePercents?.short, 20) },
-        difficultyPercents: { easy: num(cfg.difficultyPercents?.easy, 30), medium: num(cfg.difficultyPercents?.medium, 50), hard: num(cfg.difficultyPercents?.hard, 20) }
-      };
-    }
-    function randomDrawConfigError(cfg) {
-      const sum = (o) => Object.values(o).reduce((a, b) => a + Number(b || 0), 0);
-      if (!Number.isInteger(cfg.totalQuestions) || cfg.totalQuestions < 1) return "隨機抽題總題數須為至少 1 的整數";
-      if ([...Object.values(cfg.typePercents), ...Object.values(cfg.difficultyPercents)].some((v) => !Number.isFinite(v) || v < 0 || v > 100)) return "占比須介於 0–100";
-      if (Math.abs(sum(cfg.typePercents) - 100) > 0.001) return `題型占比目前加總 ${sum(cfg.typePercents)}%，須為 100%`;
-      if (Math.abs(sum(cfg.difficultyPercents) - 100) > 0.001) return `難易度占比目前加總 ${sum(cfg.difficultyPercents)}%，須為 100%`;
-      return "";
-    }
-    function allocateQuotas(total, percents, keys) {
-      const raw = keys.map((k) => total * (Number(percents[k]) || 0) / 100);
-      const quotas = {};
-      keys.forEach((k, i) => { quotas[k] = Math.floor(raw[i]); });
-      let left = total - keys.reduce((a, k) => a + quotas[k], 0);
-      keys.map((k, i) => ({ k, frac: raw[i] - Math.floor(raw[i]) }))
-        .sort((a, b) => b.frac - a.frac)
-        .forEach(({ k }) => { if (left > 0) { quotas[k]++; left--; } });
-      return quotas;
-    }
-    function shuffleCopy(arr, rng) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-      return a;
-    }
-    // Stratified draw: exact type quotas first (when pool allows), then same-type
-    // swaps hill-climb difficulty distribution toward its quotas. Shortfalls are
-    // filled from remaining questions and reported in warnings.
-    function drawRandomQuestions(questions, rawCfg, rng = Math.random) {
-      const cfg = normalizeRandomDrawConfig(rawCfg);
-      const pool = shuffleCopy(questions || [], rng);
-      const total = Math.min(cfg.totalQuestions, pool.length);
-      const typeQuotas = allocateQuotas(total, cfg.typePercents, RANDOM_TYPES);
-      const diffQuotas = allocateQuotas(total, cfg.difficultyPercents, RANDOM_DIFFS);
-      const warnings = [];
-      if (pool.length < cfg.totalQuestions) warnings.push(`題庫僅 ${pool.length} 題，少於設定 ${cfg.totalQuestions} 題，將抽全部題目`);
-      const selected = [], selectedIds = new Set();
-      const take = (q) => { selected.push(q); selectedIds.add(q.id); };
-      RANDOM_TYPES.forEach((type) => {
-        const candidates = pool.filter((q) => q.type === type);
-        // Prefer difficulties still below quota while filling this type.
-        const diffCount = () => { const c = { easy: 0, medium: 0, hard: 0 }; selected.forEach((q) => c[questionDifficulty(q)]++); return c; };
-        candidates.sort((a, b) => {
-          const c = diffCount();
-          return (diffQuotas[questionDifficulty(b)] - c[questionDifficulty(b)]) - (diffQuotas[questionDifficulty(a)] - c[questionDifficulty(a)]);
-        });
-        candidates.slice(0, typeQuotas[type]).forEach(take);
-        if (candidates.length < typeQuotas[type]) warnings.push(`${getExamQuestionTypeLabel(type)}僅 ${candidates.length} 題，少於配額 ${typeQuotas[type]} 題，已由其他題型補足`);
-      });
-      pool.filter((q) => !selectedIds.has(q.id)).slice(0, total - selected.length).forEach(take);
-      // Improve difficulty fit with same-type swaps (keeps type counts unchanged).
-      const deviation = (list) => { const c = { easy: 0, medium: 0, hard: 0 }; list.forEach((q) => c[questionDifficulty(q)]++); return RANDOM_DIFFS.reduce((a, d) => a + Math.abs(c[d] - diffQuotas[d]), 0); };
-      for (let iter = 0; iter < 200; iter++) {
-        const cur = deviation(selected);
-        if (cur === 0) break;
-        let best = null;
-        selected.forEach((outQ, outIdx) => {
-          pool.filter((q) => !selectedIds.has(q.id) && q.type === outQ.type && questionDifficulty(q) !== questionDifficulty(outQ)).forEach((inQ) => {
-            const trial = [...selected]; trial[outIdx] = inQ;
-            const dev = deviation(trial);
-            if (dev < cur && (!best || dev < best.dev)) best = { outIdx, inQ, dev };
-          });
-        });
-        if (!best) break;
-        selectedIds.delete(selected[best.outIdx].id);
-        selected[best.outIdx] = best.inQ;
-        selectedIds.add(best.inQ.id);
-      }
-      const finalDiff = { easy: 0, medium: 0, hard: 0 };
-      selected.forEach((q) => finalDiff[questionDifficulty(q)]++);
-      RANDOM_DIFFS.forEach((d) => {
-        const avail = pool.filter((q) => questionDifficulty(q) === d).length;
-        if (avail < diffQuotas[d]) warnings.push(`${DIFFICULTY_LABELS[d]}題僅 ${avail} 題，少於配額 ${diffQuotas[d]} 題，已由其他難易度補足`);
-        else if (finalDiff[d] !== diffQuotas[d]) warnings.push(`${DIFFICULTY_LABELS[d]}題實際抽 ${finalDiff[d]} 題（配額 ${diffQuotas[d]} 題，受題型配額限制）`);
-      });
-      return { questions: shuffleCopy(selected, rng), warnings: [...new Set(warnings)], typeQuotas, difficultyQuotas: diffQuotas };
-    }
-    function randomDrawShortageText(questions, rawCfg) {
-      const cfg = normalizeRandomDrawConfig(rawCfg);
-      if (!cfg.enabled) return "";
-      const total = Math.min(cfg.totalQuestions, (questions || []).length);
-      const tq = allocateQuotas(total, cfg.typePercents, RANDOM_TYPES);
-      const dq = allocateQuotas(total, cfg.difficultyPercents, RANDOM_DIFFS);
-      const notes = [];
-      if ((questions || []).length < cfg.totalQuestions) notes.push(`題庫共 ${(questions || []).length} 題，少於設定 ${cfg.totalQuestions} 題`);
-      RANDOM_TYPES.forEach((t) => { const n = (questions || []).filter((q) => q.type === t).length; if (n < tq[t]) notes.push(`${getExamQuestionTypeLabel(t)} ${n}/${tq[t]} 題不足`); });
-      RANDOM_DIFFS.forEach((d) => { const n = (questions || []).filter((q) => questionDifficulty(q) === d).length; if (n < dq[d]) notes.push(`${DIFFICULTY_LABELS[d]} ${n}/${dq[d]} 題不足（未設定難易度者以中等計）`); });
-      return notes.length ? `⚠️ 題庫不足提示：${notes.join("；")}。不足部分開考時將自動以其他題目補足。` : "題庫數量足以依目前占比抽題。";
-    }
-    // ===== Bulk difficulty tagging (難易度批次標記) helpers =====
-    let bulkDiffSelected = new Set();
-    let bulkDiffExamId = null;
-    let bulkDiffVisibleCount = 0;
-    function bulkDiffStatsCalc(questions) {
-      const qs = questions || [];
-      const counts = { easy: 0, medium: 0, hard: 0 };
-      let unset = 0;
-      qs.forEach((q) => {
-        if (!RANDOM_DIFFS.includes(q?.difficulty)) unset++;
-        counts[questionDifficulty(q)]++;
-      });
-      const total = qs.length;
-      const percents = {};
-      RANDOM_DIFFS.forEach((d) => { percents[d] = total ? Math.round(counts[d] / total * 1000) / 10 : 0; });
-      return { total, counts, percents, unset };
-    }
-    function bulkDiffTargetPercents(ex) {
-      const cfg = normalizeRandomDrawConfig(ex?.randomDraw);
-      // 未啟用隨機抽題時，用預設 30/50/20 對照；啟用時用該考卷抽題設定占比。
-      return cfg.enabled
-        ? { enabled: true, percents: cfg.difficultyPercents }
-        : { enabled: false, percents: defaultRandomDrawConfig().difficultyPercents };
-    }
-    function bulkDiffMatches(q, filters = {}) {
-      const type = filters.type || "ALL";
-      const difficulty = filters.difficulty || "ALL";
-      const keyword = String(filters.keyword || "").trim().toLowerCase();
-      if (type !== "ALL" && q?.type !== type) return false;
-      if (difficulty !== "ALL" && questionDifficulty(q) !== difficulty) return false;
-      if (keyword && !String(q?.question || "").toLowerCase().includes(keyword)) return false;
-      return true;
-    }
-    function bulkDiffFilteredIndices(questions, filters = {}) {
-      const out = [];
-      (questions || []).forEach((q, idx) => { if (bulkDiffMatches(q, filters)) out.push(idx); });
-      return out;
-    }
-    function bulkDiffApply(questions, indices, difficulty) {
-      if (!RANDOM_DIFFS.includes(difficulty) || !Array.isArray(questions)) return 0;
-      let changed = 0;
-      [...new Set(indices || [])].forEach((idx) => {
-        const q = questions[idx];
-        if (!q) return;
-        if (q.difficulty !== difficulty) changed++;
-        q.difficulty = difficulty;
-      });
-      return changed;
-    }
-    // ===== End bulk difficulty helpers =====
-    const roundScore1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
-    function scaledQuestionPoints(q, ex) {
-      const rawMax = Number(ex?.randomDrawApplied?.rawMaxScore) || (ex?.questions || []).reduce((a, x) => a + (Number(x.points) || 0), 0);
-      if (!ex?.randomDrawApplied || !rawMax) return Number(q.points) || 0;
-      return roundScore1((Number(q.points) || 0) * 100 / rawMax);
-    }
-
     function renderExamLobby() {
       const t = getCurrentTrainee();
       els.examCurrentTraineeLabel.textContent = `${t.name || "未命名學員"}${t.empId ? `（員編：${t.empId}）` : ""}${t.mentor ? `（小老師：${t.mentor}）` : ""}`;
@@ -2246,8 +1793,7 @@
         const ex = state.examBank[eid];
         if (!ex) return "";
         const qs = ex.questions || [];
-        const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
-        const totalPts = drawCfg.enabled ? 100 : qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
+        const totalPts = qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
         const mcqCount = qs.filter((q) => q.type === "mcq").length;
         const orderCount = qs.filter((q) => q.type === "order").length;
         const shortCount = qs.filter((q) => q.type === "short").length;
@@ -2266,7 +1812,6 @@
               </div>
               <h3 class="text-sm font-bold text-slate-900">${escapeHtml(ex.title)}</h3>
               <div class="flex flex-wrap gap-1 pt-0.5 text-[11px]">
-                ${drawCfg.enabled ? `<span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">隨機抽 ${Math.min(drawCfg.totalQuestions, qs.length)} 題｜滿分 100｜及格 90</span>` : ""}
                 <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">單選 ${mcqCount} 題</span>
                 <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">SOP排序 ${orderCount} 題</span>
                 <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">簡答 ${shortCount} 題</span>
@@ -2276,7 +1821,7 @@
             <div class="pt-2 border-t border-slate-200/80 space-y-2">
               ${latest ? `
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-600">最近成績：<strong class="${latest.totalScore >= (drawCfg.enabled ? 90 : (ex.passingScore || 80)) ? "text-emerald-600" : "text-rose-600"}">${latest.totalScore} 分</strong></span>
+                  <span class="text-slate-600">最近成績：<strong class="${latest.totalScore >= (ex.passingScore || 80) ? "text-emerald-600" : "text-rose-600"}">${latest.totalScore} 分</strong></span>
                   <button type="button" data-view-result="${escapeHtml(latest.id)}" class="text-indigo-600 hover:underline font-semibold">查看解析 →</button>
                 </div>
               ` : `<div class="text-[11px] text-slate-400">尚未作答紀錄</div>`}
@@ -2315,7 +1860,7 @@
             </div>
             <div class="flex items-center gap-3">
               <div class="text-right">
-                <div class="font-extrabold text-sm ${s.totalScore >= (s.examSnapshot?.passingScore ?? 80) ? "text-emerald-600" : "text-amber-600"}">${s.totalScore} / ${s.maxScore} 分</div>
+                <div class="font-extrabold text-sm ${s.totalScore >= 80 ? "text-emerald-600" : "text-amber-600"}">${s.totalScore} / ${s.maxScore} 分</div>
                 <div class="text-[10px] ${s.essayGraded ? "text-emerald-600" : "text-amber-600"}">${s.essayGraded ? "已完成全卷批改" : "客觀題已計分（簡答待審）"}</div>
               </div>
               <button type="button" data-hist-result="${escapeHtml(s.id)}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">
@@ -2333,11 +1878,25 @@
 
     function validateAndStartExam(examId) {
       if(!publishedExamIds().includes(examId)||!state.examBank[examId]?.questions?.length)return showToast("考卷尚未開放或沒有題目");
-      const t = getCurrentTrainee();
-      if (!t.name || !t.empId) {
-        showToast("此學員姓名或員編尚未設定，請洽主管於後台補齊後再考試");
+      const engName = els.examEnglishNameInput.value.trim();
+      const empId = els.examEmpIdInput.value.trim();
+      if (!engName) {
+        showToast("請先輸入英文名字");
+        els.examEnglishNameInput.focus();
         return;
       }
+      if (!empId) {
+        showToast("請先輸入員工編號");
+        els.examEmpIdInput.focus();
+        return;
+      }
+
+      const t = getCurrentTrainee();
+      if((t.empId && t.empId.toLowerCase()!==empId.toLowerCase()) || (t.empId && t.name.trim().toLowerCase()!==engName.toLowerCase()))return showToast("應考資料與選取的學員不符，請先切換學員檔案");
+      if(Object.values(state.trainees).some(x=>x.id!==t.id&&x.empId&&x.empId.toLowerCase()===empId.toLowerCase()))return showToast("此員編已有學員檔案，請先切換");
+      t.name = engName;
+      t.empId = empId;
+      persistCurrentTrainee();
       startExam(examId);
     }
 
@@ -2347,24 +1906,12 @@
       const t = getCurrentTrainee();
 
       state.activeExamSnapshot=JSON.parse(JSON.stringify(ex));
-      const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
-      if (drawCfg.enabled) {
-        const drawn = drawRandomQuestions(state.activeExamSnapshot.questions || [], drawCfg);
-        state.activeExamSnapshot.questions = drawn.questions;
-        state.activeExamSnapshot.passingScore = 90;
-        state.activeExamSnapshot.randomDrawApplied = {
-          ...drawCfg,
-          drawnQuestionIds: drawn.questions.map((q) => q.id),
-          rawMaxScore: drawn.questions.reduce((a, q) => a + (Number(q.points) || 0), 0),
-          warnings: drawn.warnings
-        };
-      }
       state.activeExamTrainee=JSON.parse(JSON.stringify(t));
       state.activeExamId = examId;
       state.examStartedAt = Date.now();
       state.examDraftAnswers = {};
 
-      (state.activeExamSnapshot.questions || []).forEach((q) => {
+      (ex.questions || []).forEach((q) => {
         if (q.type === "order" && Array.isArray(q.steps)) {
           const arr = [...q.steps];
           for (let i = arr.length - 1; i > 0; i--) {
@@ -2383,7 +1930,7 @@
       els.examRunnerCard.classList.remove("hidden");
       els.runnerStageBadge.textContent = examId;
       els.runnerTitle.textContent = ex.title;
-      els.runnerCandidateMeta.textContent = `姓名／英文名：${t.name || "-"}｜員工編號：${t.empId || "-"}${state.activeExamSnapshot.randomDrawApplied ? `｜隨機抽題共 ${state.activeExamSnapshot.questions.length} 題｜總分 100 分｜及格 90 分` : ""}`;
+      els.runnerCandidateMeta.textContent = `姓名／英文名：${t.name || "-"}｜員工編號：${t.empId || "-"}`;
 
       renderRunnerQuestions();
       syncStickyOffsets();
@@ -2468,7 +2015,7 @@
                 <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">第 ${idx + 1} 題</span>
                 <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">${getExamQuestionTypeLabel(q.type)}</span>
               </div>
-              <span class="text-xs font-bold text-slate-500">配分：${scaledQuestionPoints(q, ex)} 分${ex.randomDrawApplied ? "（換算後）" : ""}</span>
+              <span class="text-xs font-bold text-slate-500">配分：${q.points} 分</span>
             </div>
             <p class="text-sm font-bold text-slate-900 leading-relaxed">${escapeHtml(q.question)}</p>
             ${inputHtml}
@@ -2539,11 +2086,6 @@
         }
       });
 
-      const isRandomDraw = !!ex.randomDrawApplied;
-      const rawAutoScore = autoScore;
-      const rawMaxScore = maxScore;
-      const scale = isRandomDraw && rawMaxScore > 0 ? 100 / rawMaxScore : 1;
-      const scaledAutoScore = roundScore1(rawAutoScore * scale);
       const subId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const submission = {
         id: subId,
@@ -2556,15 +2098,10 @@
         examSnapshot: ex,
         submittedAt: `${getTodayString()} ${new Date().toTimeString().slice(0, 5)}`,
         timeSpentSec,
-        autoScore: scaledAutoScore,
+        autoScore,
         essayScore: 0,
-        totalScore: scaledAutoScore,
-        maxScore: isRandomDraw ? 100 : maxScore,
-        rawAutoScore,
-        rawEssayScore: 0,
-        rawTotalScore: rawAutoScore,
-        rawMaxScore,
-        randomDrawApplied: ex.randomDrawApplied || null,
+        totalScore: autoScore,
+        maxScore,
         essayGraded: !hasShort,
         results: questionResults
       };
@@ -2578,10 +2115,6 @@
     function showExamResult(subId) {
       const sub = state.submissions[subId];
       if (!sub) return;
-      if (!state.isAdminAuthenticated && sub.traineeId !== state.activeTraineeId) {
-        showToast("僅能查看目前所選學員自己的成績與解析");
-        return;
-      }
       state.lastResultSubId = subId;
       const ex = sub.examSnapshot || state.examBank[sub.examId] || { title: sub.examTitle, questions: [] };
 
@@ -2591,7 +2124,7 @@
 
       els.resultExamTitle.textContent = `${sub.examTitle}（應考人：${sub.traineeName}${sub.empId ? `｜員編：${sub.empId}` : ""}）`;
       els.resultAutoScore.textContent = `${sub.autoScore} 分`;
-      els.resultTotalScore.textContent = `${sub.totalScore} / ${sub.maxScore} 分${sub.randomDrawApplied ? `（及格 90 分；原始 ${sub.rawTotalScore ?? "-"} / ${sub.rawMaxScore ?? "-"} 分）` : ""}`;
+      els.resultTotalScore.textContent = `${sub.totalScore} / ${sub.maxScore} 分`;
       els.resultEssayStatus.textContent = sub.essayGraded ? "已完成全卷批改" : "簡答題待主管後台審閱";
       els.resultTimeSpent.textContent = `${Math.floor((sub.timeSpentSec || 0) / 60)} 分 ${(sub.timeSpentSec || 0) % 60} 秒`;
 
@@ -2606,16 +2139,14 @@
         const r = sub.results?.[q.id] || {};
         let badge = "";
         let borderTone = "border-slate-200";
-        const scaledEarned = ex.randomDrawApplied && sub.rawMaxScore ? roundScore1((r.earnedPoints ?? 0) * 100 / sub.rawMaxScore) : (r.earnedPoints ?? 0);
-        const scaledMax = scaledQuestionPoints(q, ex);
         if (q.type === "short") {
-          badge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">簡答題｜得分 ${scaledEarned} / ${scaledMax}${ex.randomDrawApplied ? `（原始 ${r.earnedPoints ?? 0} / ${q.points}）` : ""}</span>`;
+          badge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">簡答題｜得分 ${r.earnedPoints ?? 0} / ${q.points}</span>`;
           borderTone = "border-amber-200 bg-amber-50/20";
         } else if (r.isCorrect) {
-          badge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ 答對（+${scaledEarned} 分）</span>`;
+          badge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ 答對（+${r.earnedPoints} 分）</span>`;
           borderTone = "border-emerald-200 bg-emerald-50/20";
         } else {
-          badge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold">✕ 答錯（0 / ${scaledMax} 分）</span>`;
+          badge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold">✕ 答錯（0 / ${q.points} 分）</span>`;
           borderTone = "border-rose-200 bg-rose-50/30";
         }
 
@@ -2670,7 +2201,6 @@
     // VIEW 3: SUPERVISOR ADMIN PANEL LOGIC
     // =========================================================================
     function renderAdminView() {
-      renderAdminLoginGate();
       els.adminLoginGate.classList.toggle("hidden", state.isAdminAuthenticated);
       els.adminWorkspace.classList.toggle("hidden", !state.isAdminAuthenticated);
       if (state.isAdminAuthenticated) {
@@ -2679,7 +2209,6 @@
     }
 
     function switchAdminSubTab(tab) {
-      if (!state.isAdminAuthenticated) { renderAdminView(); return; }
       state.activeAdminTab = tab;
       document.querySelectorAll("button.admin-subtab").forEach((btn) => {
         const active = btn.dataset.admintab === tab;
@@ -2701,7 +2230,6 @@
     }
 
     function renderAdminWorkspace() {
-      if (!state.isAdminAuthenticated) { els.adminWorkspace.classList.add("hidden"); return; }
       if(state.isAdminAuthenticated&&["REPORT_TRAINING","REPORT_EXAM"].includes(state.activeAdminTab))renderReports();
       if(state.activeAdminTab==="V8" && state.isAdminAuthenticated) renderV8(true);
       const subsList = Object.values(state.submissions);
@@ -2720,7 +2248,6 @@
     }
 
     function renderAdminAnalytics(subsList) {
-      if (!state.isAdminAuthenticated) return;
       const filterExam = state.analyticsExamFilter || "ALL";
       const targetExamIds = filterExam === "ALL" ? EXAM_IDS : [filterExam];
       const statsRows = [];
@@ -2790,97 +2317,30 @@
       `;
     }
 
-    // 批改草稿：未儲存的給分/評語先暫存在 state，收合、切換或雲端同步重繪都不遺失
-    function captureGradingDrafts() {
-      if (!els.submissionsListContainer) return;
-      const harvest = (selector, kind) => {
-        els.submissionsListContainer.querySelectorAll(selector).forEach((inp) => {
-          const subId = kind === "grades" ? inp.dataset.gradeSub : inp.dataset.noteSub;
-          const qid = kind === "grades" ? inp.dataset.gradeQid : inp.dataset.noteQid;
-          const sub = state.submissions[subId];
-          if (!sub || !qid) return;
-          const saved = kind === "grades"
-            ? String(sub.results?.[qid]?.earnedPoints ?? 0)
-            : String(sub.results?.[qid]?.supervisorNote || "");
-          const draft = state.gradingDrafts[subId] || (state.gradingDrafts[subId] = { grades: {}, notes: {} });
-          if (String(inp.value) !== saved) draft[kind][qid] = inp.value;
-          else delete draft[kind][qid];
-          if (!Object.keys(draft.grades).length && !Object.keys(draft.notes).length) delete state.gradingDrafts[subId];
-        });
-      };
-      harvest("input[data-grade-sub]", "grades");
-      harvest("input[data-note-sub]", "notes");
-    }
-
-    function sortedGradingList(subsList, filter) {
-      let list = [...subsList].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
-      if (filter === "PENDING") list = list.filter((x) => !x.essayGraded);
-      if (filter === "GRADED") list = list.filter((x) => !!x.essayGraded);
-      return list;
-    }
-
-    function openGradingSubmission(subId, scroll = true) {
-      if (!requireAdmin()) return;
-      captureGradingDrafts();
-      state.gradingExpandedSubId = subId;
-      state.gradingScrollToSubId = scroll ? subId : null;
-      renderAdminWorkspace();
-    }
-
     function renderAdminGrading(subsList) {
-      if (!state.isAdminAuthenticated) return;
-      captureGradingDrafts();
       const filter = state.gradingStatusFilter || "ALL";
-      const list = sortedGradingList(subsList, filter);
+      let list = [...subsList].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
+      if (filter === "PENDING") list = list.filter((s) => !s.essayGraded);
+      if (filter === "GRADED") list = list.filter((s) => !!s.essayGraded);
 
       if (list.length === 0) {
-        state.gradingExpandedSubId = null;
-        state.gradingScrollToSubId = null;
         els.submissionsListContainer.innerHTML = `<div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl">目前沒有符合篩選條件的考卷紀錄。</div>`;
         return;
       }
 
-      // 預設展開第一份待批改（無待批改則第一份）；目前展開的不在清單內時同樣重置
-      if (!list.some((x) => x.id === state.gradingExpandedSubId)) {
-        state.gradingExpandedSubId = (list.find((x) => !x.essayGraded) || list[0]).id;
-      }
-      const currentIdx = list.findIndex((x) => x.id === state.gradingExpandedSubId);
-      const current = list[currentIdx];
-      const pendingInList = list.filter((x) => !x.essayGraded).length;
-      const headerH = els.mainHeader ? Math.round(els.mainHeader.getBoundingClientRect().height) : 116;
-      const toolbarTop = headerH + 8;
-      const cardScrollMargin = headerH + 84;
-
-      const toolbarHtml = `
-        <div class="sticky z-30 bg-slate-900 text-white rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 shadow-lg" style="top:${toolbarTop}px">
-          <button type="button" data-grading-nav="prev" ${currentIdx <= 0 ? "disabled" : ""}
-            class="min-h-[44px] px-3 sm:px-4 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-bold disabled:opacity-35 disabled:cursor-not-allowed shrink-0">◀ 上一個</button>
-          <div class="text-center min-w-0">
-            <div class="text-sm font-black truncate">第 ${currentIdx + 1} / 共 ${list.length} 份｜${escapeHtml(current.traineeName || "未命名學員")}</div>
-            <div class="text-[11px] text-slate-300">待批改 ${pendingInList} 份${currentIdx >= list.length - 1 ? "｜已到最後一份" : ""}</div>
-          </div>
-          <button type="button" data-grading-nav="next" ${currentIdx >= list.length - 1 ? "disabled" : ""}
-            class="min-h-[44px] px-3 sm:px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black disabled:opacity-35 disabled:cursor-not-allowed shrink-0">下一個 ▶</button>
-        </div>`;
-
-      const cardsHtml = list.map((sub) => {
-        const expanded = sub.id === state.gradingExpandedSubId;
-        const draft = state.gradingDrafts[sub.id];
-        const hasDraft = !!draft && (Object.keys(draft.grades).length > 0 || Object.keys(draft.notes).length > 0);
+      els.submissionsListContainer.innerHTML = list.map((sub) => {
         const ex = sub.examSnapshot || state.examBank[sub.examId] || { questions: [] };
         const shortQs = (ex.questions || []).filter((q) => q.type === "short" && sub.results?.[q.id]?.type === "short");
 
-        const shortHtml = expanded ? shortQs.map((q, idx) => {
+        const shortHtml = shortQs.map((q, idx) => {
           const r = sub.results?.[q.id] || { userAnswer: "", earnedPoints: 0, supervisorNote: "" };
-          const gradeVal = draft?.grades?.[q.id] ?? (r.earnedPoints ?? 0);
-          const noteVal = draft?.notes?.[q.id] ?? (r.supervisorNote || "");
           return `
             <div class="bg-amber-50/40 border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <strong class="text-slate-900">簡答題 ${idx + 1}（原始滿分 ${q.points} 分${sub.randomDrawApplied ? `，換算滿分 ${scaledQuestionPoints(q, ex)} 分` : ""}）：${escapeHtml(q.question)}</strong>
+                <strong class="text-slate-900">簡答題 ${idx + 1}（滿分 ${q.points} 分）：${escapeHtml(q.question)}</strong>
                 <div class="flex items-center gap-1.5">
                   <label class="text-slate-600 font-semibold">給分：</label>
-                  <input type="number" min="0" max="${q.points}" value="${escapeHtml(gradeVal)}"
+                  <input type="number" min="0" max="${q.points}" value="${r.earnedPoints ?? 0}"
                     data-grade-sub="${escapeHtml(sub.id)}" data-grade-qid="${escapeHtml(q.id)}"
                     class="w-16 bg-white border border-slate-300 rounded px-2 py-1 font-bold text-center text-slate-900" />
                   <span class="text-slate-500">/ ${q.points}</span>
@@ -2893,70 +2353,47 @@
               <div class="text-[11px] text-emerald-800 bg-emerald-50/70 border border-emerald-200 rounded-lg p-2 whitespace-pre-line">
                 <strong>參考標準答案：</strong>${escapeHtml(q.answer || "")}
               </div>
-              <input type="text" value="${escapeHtml(noteVal)}" placeholder="填寫主管評語（選填）..."
+              <input type="text" value="${escapeHtml(r.supervisorNote || "")}" placeholder="填寫主管評語（選填）..."
                 data-note-sub="${escapeHtml(sub.id)}" data-note-qid="${escapeHtml(q.id)}"
                 class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800" />
             </div>
           `;
-        }).join("") : "";
+        }).join("");
 
         return `
-          <div id="grading-sub-${escapeHtml(sub.id)}" class="border ${expanded ? "border-amber-400 ring-1 ring-amber-300" : "border-slate-200"} rounded-xl p-3.5 space-y-2.5 bg-white" style="scroll-margin-top:${cardScrollMargin}px">
+          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2.5 bg-white">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" data-open-grading-sub="${escapeHtml(sub.id)}" aria-expanded="${expanded}"
-                class="flex-1 min-w-[220px] min-h-[44px] text-left rounded-lg px-1 py-1 hover:bg-slate-50">
-                <span class="flex flex-wrap items-center gap-1.5">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 text-[11px] font-bold">${escapeHtml(sub.examId)}</span>
                   <strong class="text-sm text-slate-900">${escapeHtml(sub.traineeName || "未命名學員")}</strong>
                   ${sub.empId ? `<span class="text-xs text-slate-500">（員編：${escapeHtml(sub.empId)}）</span>` : ""}
                   <span class="px-2 py-0.5 rounded text-[11px] font-bold ${sub.essayGraded ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
                     ${sub.essayGraded ? "✓ 已完成批改" : "⏳ 待批改簡答"}
                   </span>
-                  ${hasDraft ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold">未儲存草稿</span>` : ""}
-                  <span class="text-[11px] font-bold text-indigo-700">${expanded ? "▼ 批改中" : "▶ 點此展開"}</span>
-                </span>
-                <span class="block text-[11px] text-slate-500 mt-0.5">
-                  交卷：${escapeHtml(sub.submittedAt || "-")}｜總分 <strong class="${sub.totalScore >= (sub.examSnapshot?.passingScore ?? 80) ? "text-emerald-600" : "text-amber-600"}">${sub.totalScore} / ${sub.maxScore}</strong>${expanded ? `｜${escapeHtml(sub.examTitle)}｜客觀題：${sub.autoScore} 分｜簡答題：${sub.essayScore ?? 0} 分${sub.randomDrawApplied ? `｜隨機抽題換算（原始總分 ${sub.rawTotalScore ?? "-"} / ${sub.rawMaxScore ?? "-"}，及格 90）` : ""}` : ""}
-                </span>
-              </button>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" data-report-sub="${escapeHtml(sub.id)}" class="min-h-[44px] px-3 py-1.5 rounded-lg border border-indigo-400 text-indigo-700 text-xs font-bold">完整考卷／PDF</button>
-                ${expanded && shortQs.length > 0 ? `
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  ${escapeHtml(sub.examTitle)}｜交卷：${escapeHtml(sub.submittedAt || "-")}｜客觀題：${sub.autoScore} 分｜簡答題：${sub.essayScore ?? 0} 分
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-base font-black ${sub.totalScore >= 80 ? "text-emerald-600" : "text-amber-600"}">總分 ${sub.totalScore} / ${sub.maxScore}</span>
+                <button type="button" data-report-sub="${escapeHtml(sub.id)}" class="px-3 py-1.5 rounded-lg border border-indigo-400 text-indigo-700 text-xs font-bold">完整考卷／PDF</button>
+                ${shortQs.length > 0 ? `
                   <button type="button" data-save-grade-sub="${escapeHtml(sub.id)}"
-                    class="min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold">
+                    class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold">
                     儲存批改與總分
                   </button>
                 ` : ""}
               </div>
             </div>
-            ${expanded ? (shortHtml ? `<div class="space-y-2 pt-1">${shortHtml}</div>` : `<div class="text-xs text-slate-400 bg-slate-50 rounded-lg px-3 py-2">此考卷無簡答題，客觀題已自動計分。</div>`) : ""}
+            ${shortHtml ? `<div class="space-y-2 pt-1">${shortHtml}</div>` : ""}
           </div>
         `;
       }).join("");
 
-      els.submissionsListContainer.innerHTML = toolbarHtml + cardsHtml;
-
-      // 工具列上一個／下一個
-      els.submissionsListContainer.querySelectorAll("button[data-grading-nav]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = list[currentIdx + (btn.dataset.gradingNav === "next" ? 1 : -1)];
-          if (target) openGradingSubmission(target.id);
-        });
-      });
-      // 點摘要列展開該份（同時收合其他）；已展開的點按不收合，避免誤觸遺失位置
-      els.submissionsListContainer.querySelectorAll("button[data-open-grading-sub]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (btn.dataset.openGradingSub !== state.gradingExpandedSubId) openGradingSubmission(btn.dataset.openGradingSub);
-        });
-      });
-      // 輸入即存草稿，切換/重繪後還原
-      els.submissionsListContainer.querySelectorAll("input[data-grade-sub], input[data-note-sub]").forEach((inp) => {
-        inp.addEventListener("input", captureGradingDrafts);
-      });
-
       els.submissionsListContainer.querySelectorAll("button[data-save-grade-sub]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!requireAdmin()) return;
           const subId = btn.dataset.saveGradeSub;
           const sub = state.submissions[subId];
           if (!sub) return;
@@ -2980,75 +2417,22 @@
             }
           });
 
-          if (sub.randomDrawApplied && sub.rawMaxScore) {
-            const rawAuto = Number(sub.rawAutoScore ?? sub.autoScore) || 0;
-            sub.rawEssayScore = essaySum;
-            sub.rawTotalScore = rawAuto + essaySum;
-            sub.autoScore = roundScore1(rawAuto * 100 / sub.rawMaxScore);
-            sub.essayScore = roundScore1(essaySum * 100 / sub.rawMaxScore);
-            sub.totalScore = roundScore1(sub.rawTotalScore * 100 / sub.rawMaxScore);
-            sub.maxScore = 100;
-          } else {
-            sub.essayScore = essaySum;
-            sub.rawEssayScore = essaySum;
-            sub.rawTotalScore = (Number(sub.rawAutoScore ?? sub.autoScore) || 0) + essaySum;
-            sub.totalScore = (Number(sub.autoScore) || 0) + essaySum;
-          }
+          sub.essayScore = essaySum;
+          sub.totalScore = (Number(sub.autoScore) || 0) + essaySum;
           sub.essayGraded = true;
 
-          btn.disabled = true;
-          btn.textContent = "儲存中…";
-          const saved = await persistSubmission(sub);
-          if (!saved) {
-            // 儲存失敗不跳轉，留在目前考卷（輸入值已在本機，草稿機制保留畫面內容）
-            state.gradingExpandedSubId = subId;
-            state.gradingScrollToSubId = null;
-            renderAdminWorkspace();
-            return;
-          }
-          delete state.gradingDrafts[subId];
-
-          // 自動跳下一份待批改（先往後找，沒有再從頭找）；不在目前篩選內就切到「待批改」篩選
-          const allSorted = sortedGradingList(Object.values(state.submissions), "ALL");
-          const pos = allSorted.findIndex((x) => x.id === subId);
-          const nextPending = allSorted.slice(pos + 1).find((x) => !x.essayGraded)
-            || allSorted.slice(0, Math.max(pos, 0)).find((x) => !x.essayGraded);
-          if (nextPending) {
-            const inCurrentList = sortedGradingList(Object.values(state.submissions), state.gradingStatusFilter || "ALL")
-              .some((x) => x.id === nextPending.id);
-            if (!inCurrentList) {
-              state.gradingStatusFilter = "PENDING";
-              if (els.gradingStatusFilter) els.gradingStatusFilter.value = "PENDING";
-            }
-            state.gradingExpandedSubId = nextPending.id;
-            state.gradingScrollToSubId = nextPending.id;
-            renderAdminWorkspace();
-            showToast(`已儲存「${sub.traineeName}」（總分 ${sub.totalScore} 分），已跳到下一份待批改：${nextPending.traineeName || "未命名學員"}`);
-          } else {
-            state.gradingExpandedSubId = subId;
-            state.gradingScrollToSubId = null;
-            renderAdminWorkspace();
-            showToast(`已儲存「${sub.traineeName}」（總分 ${sub.totalScore} 分），已全部批改完成 🎉`);
-          }
+          await persistSubmission(sub);
+          renderAdminWorkspace();
+          showToast(`已儲存「${sub.traineeName}」的批改成績（總分 ${sub.totalScore} 分）`);
         });
       });
-
-      if (state.gradingScrollToSubId) {
-        const targetId = state.gradingScrollToSubId;
-        state.gradingScrollToSubId = null;
-        requestAnimationFrame(() => {
-          document.getElementById(`grading-sub-${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      }
     }
 
     function renderAdminTrainees(subsList) {
-      if (!state.isAdminAuthenticated) return;
       if (els.adminNewTraineeHireDate && !els.adminNewTraineeHireDate.value) {
         els.adminNewTraineeHireDate.value = getTodayString();
       }
 
-      renderProgressBaselineSetting();
       const traineesList = Object.values(state.trainees);
       els.adminTraineeCountBadge.textContent = `共 ${traineesList.length} 位學員`;
 
@@ -3070,22 +2454,13 @@
                 ${isCurrent ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold text-[10px]">目前選取中</span>` : ""}
               </div>
               <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5">
-                <span>到職日：${escapeHtml(tr.hireDate ? formatTwDate(tr.hireDate) : "未設定")}</span>
-                <span>進度起算：${escapeHtml(progressStartSourceLabel(tr))}</span>
+                <span>到職日：${escapeHtml(tr.hireDate || "未設定")}</span>
                 <span>小老師(負責人)：${escapeHtml(tr.mentor || "未設定")}</span>
                 <span>訓練進度：<strong class="text-emerald-700">${doneCount}/${TRAINING_ITEMS.length} (${pct}%)</strong></span>
                 <span>考試紀錄：<strong class="text-indigo-700">${examCount} 筆</strong></span>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-6 gap-1.5 w-full sm:w-auto">
-              <input data-admin-edit-name="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.name || "")}" placeholder="姓名／英文名" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
-              <input data-admin-edit-emp="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.empId || "")}" placeholder="員工編號" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
-              <input data-admin-edit-hire="${escapeHtml(tr.id)}" type="date" title="到職日" value="${escapeHtml(tr.hireDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
-              <input data-admin-edit-progress-start="${escapeHtml(tr.id)}" type="date" title="個別進度起算日（清空回復全體基準日）" value="${escapeHtml(tr.progressStartDate || "")}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
-              <input data-admin-edit-mentor="${escapeHtml(tr.id)}" type="text" value="${escapeHtml(tr.mentor || "")}" placeholder="小老師" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
-              <button type="button" data-admin-save-tr="${escapeHtml(tr.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold">儲存基本資料</button>
-            </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <button type="button" data-admin-select-tr="${escapeHtml(tr.id)}"
                 class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">
@@ -3184,43 +2559,8 @@
       }
 
       // Bind Trainee & Record Action Buttons
-      els.adminTraineesListContainer.querySelectorAll("button[data-admin-save-tr]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!requireAdmin()) return;
-          const tr = state.trainees[btn.dataset.adminSaveTr];
-          if (!tr) return;
-          const q = (attr) => els.adminTraineesListContainer.querySelector(`input[data-admin-edit-${attr}="${CSS.escape(tr.id)}"]`)?.value.trim() || "";
-          const name = q("name");
-          if (!name) return showToast("學員姓名不可空白");
-          const hireDate = q("hire");
-          const progressStartDate = q("progress-start");
-          if (hireDate && !isValidDateString(hireDate)) return showToast("到職日格式不正確，請選擇有效日期");
-          if (progressStartDate && !isValidDateString(progressStartDate)) return showToast("個別起算日格式不正確，請選擇有效日期或清空");
-          tr.name = name;
-          tr.empId = q("emp");
-          tr.hireDate = hireDate;
-          tr.progressStartDate = progressStartDate;
-          syncMentorAsOwner(tr, q("mentor"));
-          tr.updatedAt = nowTimeString();
-          saveLocalTrainees();
-          renderHeaderAndShared();
-          if (state.cloudReady && state.db) {
-            try {
-              await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trainees", tr.id), {
-                name: tr.name, empId: tr.empId, hireDate: tr.hireDate, progressStartDate: tr.progressStartDate || "", mentor: tr.mentor, entries: tr.entries, updatedAt: tr.updatedAt
-              }, { merge: true });
-            } catch (err) {
-              console.error(err);
-              return showToast("雲端同步失敗，已暫存本機");
-            }
-          }
-          renderAdminWorkspace();
-          showToast(`已更新學員「${tr.name}」基本資料`);
-        });
-      });
       els.adminTraineesListContainer.querySelectorAll("button[data-admin-select-tr]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (!requireAdmin()) return;
           state.activeTraineeId = btn.dataset.adminSelectTr;
           saveLocalTrainees();
           renderHeaderAndShared();
@@ -3231,7 +2571,6 @@
 
       els.adminTraineesListContainer.querySelectorAll("button[data-admin-confirm-del-tr]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!requireAdmin()) return;
           const trId = btn.dataset.adminConfirmDelTr;
           const delExams = btn.dataset.delExams === "1";
           state.pendingDeleteConfirmId = null;
@@ -3241,7 +2580,6 @@
 
       els.adminExamRecordsListContainer.querySelectorAll("button[data-admin-confirm-del-sub]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!requireAdmin()) return;
           const subId = btn.dataset.adminConfirmDelSub;
           state.pendingDeleteConfirmId = null;
           await deleteSubmissionById(subId, false);
@@ -3250,7 +2588,6 @@
 
       els.adminTabTrainees.querySelectorAll("button[data-admin-ask-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (!requireAdmin()) return;
           state.pendingDeleteConfirmId = btn.dataset.adminAskDel;
           renderAdminWorkspace();
         });
@@ -3258,100 +2595,13 @@
 
       els.adminTabTrainees.querySelectorAll("button[data-admin-cancel-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (!requireAdmin()) return;
           state.pendingDeleteConfirmId = null;
           renderAdminWorkspace();
         });
       });
     }
 
-    function bulkDiffCurrentFilters() {
-      return {
-        keyword: els.bulkDiffSearch?.value || "",
-        type: els.bulkDiffTypeFilter?.value || "ALL",
-        difficulty: els.bulkDiffDiffFilter?.value || "ALL"
-      };
-    }
-    function updateBulkDiffSelectedText(total) {
-      if (els.bulkDiffSelectedText) {
-        els.bulkDiffSelectedText.textContent = `已勾選 ${bulkDiffSelected.size} 題｜目前顯示 ${bulkDiffVisibleCount} / ${total} 題`;
-      }
-    }
-    function renderBulkDifficulty(eid) {
-      if (!state.isAdminAuthenticated || !els.bulkDiffList || !els.bulkDiffStats) return;
-      const ex = state.examBank[eid];
-      if (!ex) return;
-      if (bulkDiffExamId !== eid) { bulkDiffExamId = eid; bulkDiffSelected = new Set(); }
-      const qs = ex.questions || [];
-      bulkDiffSelected = new Set([...bulkDiffSelected].filter((idx) => idx >= 0 && idx < qs.length));
-      const stats = bulkDiffStatsCalc(qs);
-      const target = bulkDiffTargetPercents(ex);
-      const diffStyles = {
-        easy: "bg-emerald-600 text-white border-emerald-600",
-        medium: "bg-amber-500 text-white border-amber-500",
-        hard: "bg-rose-600 text-white border-rose-600"
-      };
-      els.bulkDiffStats.innerHTML = `
-        <div class="grid grid-cols-3 gap-2 text-center">
-          ${RANDOM_DIFFS.map((d) => {
-            const gapPp = Math.round((stats.percents[d] - target.percents[d]) * 10) / 10;
-            const gapQuestions = Math.round((stats.percents[d] - target.percents[d]) / 100 * stats.total);
-            const hint = !stats.total ? "尚無題目"
-              : gapQuestions === 0 ? "與目標接近 ✓"
-              : gapQuestions < 0 ? `偏少，約再標 ${Math.abs(gapQuestions)} 題`
-              : `偏多約 ${gapQuestions} 題`;
-            return `<div class="rounded-lg border border-slate-200 bg-white px-2 py-1.5">
-              <div class="text-xs font-bold text-slate-700">${DIFFICULTY_LABELS[d]} ${stats.counts[d]} 題（${stats.percents[d]}%）</div>
-              <div class="text-[11px] text-slate-500">目標 ${target.percents[d]}%（${gapPp > 0 ? "+" : ""}${gapPp} 個百分點）</div>
-              <div class="text-[11px] font-semibold ${gapQuestions === 0 ? "text-emerald-700" : "text-amber-700"}">${hint}</div>
-            </div>`;
-          }).join("")}
-        </div>
-        <p class="text-[11px] text-slate-500">${target.enabled
-          ? "目標占比取自本考卷隨機抽題設定。"
-          : "本考卷未啟用隨機抽題，目標占比以預設簡單 30%／中等 50%／困難 20% 對照。"}${stats.unset ? ` 其中 ${stats.unset} 題尚未標記難易度，目前以中等計。` : ""}</p>`;
-      const visible = bulkDiffFilteredIndices(qs, bulkDiffCurrentFilters());
-      bulkDiffVisibleCount = visible.length;
-      const prevScrollTop = els.bulkDiffList.scrollTop;
-      els.bulkDiffList.innerHTML = visible.length ? visible.map((idx) => {
-        const q = qs[idx];
-        const cur = questionDifficulty(q);
-        const stem = String(q.question || "");
-        const shortStem = stem.length > 40 ? stem.slice(0, 40) + "…" : stem;
-        return `<div class="flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-slate-50">
-          <input type="checkbox" data-bulk-check="${idx}" ${bulkDiffSelected.has(idx) ? "checked" : ""} class="shrink-0 rounded border-slate-300" aria-label="勾選第 ${idx + 1} 題" />
-          <span class="shrink-0 font-bold text-slate-500">#${idx + 1}</span>
-          <span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${getExamQuestionTypeLabel(q.type)}</span>
-          <span class="flex-1 min-w-0 truncate text-slate-800" title="${escapeHtml(stem)}">${escapeHtml(shortStem)}</span>
-          <span class="flex shrink-0 gap-1">
-            ${RANDOM_DIFFS.map((d) => `<button type="button" data-bulk-one="${idx}" data-bulk-one-diff="${d}" aria-pressed="${cur === d}" title="設為${DIFFICULTY_LABELS[d]}" class="px-1.5 py-1 rounded border text-[11px] font-bold ${cur === d ? diffStyles[d] : "bg-white text-slate-500 border-slate-300"}">${DIFFICULTY_LABELS[d]}</button>`).join("")}
-          </span>
-        </div>`;
-      }).join("") : `<p class="px-3 py-4 text-xs text-slate-500">沒有符合篩選條件的題目，請調整關鍵字或篩選。</p>`;
-      els.bulkDiffList.scrollTop = prevScrollTop;
-      updateBulkDiffSelectedText(stats.total);
-      els.bulkDiffList.onchange = (ev) => {
-        const box = ev.target.closest("input[data-bulk-check]");
-        if (!box) return;
-        const idx = Number(box.dataset.bulkCheck);
-        if (box.checked) bulkDiffSelected.add(idx); else bulkDiffSelected.delete(idx);
-        updateBulkDiffSelectedText(qs.length);
-      };
-      els.bulkDiffList.onclick = async (ev) => {
-        const btn = ev.target.closest("button[data-bulk-one]");
-        if (!btn || !requireAdmin()) return;
-        const idx = Number(btn.dataset.bulkOne);
-        const difficulty = btn.dataset.bulkOneDiff;
-        if (!state.examBank[eid]?.questions?.[idx] || !RANDOM_DIFFS.includes(difficulty)) return;
-        bulkDiffApply(state.examBank[eid].questions, [idx], difficulty);
-        await persistExam(eid);
-        renderAdminEditor();
-        showToast(`第 ${idx + 1} 題已設為${DIFFICULTY_LABELS[difficulty]}並自動保存`);
-      };
-    }
-
     function renderAdminEditor() {
-      if (!state.isAdminAuthenticated) return;
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
@@ -3363,21 +2613,10 @@
       els.editorExamTitleInput.value = ex.title || "";
       els.editorDurationInput.value = ex.durationMinutes || 20;
       els.editorPassingInput.value = ex.passingScore || 80;
-      const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
-      els.randomDrawEnabled.checked = drawCfg.enabled;
-      els.randomDrawTotal.value = drawCfg.totalQuestions;
-      els.randomTypeMcq.value = drawCfg.typePercents.mcq;
-      els.randomTypeOrder.value = drawCfg.typePercents.order;
-      els.randomTypeShort.value = drawCfg.typePercents.short;
-      els.randomDiffEasy.value = drawCfg.difficultyPercents.easy;
-      els.randomDiffMedium.value = drawCfg.difficultyPercents.medium;
-      els.randomDiffHard.value = drawCfg.difficultyPercents.hard;
-      els.randomDrawWarning.textContent = randomDrawShortageText(ex.questions || [], drawCfg);
 
       const qs = ex.questions || [];
       const totalPts = qs.reduce((s, q) => s + (Number(q.points) || 0), 0);
-      els.editorStatsText.textContent = `目前考卷共 ${qs.length} 題，總配分 ${totalPts} 分${drawCfg.enabled ? `｜隨機抽 ${Math.min(drawCfg.totalQuestions, qs.length)} 題，換算總分 100 分、及格 90 分` : ""}`;
-      renderBulkDifficulty(eid);
+      els.editorStatsText.textContent = `目前考卷共 ${qs.length} 題，總配分 ${totalPts} 分`;
 
       els.editorQuestionsContainer.innerHTML = qs.map((q, idx) => {
         let typeSpecificFields = "";
@@ -3424,11 +2663,6 @@
                   <option value="order" ${q.type === "order" ? "selected" : ""}>SOP 排序題</option>
                   <option value="short" ${q.type === "short" ? "selected" : ""}>簡答題</option>
                 </select>
-                <select data-ed-difficulty="${idx}" class="bg-slate-100 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800" title="難易度">
-                  <option value="easy" ${questionDifficulty(q) === "easy" ? "selected" : ""}>簡單</option>
-                  <option value="medium" ${questionDifficulty(q) === "medium" ? "selected" : ""}>中等</option>
-                  <option value="hard" ${questionDifficulty(q) === "hard" ? "selected" : ""}>困難</option>
-                </select>
                 <div class="flex items-center gap-1 text-xs">
                   <span class="text-slate-500">配分</span>
                   <input type="number" min="1" max="100" value="${q.points || 5}" data-ed-pts="${idx}"
@@ -3474,16 +2708,6 @@
           if (newType === "short" && !q.answer) {
             q.answer = "請依會所標準 SOP 填寫。";
           }
-          await persistExam(eid);
-          renderAdminEditor();
-        });
-      });
-
-      els.editorQuestionsContainer.querySelectorAll("select[data-ed-difficulty]").forEach((sel) => {
-        sel.addEventListener("change", async () => {
-          if (!requireAdmin()) return;
-          const idx = Number(sel.dataset.edDifficulty);
-          state.examBank[eid].questions[idx].difficulty = RANDOM_DIFFS.includes(sel.value) ? sel.value : "medium";
           await persistExam(eid);
           renderAdminEditor();
         });
@@ -3576,11 +2800,11 @@
 
     els.exportTrainingCsvBtn.addEventListener("click", () => {
       const t = getCurrentTrainee();
-      const rows = [["學員姓名/英文名", "員工編號", "到職日", "進度起算", "小老師(負責人)", "階段", "單元", "線上課程", "原編號", "訓練項目", "已完成", "完成日期", "負責人", "培訓複檢", "主任複檢"]];
+      const rows = [["學員姓名/英文名", "員工編號", "到職日", "小老師(負責人)", "階段", "單元", "線上課程", "原編號", "訓練項目", "已完成", "完成日期", "負責人", "培訓複檢", "主任複檢"]];
       TRAINING_ITEMS.forEach((it) => {
         const e = t.entries[it.id] || {};
         rows.push([
-          t.name || "", t.empId || "", t.hireDate || "", progressStartSourceLabel(t), t.mentor || "",
+          t.name || "", t.empId || "", t.hireDate || "", t.mentor || "",
           it.stageLabel, it.module, it.onlineCourse, it.origNum, it.item,
           e.checked ? "V" : "", e.doneDate || "", e.owner || t.mentor || "",
           e.trainerChecked ? "V" : "", e.directorChecked ? "V" : ""
@@ -3591,15 +2815,14 @@
     });
 
     els.exportAllResultsCsvBtn.addEventListener("click", () => {
-      if (!requireAdmin()) return;
-      const rows = [["交卷時間", "考卷編號", "考卷名稱", "學員姓名/英文名", "員工編號", "小老師", "客觀題得分", "簡答題得分", "總分", "滿分", "原始總分", "原始滿分", "抽題題數", "簡答審閱狀態", "作答秒數"]];
+      const rows = [["交卷時間", "考卷編號", "考卷名稱", "學員姓名/英文名", "員工編號", "小老師", "客觀題得分", "簡答題得分", "總分", "滿分", "簡答審閱狀態", "作答秒數"]];
       Object.values(state.submissions)
         .sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""))
         .forEach((s) => {
           rows.push([
             s.submittedAt || "", s.examId || "", s.examTitle || "", s.traineeName || "",
             s.empId || "", s.mentor || "", s.autoScore ?? 0, s.essayScore ?? 0,
-            s.totalScore ?? 0, s.maxScore ?? 100, s.rawTotalScore ?? "", s.rawMaxScore ?? "", s.randomDrawApplied?.drawnQuestionIds?.length ?? "", s.essayGraded ? "已批改" : "待批改", s.timeSpentSec ?? 0
+            s.totalScore ?? 0, s.maxScore ?? 100, s.essayGraded ? "已批改" : "待批改", s.timeSpentSec ?? 0
           ]);
         });
       downloadCsv(`WorldGym板橋雙十_全體考核成績_${getTodayString()}.csv`, rows);
@@ -3627,7 +2850,6 @@
     });
 
     els.newTraineeBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
       const count = Object.keys(state.trainees).length + 1;
       const newId = `trainee_${Date.now()}`;
       const prevMentor = getCurrentTrainee().mentor || "";
@@ -3636,7 +2858,6 @@
         name: `新進客服專員 ${count}`,
         empId: "",
         hireDate: getTodayString(),
-        progressStartDate: "",
         mentor: prevMentor,
         entries: {},
         updatedAt: nowTimeString()
@@ -3651,15 +2872,42 @@
       showToast("已建立新學員檔案");
     });
 
-    els.traineeNameInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
+    els.traineeNameInput.addEventListener("change", () => {
+      const t = getCurrentTrainee();
+      t.name = els.traineeNameInput.value.trim() || "未命名學員";
+      persistCurrentTrainee();
+    });
 
-    els.empIdInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
+    els.empIdInput.addEventListener("change", () => {
+      const t = getCurrentTrainee();
+      t.empId = els.empIdInput.value.trim();
+      persistCurrentTrainee();
+    });
 
-    els.hireDateInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
+    els.hireDateInput.addEventListener("change", () => {
+      const t = getCurrentTrainee();
+      t.hireDate = els.hireDateInput.value;
+      persistCurrentTrainee();
+    });
 
-    els.mentorInput.addEventListener("change", () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); });
+    els.mentorInput.addEventListener("change", () => {
+      const t = getCurrentTrainee();
+      syncMentorAsOwner(t, els.mentorInput.value);
+      persistCurrentTrainee();
+      if (state.activeView === "TRAINING") renderTrainingView();
+      showToast("已設定小老師（＝負責人）並同步帶入");
+    });
 
-    const applyQuickTrainingInfo = () => { renderHeaderAndShared(); showToast("學員基本資料僅主管可於後台修改"); };
+    const applyQuickTrainingInfo = () => {
+      const t = getCurrentTrainee();
+      const eng = els.quickEngNameInput.value.trim();
+      const mentor = els.quickMentorOwnerInput.value.trim();
+      if (eng) t.name = eng;
+      syncMentorAsOwner(t, mentor);
+      persistCurrentTrainee();
+      if (state.activeView === "TRAINING") renderTrainingView();
+      showToast("已帶入英文名字與小老師（＝負責人）");
+    };
     els.applyTrainingQuickBtn.addEventListener("click", applyQuickTrainingInfo);
     els.quickEngNameInput.addEventListener("change", applyQuickTrainingInfo);
     els.quickMentorOwnerInput.addEventListener("change", applyQuickTrainingInfo);
@@ -3742,48 +2990,26 @@
       if (state.lastResultSubId) showExamResult(state.lastResultSubId);
     });
 
-    els.adminLoginBtn.addEventListener("click", async () => {
+    els.adminLoginBtn.addEventListener("click", () => {
       const entered = els.adminPasswordInput.value.trim();
-      const setupMode = state.adminConfigLoaded && !adminPasswordConfigured();
-      if (setupMode) {
-        if (!state.cloudReady || !state.db) return showToast("雲端尚未連線，請連線後再設定主管密碼");
-        if (entered.length < 8) return showToast("主管密碼至少需要 8 個字元");
-        if (entered !== els.adminPasswordConfirmInput.value.trim()) return showToast("兩次輸入的密碼不一致");
-        try {
-          await saveAdminPasswordHash(await hashAdminPassword(entered));
-        } catch (err) {
-          console.error(err);
-          return showToast("主管密碼設定失敗，請檢查網路後再試");
-        }
+      if (entered === state.adminPassword) {
+        state.isAdminAuthenticated = true;
+        try { localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "true"); } catch {}
         els.adminPasswordInput.value = "";
-        els.adminPasswordConfirmInput.value = "";
         renderHeaderAndShared();
         renderAdminView();
-        showToast("主管密碼已設定，請妥善保管");
-        return;
+        showToast("主管權限驗證成功");
+      } else {
+        showToast("密碼錯誤，請重新輸入");
       }
-      if (!adminPasswordConfigured()) return showToast("正在確認主管密碼設定，請稍候再試");
-      if (!entered) return showToast("請輸入主管密碼");
-      const enteredHash = await hashAdminPassword(entered);
-      const ok = state.adminPasswordHash ? enteredHash === state.adminPasswordHash : entered === state.adminPassword;
-      if (!ok) return showToast("密碼錯誤，請重新輸入");
-      try { await saveAdminPasswordHash(enteredHash); } catch (err) { console.error(err); }
-      els.adminPasswordInput.value = "";
-      renderHeaderAndShared();
-      renderAdminView();
-      showToast("主管權限驗證成功");
     });
 
     els.adminPasswordInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") els.adminLoginBtn.click();
     });
-    els.adminPasswordConfirmInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") els.adminLoginBtn.click();
-    });
 
     els.adminLogoutBtn.addEventListener("click", () => {
       state.isAdminAuthenticated = false;
-      state.adminSessionFingerprint = null;
       try { localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY); } catch {}
       renderHeaderAndShared();
       renderAdminView();
@@ -3795,42 +3021,22 @@
     });
 
     els.analyticsExamFilter.addEventListener("change", () => {
-      if (!requireAdmin()) return;
       state.analyticsExamFilter = els.analyticsExamFilter.value;
       renderAdminWorkspace();
     });
 
     els.gradingStatusFilter.addEventListener("change", () => {
-      if (!requireAdmin()) return;
       state.gradingStatusFilter = els.gradingStatusFilter.value;
-      captureGradingDrafts();
-      state.gradingExpandedSubId = null;
-      state.gradingScrollToSubId = null;
       renderAdminWorkspace();
     });
 
     els.adminRecordTraineeFilter.addEventListener("change", () => {
-      if (!requireAdmin()) return;
       state.adminRecordTraineeFilter = els.adminRecordTraineeFilter.value;
       state.pendingDeleteConfirmId = null;
       renderAdminWorkspace();
     });
 
-    els.saveProgressBaselineBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
-      const value = els.progressBaselineDateInput.value.trim();
-      if (!value) return showToast("請先選擇基準日，或按「清除」回復到職日起算");
-      if (!isValidDateString(value)) return showToast("基準日格式不正確，請選擇有效日期");
-      await saveProgressBaselineDate(value);
-    });
-    els.clearProgressBaselineBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
-      els.progressBaselineDateInput.value = "";
-      await saveProgressBaselineDate("");
-    });
-
     els.adminCreateTraineeBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
       const name = els.adminNewTraineeName.value.trim();
       if (!name) {
         showToast("請輸入學員姓名或英文名");
@@ -3847,7 +3053,6 @@
         name,
         empId,
         hireDate,
-        progressStartDate: "",
         mentor,
         entries: {},
         updatedAt: nowTimeString()
@@ -3878,7 +3083,7 @@
         if(action==="create"&&!title)return showToast("請輸入考卷名稱");
         if(action==="copy"&&!old)return;
         id="EX_"+crypto.randomUUID().replace(/-/g,"");
-        next=action==="copy"?JSON.parse(JSON.stringify(old)):{durationMinutes:20,passingScore:80,randomDraw:defaultRandomDrawConfig(),questions:[]};
+        next=action==="copy"?JSON.parse(JSON.stringify(old)):{durationMinutes:20,passingScore:80,questions:[]};
         next={...next,id,title:title||old.title+"（副本）",status:"draft"};
       }else{
         if(!old)return;
@@ -3887,9 +3092,7 @@
           const qs=next.questions||[];
           if(!qs.length||qs.some(q=>!q.question?.trim()||q.question==="請輸入新考題題目..."))return showToast("請完成題目內容後再發布");
           const total=qs.reduce((a,q)=>a+Number(q.points||0),0);
-          const pubCfg=normalizeRandomDrawConfig(next.randomDraw);
-          if(pubCfg.enabled){const cfgErr=randomDrawConfigError(pubCfg);if(cfgErr)return showToast(cfgErr);next.passingScore=90;}
-          else if(total!==100)return showToast("發布前請將總配分調整為100分，目前："+total);
+          if(total!==100)return showToast("發布前請將總配分調整為100分，目前："+total);
           next.status="published";
         }else{if(!confirm("確定封存此考卷？歷史成績將保留。"))return;next.status="archived";}
       }
@@ -3901,69 +3104,93 @@
       }catch(err){showToast("考卷操作失敗："+err.message);}finally{buttons.forEach(b=>b.disabled=false);}
     }
     [["createExam","create"],["copyExam","copy"],["publishExam","publish"],["archiveExam","archive"]].forEach(([id,a])=>document.getElementById(id).addEventListener("click",()=>manageExam(a)));
+
+    // V9.1.1: private JSON exam import. Validated locally, created only once in the current branch as a draft.
+    function validateImportedExam(raw) {
+      const fail=m=>{throw Error(m);};
+      const str=(v,label,max)=>{if(typeof v!=="string"||!v.trim()||v.length>max)fail(label+"缺漏或過長");return v.trim();};
+      const integer=(v,label,min,max)=>{if(!Number.isInteger(v)||v<min||v>max)fail(label+"不符合範圍");return v;};
+      if(!raw||typeof raw!=="object"||raw.format!=="wg-exam-v1")fail("請選擇 wg-exam-v1 格式的題庫 JSON");
+      const id=str(raw.id,"考卷 ID",100);
+      if(!/^(?:SOP_|EX_)[A-Za-z0-9_-]+$/.test(id)||BASE_EXAM_IDS.includes(id))fail("考卷 ID 必須為 SOP_ 或 EX_ 開頭，不能使用預設考卷 ID");
+      const title=str(raw.title,"考卷名稱",120),durationMinutes=integer(raw.durationMinutes,"考試分鐘",5,180),passingScore=integer(raw.passingScore,"及格分數",1,100);
+      if(!Array.isArray(raw.questions)||raw.questions.length<1||raw.questions.length>100)fail("題數須介於 1 至100");
+      const seen=new Set();
+      const questions=raw.questions.map((q,i)=>{
+        if(!q||typeof q!=="object")fail("第 "+(i+1)+" 題格式錯誤");
+        const qid=str(q.id,"第 "+(i+1)+" 題 ID",150);
+        if(!/^[A-Za-z0-9_-]+$/.test(qid)||seen.has(qid))fail("第 "+(i+1)+" 題 ID 不合法或重複");
+        seen.add(qid);
+        const result={id:qid,type:q.type,question:str(q.question,"第 "+(i+1)+" 題題目",5000),points:integer(q.points,"第 "+(i+1)+" 題配分",1,100),explanation:str(q.explanation,"第 "+(i+1)+" 題解析",10000)};
+        if(q.type==="mcq"){
+          if(!Array.isArray(q.options)||q.options.length!==4)fail("第 "+(i+1)+" 題必須有4個選項");
+          result.options=q.options.map((o,j)=>str(o,"選項 "+(j+1),3000));
+          if(new Set(result.options).size!==4)fail("第 "+(i+1)+" 題有重複選項");
+          result.correctIndex=integer(q.correctIndex,"正確選項",0,3);
+        }else if(q.type==="order"){
+          if(!Array.isArray(q.steps)||q.steps.length<2||q.steps.length>20)fail("第 "+(i+1)+" 題排序須2至20步");
+          result.steps=q.steps.map((v,j)=>str(v,"步驟 "+(j+1),3000));
+          if(new Set(result.steps).size!==result.steps.length)fail("第 "+(i+1)+" 題有重複步驟");
+        }else if(q.type==="short"){
+          result.answer=str(q.answer,"第 "+(i+1)+" 題標準答案",12000);
+        }else fail("不支援第 "+(i+1)+" 題的題型");
+        return result;
+      });
+      if(questions.reduce((n,q)=>n+q.points,0)!==100)fail("考卷總分必須為100");
+      return {id,title,durationMinutes,passingScore,status:"draft",questions};
+    }
+    async function importExamJson(file) {
+      if(!state.isAdminAuthenticated)return showToast("請先登入主管後台");
+      if(!examCloudReady||!state.cloudReady||!state.db)return showToast("請等待考卷雲端同步完成");
+      if(!file)return;
+      const input=document.getElementById("examJsonImport"),button=document.getElementById("examJsonImportBtn");
+      if(input.disabled)return;
+      input.disabled=true;button.disabled=true;
+      try{
+        if(file.size>700000)throw Error("檔案過大，單份考卷 JSON 限700KB");
+        const imported=validateImportedExam(JSON.parse((await file.text()).replace(/^﻿/,"")));
+        if(state.examBank[imported.id]||Object.values(state.examBank).some(e=>e.title===imported.title))throw Error("同 ID 或同名考卷已存在，為保留既有資料，本次不覆蓋。請在題庫找既有考卷");
+        const count=t=>imported.questions.filter(q=>q.type===t).length;
+        const summary=imported.title+"\n"+imported.questions.length+"題｜100分｜"+imported.durationMinutes+"分鐘｜及格 "+imported.passingScore+" 分\n單選 "+count("mcq")+"／排序 "+count("order")+"／簡答 "+count("short")+"\n\n將在目前會所建立全新草稿。尚未發布、不會覆蓋既有考卷或成績。確定匯入？";
+        if(!confirm(summary))return;
+        if(!state.isAdminAuthenticated||!state.cloudReady)throw Error("主管登入或雲端狀態已改變，請重新操作");
+        const target=doc(state.db,"artifacts",state.appId,"public","data","examBank",imported.id);
+        await runTransaction(state.db,async tx=>{
+          const old=await tx.get(target);
+          if(old.exists())throw Error("同 ID 考卷已存在，已取消匯入，未覆蓋任何資料");
+          tx.set(target,imported);
+        });
+        state.examBank[imported.id]=imported;
+        state.editorExamId=imported.id;
+        saveLocalExamBank();refreshExamSelectors();renderAdminEditor();
+        showToast("已匯入完整草稿："+imported.title+"，審閱後請點發布／恢復");
+      }catch(err){showToast("匯入未完成："+(err.message||err));}
+      finally{input.value="";input.disabled=false;button.disabled=false;}
+    }
+    document.getElementById("examJsonImportBtn").addEventListener("click",()=>{
+      if(!state.isAdminAuthenticated)return showToast("請先登入主管後台");
+      document.getElementById("examJsonImport").click();
+    });
+    document.getElementById("examJsonImport").addEventListener("change",e=>importExamJson(e.target.files?.[0]));
+
     els.editorExamSelect.addEventListener("change", () => {
-      if (!requireAdmin()) return;
       state.editorExamId = els.editorExamSelect.value;
       renderAdminEditor();
     });
 
-    // 難易度批次標記：篩選／搜尋只重繪清單，不重繪整個編輯器（保留輸入焦點與捲動位置）
-    els.bulkDiffSearch.addEventListener("input", () => { if (requireAdmin()) renderBulkDifficulty(state.editorExamId); });
-    els.bulkDiffTypeFilter.addEventListener("change", () => { if (requireAdmin()) renderBulkDifficulty(state.editorExamId); });
-    els.bulkDiffDiffFilter.addEventListener("change", () => { if (requireAdmin()) renderBulkDifficulty(state.editorExamId); });
-    els.bulkDiffSelectAllBtn.addEventListener("click", () => {
-      if (!requireAdmin()) return;
-      const qs = state.examBank[state.editorExamId]?.questions || [];
-      bulkDiffFilteredIndices(qs, bulkDiffCurrentFilters()).forEach((idx) => bulkDiffSelected.add(idx));
-      renderBulkDifficulty(state.editorExamId);
-    });
-    els.bulkDiffClearBtn.addEventListener("click", () => {
-      if (!requireAdmin()) return;
-      bulkDiffSelected = new Set();
-      renderBulkDifficulty(state.editorExamId);
-    });
-    document.querySelectorAll("button[data-bulk-diff-set]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        if (!requireAdmin()) return;
-        const eid = state.editorExamId;
-        const ex = state.examBank[eid];
-        const difficulty = btn.dataset.bulkDiffSet;
-        if (!ex || !RANDOM_DIFFS.includes(difficulty)) return;
-        const indices = [...bulkDiffSelected].filter((idx) => ex.questions?.[idx]);
-        if (!indices.length) return showToast("請先勾選要批次設定的題目");
-        bulkDiffApply(ex.questions, indices, difficulty);
-        bulkDiffSelected = new Set();
-        await persistExam(eid);
-        renderAdminEditor();
-        showToast(`已將 ${indices.length} 題設為${DIFFICULTY_LABELS[difficulty]}並自動保存`);
-      });
-    });
-
     els.saveExamMetaBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
-      const drawCfg = {
-        enabled: els.randomDrawEnabled.checked,
-        totalQuestions: Number(els.randomDrawTotal.value),
-        typePercents: { mcq: Number(els.randomTypeMcq.value), order: Number(els.randomTypeOrder.value), short: Number(els.randomTypeShort.value) },
-        difficultyPercents: { easy: Number(els.randomDiffEasy.value), medium: Number(els.randomDiffMedium.value), hard: Number(els.randomDiffHard.value) }
-      };
-      const cfgErr = randomDrawConfigError(drawCfg);
-      if (cfgErr) return showToast(cfgErr + "，未儲存");
       ex.title = els.editorExamTitleInput.value.trim() || ex.title;
       ex.durationMinutes = Math.max(5, Number(els.editorDurationInput.value) || 20);
-      ex.randomDraw = drawCfg;
-      ex.passingScore = drawCfg.enabled ? 90 : Math.max(0, Math.min(100, Number(els.editorPassingInput.value) || 80));
+      ex.passingScore = Math.max(0, Math.min(100, Number(els.editorPassingInput.value) || 80));
       await persistExam(eid);
       refreshExamSelectors();
-      renderAdminEditor();
-      showToast(drawCfg.enabled ? "已儲存考卷設定（隨機抽題：總分100、及格90）" : "已儲存考卷設定");
+      showToast("已儲存考卷設定");
     });
 
     els.addQuestionBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
       const eid = state.editorExamId;
       const ex = state.examBank[eid];
       if (!ex) return;
@@ -3971,7 +3198,6 @@
       ex.questions.push({
         id: `${eid}_Q_${crypto.randomUUID()}`,
         type: "mcq",
-        difficulty: "medium",
         points: 5,
         question: "請輸入新考題題目...",
         options: ["選項 A", "選項 B", "選項 C", "選項 D"],
@@ -3984,7 +3210,6 @@
     });
 
     els.resetDefaultExamBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
       const eid = state.editorExamId;
       if (!DEFAULT_EXAM_BANK[eid]) return;
       state.examBank[eid] = JSON.parse(JSON.stringify(DEFAULT_EXAM_BANK[eid]));
@@ -3994,22 +3219,36 @@
     });
 
     els.updateAdminPwdBtn.addEventListener("click", async () => {
-      if (!requireAdmin()) return;
       const p1 = els.newAdminPwdInput.value.trim();
       const p2 = els.confirmAdminPwdInput.value.trim();
-      if (p1.length < 8) return showToast("新密碼至少需要 8 個字元");
-      if (p1 !== p2) return showToast("兩次輸入的新密碼不一致");
-      if (!state.cloudReady || !state.db) return showToast("雲端尚未連線，請連線後再變更密碼");
-      try {
-        await saveAdminPasswordHash(await hashAdminPassword(p1));
-      } catch (err) {
-        console.error(err);
-        return showToast("密碼更新失敗，請檢查網路後再試");
+      if (p1.length < 4) {
+        showToast("新密碼至少需要 4 個字元");
+        return;
       }
+      if (p1 !== p2) {
+        showToast("兩次輸入的新密碼不一致");
+        return;
+      }
+      state.adminPassword = p1;
+      state.isAdminAuthenticated = true;
+      try {
+        localStorage.setItem(ADMIN_PWD_STORAGE_KEY, p1);
+        localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "true");
+      } catch {}
       els.newAdminPwdInput.value = "";
       els.confirmAdminPwdInput.value = "";
+      if (state.cloudReady && state.db) {
+        try {
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), {
+            adminPassword: p1,
+            updatedAt: nowTimeString()
+          }, { merge: true });
+        } catch (err) {
+          console.error(err);
+        }
+      }
       renderHeaderAndShared();
-      showToast("已更新主管密碼；其他裝置需以新密碼重新登入");
+      showToast("已更新主管密碼並保存於雲端與本機");
     });
 
     window.addEventListener("resize", syncStickyOffsets);
@@ -4026,7 +3265,7 @@
     const personal=kind=>recs(kind).filter(r=>r.traineeId===tid());
     const archived=id=>!!v8records['archive_'+id]?.archived;
     const people=()=>Object.values(state.trainees).filter(t=>!archived(t.id));
-    const days=t=>{const d=progressDayNumber(t);return d===null?0:d;};
+    const days=t=>t.hireDate?Math.floor((Date.now()-new Date(t.hireDate+'T00:00:00').getTime())/86400000)+1:0;
     const dueDays=i=>({W1:7,W2:14,W3:21,W4:28,W5_W6:42}[i.stage]||42);
     const todo=t=>TRAINING_ITEMS.filter(i=>!t.entries[i.id]?.checked);
     const overdue=t=>todo(t).filter(i=>days(t)>dueDays(i));
@@ -4039,89 +3278,25 @@
     const lines=xs=>xs.length?xs.join(''):'<p class="text-xs text-slate-500">目前沒有資料</p>';
     const line=(s,extra='')=>`<div class="border-b py-2 flex flex-wrap items-center justify-between gap-2 text-sm"><span>${h(s)}</span>${extra}</div>`;
     function wrongs(){return Object.values(state.submissions).filter(s=>s.traineeId===tid()).flatMap(s=>Object.entries(s.results||{}).filter(([k,r])=>r.isCorrect===false).map(([k,r])=>({q:state.examBank[s.examId]?.questions?.find(q=>q.id===k),s,k})));}
-
-    // Item pool + practice/cert/repeat practical modules
-    let poolQ='',poolSource='ALL',poolStage='ALL',poolUse='ALL';
-    const poolItems=()=>[
-      ...TRAINING_ITEMS.map(i=>({key:'T:'+i.id,source:'訓練進度',stage:i.stage,stageLabel:i.stageLabel,title:i.item,cat:i.module})),
-      ...recs('sop').map(r=>({key:'S:'+r.id,source:'SOP',stage:'',stageLabel:'SOP 知識中心',title:r.title,cat:'SOP V'+(r.version||'1.0')})),
-      ...recs('customItem').filter(r=>!r.deleted).map(r=>({key:'C:'+r.id,source:'自訂',stage:'',stageLabel:'自訂項目',title:r.title,cat:r.category||'自訂'}))
-    ];
-    const useOf=key=>v8records['itemuse_'+key]||{};
-    const poolFiltered=()=>poolItems().filter(i=>(poolSource==='ALL'||i.source===poolSource)&&(poolStage==='ALL'||i.stage===poolStage)&&(poolUse==='ALL'||(poolUse==='practice'&&useOf(i.key).practice)||(poolUse==='repeat'&&useOf(i.key).repeat)||(poolUse==='none'&&!useOf(i.key).practice&&!useOf(i.key).repeat))&&(!poolQ||(i.title+' '+i.cat+' '+i.stageLabel).toLowerCase().includes(poolQ.toLowerCase())));
-    const traineeName=id=>state.trainees[id]?.name||id||'—';
-    const dayDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);
-    const certState=r=>{if(!r.expiryDate)return{label:r.status||'未填到期日',cls:'bg-slate-100 text-slate-700'};const d=dayDiff(r.expiryDate,getTodayString());if(d<0)return{label:'🔴 已過期 '+(-d)+' 天',cls:'bg-red-100 text-red-800'};if(d<=30)return{label:'🟡 '+d+' 天內到期',cls:'bg-amber-100 text-amber-800'};return{label:'🟢 有效（剩 '+d+' 天）',cls:'bg-green-100 text-green-800'};};
-    const repeatDue=(r,done)=>done&&Number(r.cycle)>0?new Date(new Date(done+'T00:00:00').getTime()+Number(r.cycle)*86400000).toISOString().slice(0,10):(r.dueDate||r.date||'');
-    const repeatTargets=r=>r.traineeIds&&r.traineeIds!=='ALL'?people().filter(p=>r.traineeIds.includes(p.id)):people();
-    function repeatOverdue(){const out=[];for(const r of [...recs('repeatTask'),...recs('repeat')])for(const p of repeatTargets(r)){const done=v8records['repeatdone_'+r.id+'_'+p.id]?.date;const due=repeatDue(r,done);if(due&&getTodayString()>due&&(!done||Number(r.cycle)>0))out.push({r,p,due,done});}return out;}
-    function practiceFails(){const latest={};for(const r of recs('practice').sort((a,b)=>String(a.date||a.updatedAt||'').localeCompare(String(b.date||b.updatedAt||''))))latest[r.traineeId+'|'+(r.itemKey||r.title)]=r;return Object.values(latest).filter(r=>r.result==='不通過'||(r.result===undefined&&Number(r.score)<Number(r.pass)));}
-    function certAlerts(){return recs('cert').filter(r=>r.expiryDate&&dayDiff(r.expiryDate,getTodayString())<=30).sort((a,b)=>a.expiryDate.localeCompare(b.expiryDate));}
-    const badge=(txt,cls)=>`<span class="px-2 py-0.5 rounded-full text-xs font-bold ${cls}">${h(txt)}</span>`;
-    function dashboardAlerts(){const pf=practiceFails(),ca=certAlerts(),ro=repeatOverdue();const box=(title,items,tab)=>`<div class="border rounded-xl p-3"><div class="flex justify-between items-center"><b>${title}（${items.length}）</b>${btn('前往處理','A:'+tab)}</div>${items.length?lines(items.slice(0,10)):'<p class="text-xs text-green-700">目前無待辦</p>'}</div>`;
-      return `<div class="grid md:grid-cols-3 gap-3">${box('補考提醒',pf.map(r=>line(`${traineeName(r.traineeId)}｜${r.title}｜${r.date||''} 不通過`)),'practice')}${box('證照到期提醒',ca.map(r=>line(`${traineeName(r.traineeId)}｜${r.title}｜到期 ${r.expiryDate} ${certState(r).label}`)),'cert')}${box('複訓逾期',ro.map(x=>line(`${x.p.name}｜${x.r.title}｜截止 ${x.due}`)),'repeat')}</div>`;}
-    function poolPanel(){const list=poolFiltered();const sel=(id,opts,cur)=>`<select id="${id}" data-pool-filter="${id}" class="border rounded-lg p-2 text-sm">${opts.map(([v,l])=>`<option value="${h(v)}" ${cur===v?'selected':''}>${h(l)}</option>`).join('')}</select>`;
-      return panel('項目庫（勾選用途後，實務考核／定期複訓頁自動同步）',
-      `<div class="flex flex-wrap gap-2"><input id="vpoolq" placeholder="搜尋項目…" value="${h(poolQ)}" class="border rounded-lg p-2 text-sm flex-1 min-w-40">`
-      +sel('poolSource',[['ALL','全部來源'],['訓練進度','訓練進度'],['SOP','SOP'],['自訂','自訂']],poolSource)
-      +sel('poolStage',[['ALL','全部週次'],['W1','W1'],['W2','W2'],['W3','W3'],['W4','W4'],['W5_W6','W5-W6']],poolStage)
-      +sel('poolUse',[['ALL','全部用途'],['practice','已勾實務考核'],['repeat','已勾定期複訓'],['none','未勾選']],poolUse)+'</div>'
-      +`<div class="flex flex-wrap gap-2 items-center text-xs"><span>目前顯示 ${list.length} 項，批次套用到顯示項目：</span>${btn('全勾實務考核','poolBatch:practice:1')}${btn('取消實務考核','poolBatch:practice:0')}${btn('全勾定期複訓','poolBatch:repeat:1')}${btn('取消定期複訓','poolBatch:repeat:0')}</div>`
-      +`<div class="flex flex-wrap gap-2"><input id="vcustomtitle" placeholder="自訂項目名稱" class="border rounded-lg p-2 text-sm flex-1 min-w-40"><input id="vcustomcat" placeholder="分類（選填）" class="border rounded-lg p-2 text-sm">${btn('新增自訂項目','customSave')}</div>`
-      +`<div class="max-h-[520px] overflow-auto border rounded-xl">${lines(list.map(i=>{const u=useOf(i.key);return `<div class="border-b py-2 px-2 flex flex-wrap items-center gap-3 text-sm"><span class="flex-1 min-w-52"><b>${h(i.title)}</b><span class="block text-xs text-slate-500">${h(i.source)}｜${h(i.stageLabel)}｜${h(i.cat)}</span></span><label class="text-xs font-bold"><input type="checkbox" data-pool-use="practice" data-pool-key="${h(encodeURIComponent(i.key))}" ${u.practice?'checked':''}> 實務考核</label><label class="text-xs font-bold"><input type="checkbox" data-pool-use="repeat" data-pool-key="${h(encodeURIComponent(i.key))}" ${u.repeat?'checked':''}> 定期複訓</label>${i.source==='自訂'?btn('刪除','customDel:'+i.key.slice(2)):''}</div>`;}))}</div>`);}
-    const practiceRecordsHtml=list=>lines(list.slice().sort((a,b)=>String(b.date||b.updatedAt||'').localeCompare(String(a.date||a.updatedAt||''))).map(r=>{const pass=r.result?r.result==='通過':Number(r.score)>=Number(r.pass);const checks=Array.isArray(r.checks)&&r.checks.length?`｜檢核 ${r.checks.filter(c=>c.done).length}/${r.checks.length}`:'';return line(`${traineeName(r.traineeId)}｜${r.title}｜${r.date||''}｜${pass?'✅ 通過':'🔴 不通過（待補考）'}${r.score!==undefined&&r.result===undefined?'｜'+r.score+' 分':''}${checks}｜考核人 ${r.examiner||'主管'}${r.note?'｜'+r.note:''}`);}));
-    function practicePanel(admin){if(!admin)return panel('我的實務考核紀錄',practiceRecordsHtml(personal('practice')));
-      const items=poolItems().filter(i=>useOf(i.key).practice);
-      const defChecks=['流程步驟正確','應對話術正確','系統操作正確','態度與禮儀良好','完成後收尾確實'];
-      return panel('實務考核',`<p class="text-xs text-slate-500">項目來自項目庫勾選「實務考核」者（目前 ${items.length} 項）。${items.length?'':'請先到項目庫勾選。'}</p>`
-      +`<label class="block text-xs font-bold">客服<select id="vp_trainee" class="block w-full border rounded-lg p-2 mt-1">${people().map(p=>`<option value="${h(p.id)}" ${p.id===tid()?'selected':''}>${h(p.name)}（${h(p.empId||'')}）</option>`).join('')}</select></label>`
-      +`<label class="block text-xs font-bold">考核項目<select id="vp_item" class="block w-full border rounded-lg p-2 mt-1">${items.map(i=>`<option value="${h(encodeURIComponent(i.key))}">${h(i.title)}（${h(i.stageLabel)}）</option>`).join('')}</select></label>`
-      +`<div class="space-y-1"><p class="text-xs font-bold">檢核清單（文字可改，逐項打勾）</p>${defChecks.map(c=>`<div class="flex items-center gap-2"><input type="checkbox" class="vp-check-done w-5 h-5"><input class="vp-check-label border rounded-lg p-2 text-sm flex-1" value="${h(c)}"></div>`).join('')}${btn('＋新增檢核項','vpAddCheck')}</div>`
-      +`<div class="grid md:grid-cols-3 gap-2"><label class="block text-xs font-bold">結果<select id="vp_result" class="block w-full border rounded-lg p-2 mt-1"><option>通過</option><option>不通過</option></select></label>${field('vp_date','考核日期','date',getTodayString())}${field('vp_examiner','考核人','text','主管')}</div>`
-      +field('vp_note','評語')+btn('儲存考核紀錄','practiceSave2')
-      +`<h4 class="font-bold text-sm">考核紀錄（全體）</h4>`+practiceRecordsHtml(recs('practice')));}
-    function certPanel(admin){const list=(admin?recs('cert'):personal('cert')).slice().sort((a,b)=>String(a.expiryDate||'9999').localeCompare(String(b.expiryDate||'9999')));
-      const table=lines(list.map(r=>{const st=certState(r);return `<div class="border-b py-2 flex flex-wrap items-center justify-between gap-2 text-sm"><span>${h(traineeName(r.traineeId))}｜<b>${h(r.title)}</b>｜取得 ${h(r.issuedDate||'—')}｜到期 ${h(r.expiryDate||'—')}${r.note?'｜'+h(r.note):''}</span>${badge(st.label,st.cls)}</div>`;}));
-      if(!admin)return panel('我的資格認證',table);
-      return panel('資格認證（證照到期管理）',`<div class="grid md:grid-cols-2 gap-2"><label class="block text-xs font-bold">客服<select id="vc_trainee" class="block w-full border rounded-lg p-2 mt-1">${people().map(p=>`<option value="${h(p.id)}" ${p.id===tid()?'selected':''}>${h(p.name)}（${h(p.empId||'')}）</option>`).join('')}</select></label>`
-      +`<label class="block text-xs font-bold">證照名稱<input id="vc_title" placeholder="例：CPR/AED、消防安全、食品衛生" class="block w-full border rounded-lg p-2 mt-1"></label>`
-      +field('vc_issued','取得日','date')+field('vc_expiry','到期日','date')+field('vc_note','備註')+'</div>'
-      +btn('儲存證照','certSave2')+`<h4 class="font-bold text-sm">全體證照一覽（依到期日排序）</h4>`+table);}
-    function repeatPanel(admin){const tasks=recs('repeatTask'),legacy=recs('repeat');
-      const taskLine=r=>{const targets=repeatTargets(r);const doneCount=targets.filter(p=>v8records['repeatdone_'+r.id+'_'+p.id]).length;const myDone=v8records['repeatdone_'+r.id+'_'+tid()]?.date;const due=repeatDue(r,myDone);
-        if(admin){const od=targets.filter(p=>{const d=v8records['repeatdone_'+r.id+'_'+p.id]?.date;return getTodayString()>repeatDue(r,d)&&(!d||Number(r.cycle)>0);});return line(`${r.title}｜週期 ${r.cycle||0} 天｜截止 ${r.dueDate||r.date||''}｜完成 ${doneCount}/${targets.length}${od.length?'｜🔴 逾期：'+od.map(p=>p.name).join('、'):''}${r.examId?'｜連動考卷 '+r.examId:''}`);}
-        const overdueNow=due&&getTodayString()>due&&(!myDone||Number(r.cycle)>0);
-        return line(`${r.title}｜${myDone&&!Number(r.cycle)?'✅ 已完成 '+myDone:'截止 '+due+(overdueNow?' 🔴 已逾期':'')+(myDone?'｜上次完成 '+myDone:'')}`,(myDone&&!Number(r.cycle)?'':btn('完成確認','repeatDone:'+r.id))+(r.examId?btn('前往考試','goExam') :''));};
-      const visibleTasks=admin?tasks:tasks.filter(r=>repeatTargets(r).some(p=>p.id===tid()));
-      let body='';
-      if(admin){const items=poolItems().filter(i=>useOf(i.key).repeat);
-        body=`<p class="text-xs text-slate-500">項目來自項目庫勾選「定期複訓」者（目前 ${items.length} 項）。${items.length?'':'請先到項目庫勾選。'}</p>`
-        +`<label class="block text-xs font-bold">複訓項目<select id="vr_item" class="block w-full border rounded-lg p-2 mt-1">${items.map(i=>`<option value="${h(encodeURIComponent(i.key))}">${h(i.title)}（${h(i.stageLabel)}）</option>`).join('')}</select></label>`
-        +`<div class="grid md:grid-cols-2 gap-2">${field('vr_cycle','週期天數（0 為單次）','number','90')}${field('vr_start','起始日','date',getTodayString())}${field('vr_due','首次截止日','date',getTodayString())}`
-        +`<label class="block text-xs font-bold">對象<select id="vr_target" class="block w-full border rounded-lg p-2 mt-1"><option value="ALL">全體客服</option>${people().map(p=>`<option value="${h(p.id)}">${h(p.name)}</option>`).join('')}</select></label>`
-        +`<label class="block text-xs font-bold">連動小測驗（選填）<select id="vr_exam" class="block w-full border rounded-lg p-2 mt-1"><option value="">不連動，僅完成確認</option>${publishedExamIds().map(e=>`<option value="${h(e)}">${h(state.examBank[e]?.title||e)}</option>`).join('')}</select></label></div>`
-        +btn('發布複訓任務','repeatTaskSave');}
-      return panel('定期複訓',body+`<h4 class="font-bold text-sm">複訓任務</h4>`+lines(visibleTasks.map(taskLine))+(legacy.length?`<h4 class="font-bold text-sm">既有複訓（舊資料）</h4>`+lines(legacy.map(taskLine)):'') );}
-    function renderV8(admin){const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',pool:'項目庫',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',practice:'實務考核',cert:'資格認證',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
-    if(active==='dashboard'){b+=panel('全體教育訓練總覽',`<p class="text-xs text-slate-500">${isValidDateString(state.progressBaselineDate)?'進度自 '+formatTwDate(state.progressBaselineDate)+' 起算（全體基準日，個別覆寫者另有標示；到職較晚者以到職日起算）':'進度以各學員到職日起算（尚未設定全體基準日，可於主管後台學員管理設定）'}</p>`+lines(people().map(p=>line(`${p.name}｜${pct(p)}%｜${effectiveProgressStartDate(p)?overdue(p).length?'🔴 逾期 '+overdue(p).length+' 項':'🟢 無逾期':'⚪ 未設定起算日'}｜起算：${progressStartSourceLabel(p)}｜待培訓 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.checked&&!p.entries[i.id]?.trainerChecked).length}｜待主任 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.trainerChecked&&!p.entries[i.id]?.directorChecked).length}`,btn('查看','select:'+p.id)))) +dashboardAlerts()+`<p>待批改考卷：${Object.values(state.submissions).filter(s=>!s.essayGraded).length} 份</p>`);}
-    if(active==='schedule'||active==='today'){const plans=personal('plan').sort((a,b)=>a.date.localeCompare(b.date));b+=panel('學習排程', (admin?field('vdate','排程起始日','date',getTodayString())+field('vminutes','每天訓練分鐘','number','60')+field('vunit','每項預估分鐘','number','20')+btn('依未完成項目產生排程','generate'):'')+lines(plans.flatMap(p=>p.items.map(i=>line(`${p.date}｜${TRAINING_ITEMS.find(x=>x.id===i)?.item||i}｜${t.entries[i]?.checked?'完成':'待學習'}`))))+`<p class="text-xs">未排程項目：${todo(t).length}；逾期：${overdue(t).length}（${progressStartSourceLabel(t)}）。排程按日曆日分配，休假須另行調整。</p>`);}
+    function renderV8(admin){const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
+    if(active==='dashboard'){b+=panel('全體教育訓練總覽',lines(people().map(p=>line(`${p.name}｜${pct(p)}%｜${days(p)?overdue(p).length?'🔴 逾期 '+overdue(p).length+' 項':'🟢 無逾期':'⚪ 未設定到職日'}｜待培訓 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.checked&&!p.entries[i.id]?.trainerChecked).length}｜待主任 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.trainerChecked&&!p.entries[i.id]?.directorChecked).length}`,btn('查看','select:'+p.id))))+`<p>待批改考卷：${Object.values(state.submissions).filter(s=>!s.essayGraded).length} 份</p>`);}
+    if(active==='schedule'||active==='today'){const plans=personal('plan').sort((a,b)=>a.date.localeCompare(b.date));b+=panel('學習排程', (admin?field('vdate','排程起始日','date',getTodayString())+field('vminutes','每天訓練分鐘','number','60')+field('vunit','每項預估分鐘','number','20')+btn('依未完成項目產生排程','generate'):'')+lines(plans.flatMap(p=>p.items.map(i=>line(`${p.date}｜${TRAINING_ITEMS.find(x=>x.id===i)?.item||i}｜${t.entries[i]?.checked?'完成':'待學習'}`))))+`<p class="text-xs">未排程項目：${todo(t).length}；逾期：${overdue(t).length}。排程按日曆日分配，休假須另行調整。</p>`);}
     if(active==='sop'){b+=panel('SOP 知識中心',(admin?`<select id="vsopid" class="border rounded p-2 w-full"><option value="">新增 SOP</option>${recs('sop').map(r=>`<option value="${h(r.id)}">${h(r.title)}</option>`).join('')}</select>`+field('vtitle','名稱')+field('vversion','版本','text','1.0')+`<textarea id="vbody" placeholder="操作步驟及注意事項" class="border rounded p-2 w-full" rows="5"></textarea>`+field('vlink','教學文件／圖片／影片 HTTPS 連結')+btn('儲存 SOP','sopSave'):'')+field('vsearch','搜尋 SOP')+`<div id="vsoplist">${sopList('')}</div>`);}
     if(active==='notice'){b+=panel('SOP 公告及已讀確認',(admin?field('vtitle','公告標題')+`<textarea id="vbody" class="border rounded p-2 w-full" placeholder="公告內容"></textarea>`+btn('發布公告','noticeSave'):'')+lines(recs('notice').map(r=>`<div class="border rounded p-3"><b>${h(r.title)}</b><p class="whitespace-pre-wrap text-sm">${h(r.body)}</p>${admin?`<p class="text-xs">未讀：${h(people().filter(p=>!v8records['read_'+r.id+'_'+p.id]).map(p=>p.name).join('、')||'無')}</p>`:v8records['read_'+r.id+'_'+tid()]?'已讀':btn('確認已讀','read:'+r.id)}</div>`)));}
-    if(active==='pool'&&admin){b+=poolPanel();}
-    if(active==='practice'){b+=practicePanel(admin);}
-    if(active==='cert'){b+=certPanel(admin);}
-    if(active==='repeat'){b+=repeatPanel(admin);}
+    if(active==='practice'){b+=panel('實務操作評分',field('vtitle','考核項目')+field('vscore','分數 0–100','number','80')+field('vpass','及格標準','number','80')+field('vnote','評語')+btn('儲存考核','practiceSave')+lines(personal('practice').map(r=>line(`${r.title}｜${r.score} 分｜${r.score>=r.pass?'通過':'補強'}｜${r.note}`))));}
+    if(active==='cert'){b+=panel('獨立作業資格認證',field('vtitle','資格名稱')+`<select id="vstatus" class="border rounded p-2"><option>已認證</option><option>待認證</option><option>撤銷</option></select>`+btn('儲存資格','certSave')+lines(personal('cert').map(r=>line(r.title+'｜'+r.status))));}
+    if(active==='repeat'){b+=panel('定期複訓',(admin?field('vtitle','複訓主題')+field('vdate','截止日期','date',getTodayString())+field('vcycle','週期天數（0 為單次）','number','90')+btn('發布複訓','repeatSave'):'')+lines(recs('repeat').map(r=>{const done=v8records['repeatdone_'+r.id+'_'+tid()]?.date;const next=done&&r.cycle?new Date(new Date(done+'T00:00:00').getTime()+r.cycle*86400000).toISOString().slice(0,10):r.date;return line(`${r.title}｜${done&&!r.cycle?'已完成': '截止 '+next}｜${done?'上次 '+done:'未完成'}`,admin?'':btn('完成複訓','repeatDone:'+r.id));})));}
     if(active==='wrong'){b+=panel('個人錯題與補強',lines(wrongs().map(({q,s,k})=>line(`${s.examId}｜${q?.question||k}｜${q?.explanation||'請向主管確認原題版本'}`))));}
     if(active==='mock'){b+=panel('模擬考試（不計入正式成績）',publishedExamIds().map(e=>btn(e,'mock:'+e)).join(' ')+'<div id="vmock"></div>');}
-    if(active==='growth'){b+=panel('個人成長報告',`<p>整體訓練：${pct(t)}%</p>`+lines(STAGES.filter(s=>s.id!=='ALL').map(s=>{const a=TRAINING_ITEMS.filter(i=>i.stage===s.id),n=a.filter(i=>t.entries[i.id]?.checked).length;return line(`${s.label}｜${n}/${a.length}`,`<progress max="${a.length||1}" value="${n}"></progress>`)}))+lines(personal('practice').map(r=>line(`${r.title}｜${r.result||(r.score+' 分')}`)))+lines(personal('cert').map(r=>line(`${r.title}｜${r.status}`)))+btn('匯出個人成果','report'));}
+    if(active==='growth'){b+=panel('個人成長報告',`<p>整體訓練：${pct(t)}%</p>`+lines(STAGES.filter(s=>s.id!=='ALL').map(s=>{const a=TRAINING_ITEMS.filter(i=>i.stage===s.id),n=a.filter(i=>t.entries[i.id]?.checked).length;return line(`${s.label}｜${n}/${a.length}`,`<progress max="${a.length||1}" value="${n}"></progress>`)}))+lines(personal('practice').map(r=>line(`${r.title}｜${r.score} 分`)))+lines(personal('cert').map(r=>line(`${r.title}｜${r.status}`)))+btn('匯出個人成果','report'));}
     if(active==='archive'){b+=panel('封存及備份',lines(Object.values(state.trainees).map(p=>line(`${p.name}｜${archived(p.id)?'已封存':'使用中'}`,btn(archived(p.id)?'恢復':'封存','archive:'+p.id))))+btn('下載 JSON 備份','backup')+'<p class="text-xs">封存只影響 V8 總覽，不會刪除原始資料。備份包含員工資料，請妥善保存；還原須由管理者確認後執行。</p>');}
     if(active==='audit'){b+=panel('V8 異動紀錄',lines(recs('audit').sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100).map(r=>line(`${r.at}｜${r.actor}｜${r.action}｜${r.target}`))));}
     root.innerHTML=b;}
     function sopList(q){return lines(recs('sop').filter(r=>(r.title+' '+r.body).toLowerCase().includes(q.toLowerCase())).map(r=>`<div class="border rounded p-3"><b>${h(r.title)} V${h(r.version)}</b><p class="whitespace-pre-wrap text-sm">${h(r.body)}</p>${/^https:\/\//i.test(r.link||'')?`<a class="text-blue-700 underline" target="_blank" rel="noopener noreferrer" href="${h(r.link)}">開啟教學附件</a>`:''}</div>`));}
     function exportV8(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-    document.addEventListener('input',e=>{if(e.target.id==='vsearch')v8el('vsoplist').innerHTML=sopList(e.target.value);if(e.target.id==='vpoolq'){poolQ=e.target.value;const pos=e.target.selectionStart;renderV8(true);const q=v8el('vpoolq');if(q){q.focus();q.setSelectionRange(pos,pos);}}});
-    document.addEventListener('change',async e=>{if(e.target.dataset.poolFilter){if(e.target.id==='poolSource')poolSource=e.target.value;if(e.target.id==='poolStage')poolStage=e.target.value;if(e.target.id==='poolUse')poolUse=e.target.value;renderV8(true);return;}if(e.target.dataset.poolUse){try{if(!state.isAdminAuthenticated)throw Error('需要主管登入');const key=decodeURIComponent(e.target.dataset.poolKey),cur=useOf(key);await v8save('itemuse_'+key,{kind:'itemUse',itemKey:key,practice:e.target.dataset.poolUse==='practice'?e.target.checked:!!cur.practice,repeat:e.target.dataset.poolUse==='repeat'?e.target.checked:!!cur.repeat});}catch(err){showToast(err.message||String(err));renderV8(true);}return;}if(e.target.id==='vsopid'){const r=v8records[e.target.value]||{};for(const [k,v] of Object.entries({vtitle:r.title,vversion:r.version,vbody:r.body,vlink:r.link}))v8el(k).value=v||'';}});
-    document.addEventListener('click',async e=>{const a=e.target.closest('[data-v8]')?.dataset.v8;if(!a)return;const ci=a.indexOf(':');const op=ci<0?a:a.slice(0,ci),id=ci<0?'':a.slice(ci+1);try{if(op==='A'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');v8admin=id;renderV8(true);return;}if(op==='U'){v8tab=id;renderV8(false);return;}if(op==='select'){if(!state.isAdminAuthenticated)throw Error('需要主管登入');state.activeTraineeId=id;renderHeaderAndShared();renderV8(true);return;}const title=val('vtitle'),date=val('vdate');if(['sopSave','noticeSave','practiceSave','certSave','repeatSave'].includes(op)&&!title)throw Error('請輸入名稱');
+    document.addEventListener('input',e=>{if(e.target.id==='vsearch')v8el('vsoplist').innerHTML=sopList(e.target.value);});
+    document.addEventListener('change',e=>{if(e.target.id==='vsopid'){const r=v8records[e.target.value]||{};for(const [k,v] of Object.entries({vtitle:r.title,vversion:r.version,vbody:r.body,vlink:r.link}))v8el(k).value=v||'';}});
+    document.addEventListener('click',async e=>{const a=e.target.closest('[data-v8]')?.dataset.v8;if(!a)return;const [op,id]=a.split(':');try{if(op==='A'){v8admin=id;renderV8(true);return;}if(op==='U'){v8tab=id;renderV8(false);return;}if(op==='select'){state.activeTraineeId=id;renderHeaderAndShared();renderV8(true);return;}const title=val('vtitle'),date=val('vdate');if(['sopSave','noticeSave','practiceSave','certSave','repeatSave'].includes(op)&&!title)throw Error('請輸入名稱');
     if(op==='generate'){const m=Number(val('vminutes')),u=Number(val('vunit'));if(!date||!Number.isFinite(m)||!Number.isFinite(u)||u<1||m<u)throw Error('請確認日期及分鐘數');const n=Math.floor(m/u),items=todo(getCurrentTrainee()).sort((a,b)=>dueDays(a)-dueDays(b));for(let j=0;j<items.length;j+=n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+Math.floor(j/n));const day=d.toISOString().slice(0,10);await v8save('plan_'+tid()+'_'+day,{kind:'plan',traineeId:tid(),date:day,items:items.slice(j,j+n).map(i=>i.id)});}}
     if(op==='sopSave'){const link=val('vlink');if(link&&!/^https:\/\//i.test(link))throw Error('附件需為 HTTPS 連結');await v8save(val('vsopid')||uid(),{kind:'sop',title,version:val('vversion')||'1.0',body:val('vbody'),link});}
     if(op==='noticeSave')await v8save(uid(),{kind:'notice',title,body:val('vbody')});
@@ -4130,20 +3305,11 @@
     if(op==='certSave')await v8save('cert_'+tid()+'_'+encodeURIComponent(title),{kind:'cert',traineeId:tid(),title,status:val('vstatus')});
     if(op==='repeatSave'){const cycle=Number(val('vcycle'));if(!date||!Number.isInteger(cycle)||cycle<0)throw Error('請確認日期及週期');await v8save(uid(),{kind:'repeat',title,date,cycle});}
     if(op==='repeatDone')await v8save('repeatdone_'+id+'_'+tid(),{kind:'repeatdone',traineeId:tid(),date:getTodayString()},false);
-
-    if(op==='customSave'){const ct=val('vcustomtitle');if(!ct)throw Error('請輸入自訂項目名稱');await v8save(uid(),{kind:'customItem',title:ct,category:val('vcustomcat')});renderV8(true);}
-    if(op==='customDel'){await v8save(id,{kind:'customItemDeleted',deleted:true});renderV8(true);}
-    if(op==='poolBatch'){const [use,on]=id.split(':');for(const i of poolFiltered()){const cur=useOf(i.key);await v8save('itemuse_'+i.key,{kind:'itemUse',itemKey:i.key,practice:use==='practice'?on==='1':!!cur.practice,repeat:use==='repeat'?on==='1':!!cur.repeat});}renderV8(true);}
-    if(op==='vpAddCheck'){const d=document.createElement('div');d.className='flex items-center gap-2';d.innerHTML='<input type="checkbox" class="vp-check-done w-5 h-5"><input class="vp-check-label border rounded-lg p-2 text-sm flex-1" placeholder="檢核項">';e.target.closest('[data-v8]').before(d);return;}
-    if(op==='practiceSave2'){const key=decodeURIComponent(val('vp_item')||'');const item=poolItems().find(i=>i.key===key);if(!item)throw Error('請先在項目庫勾選實務考核項目');const labels=[...document.querySelectorAll('.vp-check-label')],dones=[...document.querySelectorAll('.vp-check-done')];const checks=labels.map((el,i)=>({label:el.value.trim(),done:!!dones[i]?.checked})).filter(c=>c.label);await v8save(uid(),{kind:'practice',traineeId:val('vp_trainee'),itemKey:key,title:item.title,checks,result:val('vp_result'),date:val('vp_date')||getTodayString(),examiner:val('vp_examiner')||'主管',note:val('vp_note')});renderV8(true);}
-    if(op==='certSave2'){const ct=val('vc_title');if(!ct)throw Error('請輸入證照名稱');await v8save(uid(),{kind:'cert',traineeId:val('vc_trainee'),title:ct,status:'已認證',issuedDate:val('vc_issued'),expiryDate:val('vc_expiry'),note:val('vc_note')});renderV8(true);}
-    if(op==='repeatTaskSave'){const key=decodeURIComponent(val('vr_item')||'');const item=poolItems().find(i=>i.key===key);if(!item)throw Error('請先在項目庫勾選定期複訓項目');const cycle=Number(val('vr_cycle'));if(!val('vr_due')||!Number.isInteger(cycle)||cycle<0)throw Error('請確認截止日及週期');const target=val('vr_target');await v8save(uid(),{kind:'repeatTask',itemKey:key,title:item.title,cycle,startDate:val('vr_start'),dueDate:val('vr_due'),traineeIds:target==='ALL'?'ALL':[target],examId:val('vr_exam')});renderV8(true);}
-    if(op==='goExam'){switchView('EXAM');return;}
     if(op==='archive')await v8save('archive_'+id,{kind:'archive',traineeId:id,archived:!archived(id)});
     if(op==='backup'&&state.isAdminAuthenticated)exportV8('WG-backup.json',{trainees:state.trainees,examBank:state.examBank,submissions:state.submissions,catalog:catalogData(),v8records});
     if(op==='report')exportV8('WG-personal-report.json',{trainee:getCurrentTrainee(),completion:pct(getCurrentTrainee()),practice:personal('practice'),certificates:personal('cert'),exams:Object.values(state.submissions).filter(s=>s.traineeId===tid())});
-    if(op==='mock'){const allMcq=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const mCfg=normalizeRandomDrawConfig(state.examBank[id]?.randomDraw);mockDrawnQuestions=mCfg.enabled?drawRandomQuestions(allMcq,{...mCfg,totalQuestions:Math.max(1,Math.round(mCfg.totalQuestions*mCfg.typePercents.mcq/100)),typePercents:{mcq:100,order:0,short:0}}).questions:allMcq;const qs=mockDrawnQuestions;v8el('vmock').innerHTML=qs.map((q,i)=>`<fieldset class="border p-2 my-2"><legend>${h(q.question)}</legend>${q.options.map((o,j)=>`<label class="block"><input type="radio" name="mock${i}" value="${j}"> ${h(o)}</label>`).join('')}</fieldset>`).join('')+btn('核對答案','mockGrade:'+id);}
-    if(op==='mockGrade'){const qs=mockDrawnQuestions.length?mockDrawnQuestions:(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;const canReview=state.isAdminAuthenticated||Object.values(state.submissions).some(x=>x.traineeId===tid()&&x.examId===id);v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,canReview?lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))):'<p class="text-sm text-slate-600">正式考試交卷後，才會開放逐題答案與解析。</p>');}
+    if(op==='mock'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');v8el('vmock').innerHTML=qs.map((q,i)=>`<fieldset class="border p-2 my-2"><legend>${h(q.question)}</legend>${q.options.map((o,j)=>`<label class="block"><input type="radio" name="mock${i}" value="${j}"> ${h(o)}</label>`).join('')}</fieldset>`).join('')+btn('核對答案','mockGrade:'+id);}
+    if(op==='mockGrade'){const qs=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))));}
     }catch(err){showToast(err.message||String(err));}});
 
     document.getElementById("navLearningBtn").addEventListener("click",()=>switchView("LEARNING"));
@@ -4163,7 +3329,7 @@
       const pending=items.filter(i=>e(i).checked&&!e(i).trainerChecked).length, director=items.filter(i=>e(i).trainerChecked&&!e(i).directorChecked).length;
       return {n,l,c,d,pending,director,unlearned:n-l};
     }
-    function rDay(t){return progressDayNumber(t,rDate());}
+    function rDay(t){if(!t.hireDate)return null;const a=Date.parse(rDate()+"T00:00:00Z"),b=Date.parse(t.hireDate+"T00:00:00Z");return Number.isFinite(b)?Math.floor((a-b)/86400000)+1:null;}
     const rDue=i=>({W1:7,W2:14,W3:21,W4:28,W5_W6:42}[i.stage]||42);
     function rPass(s){
       if(!s.essayGraded)return "待批改";
@@ -4175,24 +3341,18 @@
     const rTitle=s=>s.examTitle||state.examBank[s.examId]?.title||s.examId||"未命名考卷";
     const rScore=s=>String(s.totalScore??"—")+" / "+String(s.maxScore??"—");
     const rType=t=>({mcq:"單選題",order:"SOP 排序題",short:"簡答題"}[t]||t);
-    const rBlock=(title,rows,meta)=>({title,rows:rows.map(r=>r.map(x=>String(x??""))),...(meta?{meta}:{})});
-    function rScoreInfo(s){
-      const passing=s.examSnapshot?.passingScore??(s.randomDrawApplied?90:undefined);
-      const hasRaw=s.rawTotalScore!==undefined&&s.rawTotalScore!==null&&s.rawMaxScore!==undefined&&s.rawMaxScore!==null&&(s.randomDrawApplied||String(s.rawTotalScore)!==String(s.totalScore)||String(s.rawMaxScore)!==String(s.maxScore));
-      return {value:s.totalScore??"—",max:s.maxScore??"—",passing:passing??"未留存",status:rPass(s),raw:hasRaw?String(s.rawTotalScore)+" / "+String(s.rawMaxScore):""};
-    }
-    const rStatusStyle=status=>status==="通過"||status==="答對"||status==="已批改・滿分"?{bg:"#dcfce7",fg:"#166534",border:"#16a34a",icon:"✓"}:status==="未通過"||status==="答錯"||status==="已批改・0分"?{bg:"#fee2e2",fg:"#991b1b",border:"#dc2626",icon:"✕"}:status==="部分得分"||status==="已批改・部分得分"?{bg:"#ffedd5",fg:"#9a3412",border:"#ea580c",icon:"◐"}:status==="待批改"?{bg:"#fef3c7",fg:"#92400e",border:"#d97706",icon:"◷"}:{bg:"#e2e8f0",fg:"#334155",border:"#64748b",icon:"●"};
+    const rBlock=(title,rows)=>({title,rows:rows.map(r=>r.map(x=>String(x??"")))});
     function rTrainingDoc(){
       const list=rPeople().filter(t=>reportState.person==="ALL"||t.id===reportState.person), items=rItems();
       const doc={title:"客服教育訓練進度報告",meta:"報表日期："+rDate()+"｜範圍："+(STAGES.find(x=>x.id===reportState.stage)?.label||"全部")+"｜依目前啟用訓練項目統計；進度為即時狀態，非歷史快照",blocks:[]};
       const head=["姓名／員編","目前待學階段","學習","培訓複檢","主任複檢","尚未學習","待培訓","待主任","逾期未學"];
       const summary=list.map(t=>{const s=rStats(t,items),day=rDay(t),first=STAGES.slice(1).find(st=>TRAINING_ITEMS.some(i=>i.stage===st.id&&!t.entries?.[i.id]?.checked));
-        return [t.name+" / "+(t.empId||"—"),first?.label||"學習已完成（不等於結訓）",s.l+"/"+s.n+" "+rPercent(s.l,s.n),s.c+"/"+s.n+" "+rPercent(s.c,s.n),s.d+"/"+s.n+" "+rPercent(s.d,s.n),s.unlearned,s.pending,s.director,day===null?"未設定起算日":items.filter(i=>day>rDue(i)&&!t.entries?.[i.id]?.checked).length];});
+        return [t.name+" / "+(t.empId||"—"),first?.label||"學習已完成（不等於結訓）",s.l+"/"+s.n+" "+rPercent(s.l,s.n),s.c+"/"+s.n+" "+rPercent(s.c,s.n),s.d+"/"+s.n+" "+rPercent(s.d,s.n),s.unlearned,s.pending,s.director,day===null?"未填到職日":items.filter(i=>day>rDue(i)&&!t.entries?.[i.id]?.checked).length];});
       doc.blocks.push(rBlock("全體／選定員工總覽",[head,...summary]));
-      doc.blocks.push(rBlock("統計說明", [["進度起算日曆天數：W1 7天、W2 14天、W3 21天、W4 28天、W5–W6 42天。有效起算日為學員個別起算日、全體基準日、到職日依序取用，且不早於到職日"+(isValidDateString(state.progressBaselineDate)?"；目前全體基準日為 "+formatTwDate(state.progressBaselineDate):"；目前未設定全體基準日")+"。未納入休假或延期；逾期僅供提醒。完成率以目前選定且未停用的訓練項目為分母。"]]));
+      doc.blocks.push(rBlock("統計說明", [["到職日起算之日曆天數：W1 7天、W2 14天、W3 21天、W4 28天、W5–W6 42天。未納入休假或延期；逾期僅供提醒。完成率以目前選定且未停用的訓練項目為分母。"]]));
       for(const t of list){
         const s=rStats(t,items),attempts=rSubs().filter(x=>x.traineeId===t.id);
-        doc.blocks.push(rBlock("個人｜"+t.name,[["員編",t.empId||"—","到職日",t.hireDate?formatTwDate(t.hireDate):"—","進度起算",progressStartSourceLabel(t),"小老師",t.mentor||"—"],["學習",s.l+"/"+s.n+" "+rPercent(s.l,s.n),"培訓",s.c+"/"+s.n+" "+rPercent(s.c,s.n),"主任",s.d+"/"+s.n+" "+rPercent(s.d,s.n)],["待處理","未學 "+s.unlearned+"；待培訓 "+s.pending+"；待主任 "+s.director]]));
+        doc.blocks.push(rBlock("個人｜"+t.name,[["員編",t.empId||"—","到職日",t.hireDate||"—","小老師",t.mentor||"—"],["學習",s.l+"/"+s.n+" "+rPercent(s.l,s.n),"培訓",s.c+"/"+s.n+" "+rPercent(s.c,s.n),"主任",s.d+"/"+s.n+" "+rPercent(s.d,s.n)],["待處理","未學 "+s.unlearned+"；待培訓 "+s.pending+"；待主任 "+s.director]]));
         doc.blocks.push(rBlock("階段進度｜"+t.name,[["階段","學習","培訓複檢","主任複檢","待學習","待培訓","待主任"],...STAGES.slice(1).filter(st=>reportState.stage==="ALL"||st.id===reportState.stage).map(st=>{const q=rStats(t,items.filter(i=>i.stage===st.id));return [st.label,q.l+"/"+q.n+" "+rPercent(q.l,q.n),q.c+"/"+q.n+" "+rPercent(q.c,q.n),q.d+"/"+q.n+" "+rPercent(q.d,q.n),q.unlearned,q.pending,q.director];})]));
         doc.blocks.push(rBlock("單元進度｜"+t.name,[["單元","學習","培訓","主任"],...MODULES_META.filter(m=>items.some(i=>i.modId===m.id)).map(m=>{const q=rStats(t,items.filter(i=>i.modId===m.id));return [m.title,q.l+"/"+q.n,q.c+"/"+q.n,q.d+"/"+q.n];})]));
         doc.blocks.push(rBlock("歷次考試｜"+t.name,[["考卷","交卷時間","次數","成績","狀態"],...attempts.map(a=>[rTitle(a),a.submittedAt||"—",rAttempt(a),rScore(a),rPass(a)])]));
@@ -4218,49 +3378,20 @@
         }else if(match&&type==="order")ans=fmt(q.steps);
         else if(match&&type==="short")ans=q.answer||"未提供";
         if(!trusted&&ans!=="未留存")ans="現行題庫參考（非原始答案）："+ans;
-        const rawScore=r.earnedPoints??"—",rawMax=r.maxPoints??(trusted?q.points:"—");
-        const scale=s.randomDrawApplied&&rNum(s.rawMaxScore)>0?100/rNum(s.rawMaxScore):0;
-        const scaledScore=scale&&Number.isFinite(Number(rawScore))?Math.round(Number(rawScore)*scale*10)/10:rawScore;
-        const scaledMax=scale&&Number.isFinite(Number(rawMax))?Math.round(Number(rawMax)*scale*10)/10:rawMax;
-        const scoreNum=Number(rawScore),maxNum=Number(rawMax),hasScore=Number.isFinite(scoreNum)&&Number.isFinite(maxNum)&&maxNum>0;
-        const status=type==="short"
-          ?(!s.essayGraded?"待批改":!hasScore?"已批改":scoreNum>=maxNum-1e-9?"已批改・滿分":scoreNum<=0?"已批改・0分":"已批改・部分得分")
-          :(hasScore?(scoreNum>=maxNum-1e-9?"答對":scoreNum<=0?"答錯":"部分得分"):r.isCorrect===true?"答對":r.isCorrect===false?"答錯":"未判定");
-        return {id,n:i+1,type,question:match?(q.question||"題目未留存"):"原題未留存（ID："+id+"）",opts,user,ans,score:scaledScore,max:scaledMax,rawScore,rawMax,scaled:!!scale,status,note:r.supervisorNote||"—",explanation:match?q.explanation||"—":"—",source:trusted?"原始快照":match?"現行題庫參考，不能保證原題相同":"原題缺失"};
+        return {id,n:i+1,type,question:match?(q.question||"題目未留存"):"原題未留存（ID："+id+"）",opts,user,ans,score:r.earnedPoints??"—",max:r.maxPoints??(trusted?q.points:"—"),status:type==="short"?(s.essayGraded?"已批改":"待批改"):r.isCorrect===true?"答對":r.isCorrect===false?"答錯":"未判定",note:r.supervisorNote||"—",explanation:match?q.explanation||"—":"—",source:trusted?"原始快照":match?"現行題庫參考，不能保證原題相同":"原題缺失"};
       });
     }
     function rExamDoc(list){
       const doc={title:"完整考卷與歷史作答紀錄",meta:"匯出日期："+rDate()+"｜共 "+list.length+" 份｜機密：限授權主管使用",blocks:[]};
       for(const s of list){
-        const info=rScoreInfo(s);
-        const infoRows=[["姓名",s.traineeName||"—","員編",s.empId||"—"],["交卷時間",s.submittedAt||"—","第幾次應考",rAttempt(s)],["作答時間",Math.floor(rNum(s.timeSpentSec)/60)+" 分 "+rNum(s.timeSpentSec)%60+" 秒","及格門檻",info.passing]];
-        if(info.raw)infoRows.push(["原始成績",info.raw+" 分（上方大字為換算成績）","狀態",info.status]);
-        infoRows.push(["考卷來源",s.examSnapshot?"開考時原始快照":"歷史紀錄缺少快照；只列原始作答 ID，匹配的現行題目僅供參考"],["考卷 ID",s.id]);
-        doc.blocks.push(rBlock("考卷｜"+rTitle(s),infoRows,{kind:"exam",score:info}));
+        doc.blocks.push(rBlock("考卷｜"+rTitle(s),[["姓名",s.traineeName||"—","員編",s.empId||"—"],["交卷時間",s.submittedAt||"—","第幾次應考",rAttempt(s)],["成績",rScore(s),"狀態",rPass(s)],["作答時間",Math.floor(rNum(s.timeSpentSec)/60)+" 分 "+rNum(s.timeSpentSec)%60+" 秒","及格門檻",s.examSnapshot?.passingScore??"未留存"],["考卷來源",s.examSnapshot?"開考時原始快照":"歷史紀錄缺少快照；只列原始作答 ID，匹配的現行題目僅供參考"],["考卷 ID",s.id]]));
         for(const q of rQuestionRows(s)){
-          const qRows=[["題目",q.question],["選項",q.opts],["考生作答",q.user],["正確／參考答案",q.ans],["解析",q.explanation],["主管評語",q.note],["資料來源",q.source]];
-          if(q.scaled)qRows.splice(1,0,["得分","換算 "+q.score+" / "+q.max+" 分（原始 "+q.rawScore+" / "+q.rawMax+" 分）"]);
-          doc.blocks.push(rBlock("第 "+q.n+" 題｜"+rType(q.type)+"｜"+q.status+"｜"+q.score+" / "+q.max+" 分",qRows,{kind:"question",status:q.status,score:q.score,max:q.max}));
+          doc.blocks.push(rBlock("第 "+q.n+" 題｜"+rType(q.type)+"｜"+q.status+"｜"+q.score+" / "+q.max+" 分",[["題目",q.question],["選項",q.opts],["考生作答",q.user],["正確／參考答案",q.ans],["解析",q.explanation],["主管評語",q.note],["資料來源",q.source]]));
         }
       }
       return doc;
     }
-    const rScoreBanner=(info,rows)=>{
-      const st=rStatusStyle(info.status);
-      const lines=rows.map(r=>r.length===4?r[0]+"："+r[1]+"　｜　"+r[2]+"："+r[3]:r.length===2?r[0]+"："+r[1]:r.join("　｜　"));
-      return '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px 20px;margin:10px 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid">'
-        +'<div style="flex:1 1 320px;font-size:13px;line-height:1.9;color:#1e293b">'+lines.map(l=>rEscape(l)).join("<br>")+'</div>'
-        +'<div style="text-align:center;min-width:150px;border-left:1px solid #e2e8f0;padding-left:20px">'
-        +'<div style="font-size:40px;line-height:1.05;font-weight:900;color:#0f172a">'+rEscape(info.value)+'<span style="font-size:16px;font-weight:800"> 分</span></div>'
-        +'<div style="font-size:12px;color:#64748b;margin:2px 0 8px">滿分 '+rEscape(info.max)+' 分'+(info.raw?'<br>原始成績 '+rEscape(info.raw)+' 分（大字為換算成績）':'')+'</div>'
-        +'<span style="display:inline-block;font-size:15px;font-weight:900;color:'+st.fg+';background:'+st.bg+';border:2px solid '+st.border+';border-radius:999px;padding:4px 16px;white-space:nowrap">'+st.icon+' '+rEscape(info.status)+'</span>'
-        +'</div></div>';
-    };
-    const rBlockHeader=b=>{
-      if(b.meta?.kind==="question"){const st=rStatusStyle(b.meta.status);return '<h3 class="font-bold text-slate-900 mb-2" style="border-left:6px solid '+st.border+';background:'+st.bg+';padding:7px 10px;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact">'+rEscape(b.title.replace(/｜[^｜]+｜[^｜]+$/,""))+'　<span style="display:inline-block;color:'+st.fg+';background:#fff;border:1.5px solid '+st.border+';border-radius:999px;padding:1px 10px;font-size:12px;font-weight:900;vertical-align:middle">'+st.icon+' '+rEscape(b.meta.status)+'</span>　<span style="font-size:16px;font-weight:900;color:'+st.fg+'">'+rEscape(b.meta.score)+' / '+rEscape(b.meta.max)+' 分</span></h3>';}
-      return '<h3 class="font-bold text-slate-900 mb-2">'+rEscape(b.title)+'</h3>';
-    };
-    const rPreview=doc=>'<div class="bg-slate-900 text-amber-300 rounded-xl p-4"><h2 class="text-xl font-bold">WORLD GYM｜板橋雙十</h2><h3 class="font-bold">'+rEscape(doc.title)+'</h3><p class="text-xs text-white">'+rEscape(doc.meta)+'</p></div>'+doc.blocks.map(b=>'<section class="border rounded-xl bg-white p-3 my-3" style="break-inside:auto">'+rBlockHeader(b)+(b.meta?.kind==="exam"?rScoreBanner(b.meta.score,b.rows):'<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">'+b.rows.map((r,i)=>'<tr class="'+(i===0?'bg-slate-100':'')+'">'+r.map(c=>'<td class="border p-2 align-top whitespace-pre-wrap">'+rEscape(c)+'</td>').join('')+'</tr>').join('')+'</table></div>')+'</section>').join('');
+    const rPreview=doc=>'<div class="bg-slate-900 text-amber-300 rounded-xl p-4"><h2 class="text-xl font-bold">WORLD GYM｜板橋雙十</h2><h3 class="font-bold">'+rEscape(doc.title)+'</h3><p class="text-xs text-white">'+rEscape(doc.meta)+'</p></div>'+doc.blocks.map(b=>'<section class="border rounded-xl bg-white p-3 my-3"><h3 class="font-bold text-slate-900 mb-2">'+rEscape(b.title)+'</h3><div class="overflow-x-auto"><table class="w-full text-xs border-collapse">'+b.rows.map((r,i)=>'<tr class="'+(i===0?'bg-slate-100':'')+'">'+r.map(c=>'<td class="border p-2 align-top whitespace-pre-wrap">'+rEscape(c)+'</td>').join('')+'</tr>').join('')+'</table></div></section>').join('');
     const rSelect=(k,opts)=>'<select class="border rounded p-2 text-sm max-w-full" data-report-field="'+k+'">'+opts.map(([v,l])=>'<option value="'+rEscape(v)+'" '+(String(reportState[k])===String(v)?'selected':'')+'>'+rEscape(l)+'</option>').join('')+'</select>';
     const rButton=(label,action)=>'<button type="button" data-report-action="'+action+'" class="bg-slate-900 text-amber-300 rounded-lg px-3 py-2 text-xs font-bold">'+label+'</button>';
     function rFilteredSubs(){
@@ -4298,39 +3429,11 @@
       function save(){if(!pageNo)return;c.fillStyle="#64748b";font(19);c.fillText("內部教育訓練資料｜第 "+pageNo+" 頁",M,H-45);const b=atob(canvas.toDataURL("image/jpeg",.89).split(",")[1]);pages.push(Uint8Array.from(b,x=>x.charCodeAt(0)));}
       function next(){save();pageNo++;c.fillStyle="#fff";c.fillRect(0,0,W,H);c.fillStyle="#111827";c.fillRect(0,0,W,112);c.fillStyle="#e9bc62";font(29,true);c.fillText("WORLD GYM｜板橋雙十會所",M,49);c.fillStyle="#fff";font(24,true);c.fillText(doc.title,M,86);y=145;}
       function paragraph(v,size=24,color="#182232",bold=false){for(const l of wrap(v,WIDTH,size,bold)){if(y+size+12>FOOT)next();font(size,bold);c.fillStyle=color;c.fillText(l,M,y+size);y+=size+12;}y+=7;}
-      function scoreBox(info,rows){
-        const lines=rows.map(r=>r.length===4?r[0]+"："+r[1]+"　｜　"+r[2]+"："+r[3]:r.length===2?r[0]+"："+r[1]:r.join("　｜　"));
-        const wrapped=lines.flatMap(l=>wrap(l,WIDTH-430,23));
-        const boxH=Math.max(info.raw?244:210,wrapped.length*35+36);
-        if(y+boxH+18>FOOT)next();
-        const st=rStatusStyle(info.status);
-        c.fillStyle="#f8fafc";c.beginPath();c.roundRect(M,y,WIDTH,boxH,18);c.fill();
-        c.strokeStyle="#e2e8f0";c.lineWidth=2;c.stroke();
-        let ly=y+24;
-        for(const l of wrapped){font(23);c.fillStyle="#1e293b";c.fillText(l,M+28,ly+23);ly+=35;}
-        const dividerX=W-M-330;
-        c.strokeStyle="#e2e8f0";c.lineWidth=2;c.beginPath();c.moveTo(dividerX,y+24);c.lineTo(dividerX,y+boxH-24);c.stroke();
-        const cx=dividerX+165;
-        c.textAlign="center";
-        c.fillStyle="#0f172a";font(84,true);c.fillText(String(info.value)+" 分",cx,y+92);
-        font(22);c.fillStyle="#64748b";c.fillText("滿分 "+info.max+" 分",cx,y+126);
-        let badgeY=y+142;
-        if(info.raw){font(19);c.fillText("原始 "+info.raw+" 分",cx,badgeY);badgeY+=28;}
-        const badge=st.icon+" "+info.status;
-        font(30,true);const bw=c.measureText(badge).width+52,bx=cx-bw/2;
-        c.fillStyle=st.bg;c.beginPath();c.roundRect(bx,badgeY,bw,54,27);c.fill();
-        c.strokeStyle=st.border;c.lineWidth=3;c.stroke();
-        c.fillStyle=st.fg;c.fillText(badge,cx,badgeY+38);
-        c.textAlign="left";
-        y+=boxH+18;
-      }
       next();paragraph(doc.meta,21,"#64748b");
       let examSeen=false;
       for(const b of doc.blocks){
         if(b.title.startsWith("考卷｜")){if(examSeen)next();examSeen=true;}
-        const qStyle=b.meta?.kind==="question"?rStatusStyle(b.meta.status):null;
-        if(y+130>FOOT)next();for(const line of wrap(b.title,WIDTH-20,25,true)){if(y+42>FOOT)next();c.fillStyle=qStyle?qStyle.bg:"#f1f5f9";c.fillRect(M,y,WIDTH,42);if(qStyle){c.fillStyle=qStyle.border;c.fillRect(M,y,10,42);}font(25,true);c.fillStyle=qStyle?qStyle.fg:"#111827";c.fillText(line,M+(qStyle?22:10),y+29);y+=42;}y+=7;
-        if(b.meta?.kind==="exam"){scoreBox(b.meta.score,b.rows);y+=14;continue;}
+        if(y+130>FOOT)next();for(const line of wrap(b.title,WIDTH-20,25,true)){if(y+42>FOOT)next();c.fillStyle="#f1f5f9";c.fillRect(M,y,WIDTH,42);font(25,true);c.fillStyle="#111827";c.fillText(line,M+10,y+29);y+=42;}y+=7;
         const table=b.rows.length>1&&b.rows[0].length>=3&&b.rows.every(r=>r.length===b.rows[0].length);
         if(table){
           const n=b.rows[0].length;const labels=b.rows[0];
@@ -4364,15 +3467,12 @@
     function rXLSX(sheets){
       const xml=s=>String(s??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
       const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships",pkg="http://schemas.openxmlformats.org/package/2006/relationships";
-      const stylesXml='<styleSheet xmlns="'+ns+'"><fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF166534"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF991B1B"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF9A3412"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFEDD5"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="5" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
-      const files=[["[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'],["_rels/.rels",'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],["xl/workbook.xml",'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'],["xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>'],["xl/styles.xml",stylesXml]];
-      for(let i=0;i<sheets.length;i++){const rows=sheets[i][1];files.push(["xl/worksheets/sheet"+(i+1)+".xml",'<worksheet xmlns="'+ns+'"><sheetData>'+rows.map((row,j)=>'<row r="'+(j+1)+'">'+row.map((v,k)=>{let col="",n=k+1;while(n){n--;col=String.fromCharCode(65+n%26)+col;n=Math.floor(n/26);}const cell=v&&typeof v==="object"&&"v" in v?v:{v};return '<c r="'+col+(j+1)+'"'+(cell.s?' s="'+cell.s+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+xml(cell.v)+'</t></is></c>';}).join("")+'</row>').join("")+'</sheetData></worksheet>']);}
+      const files=[["[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'],["_rels/.rels",'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],["xl/workbook.xml",'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'],["xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'</Relationships>']];
+      for(let i=0;i<sheets.length;i++){const rows=sheets[i][1];files.push(["xl/worksheets/sheet"+(i+1)+".xml",'<worksheet xmlns="'+ns+'"><sheetData>'+rows.map((row,j)=>'<row r="'+(j+1)+'">'+row.map((v,k)=>{let col="",n=k+1;while(n){n--;col=String.fromCharCode(65+n%26)+col;n=Math.floor(n/26);}return '<c r="'+col+(j+1)+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';}).join("")+'</row>').join("")+'</sheetData></worksheet>']);}
       return rZIP(files);
     }
     function rExamSheets(list){
-      const scoreStyle=status=>status==="通過"||status==="答對"||status==="已批改・滿分"?2:status==="未通過"||status==="答錯"||status==="已批改・0分"?3:status==="部分得分"||status==="已批改・部分得分"?5:status==="待批改"?4:1;
-      const head=row=>row.map(v=>({v,s:1}));
-      return [["成績總表",[head(["姓名","員編","考卷","交卷","次數","成績（換算）","狀態","及格門檻","原始成績","考卷ID"]),...list.map(s=>{const info=rScoreInfo(s);return [s.traineeName,s.empId,rTitle(s),s.submittedAt,rAttempt(s),{v:rScore(s),s:scoreStyle(info.status)},{v:info.status,s:scoreStyle(info.status)},info.passing,info.raw||"—",s.id];})]],["逐題作答",[head(["姓名","員編","考卷","交卷","考卷ID","題號","原題ID","題型","題目","選項","考生原始作答","正確或參考答案","得分（換算）","配分（換算）","原始得分","原始配分","狀態","主管評語","解析","資料來源"]),...list.flatMap(s=>rQuestionRows(s).map(q=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,s.id,q.n,q.id,q.type,q.question,q.opts,q.user,q.ans,{v:q.score,s:scoreStyle(q.status)},{v:q.max,s:1},q.rawScore,q.rawMax,{v:q.status,s:scoreStyle(q.status)},q.note,q.explanation,q.source]))]]];
+      return [["成績總表",[["姓名","員編","考卷","交卷","次數","成績","狀態","考卷ID"],...list.map(s=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,rAttempt(s),rScore(s),rPass(s),s.id])]],["逐題作答",[["姓名","員編","考卷","交卷","考卷ID","題號","原題ID","題型","題目","選項","考生原始作答","正確或參考答案","得分","配分","狀態","主管評語","解析","資料來源"],...list.flatMap(s=>rQuestionRows(s).map(q=>[s.traineeName,s.empId,rTitle(s),s.submittedAt,s.id,q.n,q.id,q.type,q.question,q.opts,q.user,q.ans,q.score,q.max,q.status,q.note,q.explanation,q.source]))]]];
     }
     function rPrint(doc){const w=window.open("","_blank");if(!w)return showToast("瀏覽器封鎖列印視窗，請允許彈出視窗");w.document.write('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>'+rEscape(doc.title)+'</title><style>body{font-family:Arial,"Microsoft JhengHei",sans-serif;padding:16px;color:#172033}table{border-collapse:collapse;width:100%;font-size:11px}td{border:1px solid #bbb;padding:5px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}h2,h3{break-after:avoid}tr{break-inside:avoid}section{margin:15px 0}@page{size:A4;margin:12mm}</style>'+rPreview(doc)+'</html>');w.document.close();w.focus();w.print();}
     async function rAudit(action,count){
