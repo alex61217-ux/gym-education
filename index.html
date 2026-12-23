@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V9.1.2 教育訓練報表暨完整考卷版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
+  <title>V10.0 智能教育訓練管理版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -14,7 +14,49 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-</head>
+<style>
+#v10dialog{width:min(1180px,96vw);max-height:92dvh;border:1px solid #cbd5e1;border-radius:18px;padding:0;background:var(--v10bg,#f1f5f9);color:var(--v10fg,#0f172a);box-shadow:0 20px 80px #0004;overflow:auto;font-size:14px}
+#v10dialog::backdrop{background:#020617b8}
+#v10dialog .v10top{position:sticky;top:0;background:#0f172a;color:#f8fafc;z-index:3;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#v10dialog .v10top strong{font-size:18px;color:#facc15}
+#v10tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 15px;background:var(--v10panel,#fff);border-bottom:1px solid #cbd5e1}
+#v10content{padding:14px;display:grid;gap:14px}
+.v10card{background:var(--v10panel,#fff);border:1px solid var(--v10border,#dbe3ed);border-radius:13px;padding:16px;min-width:0}
+.v10card h3{margin:0 0 12px;font-weight:800;font-size:16px}
+#v10dialog button{border:1px solid #94a3b8;background:var(--v10panel,#fff);color:var(--v10fg,#0f172a);border-radius:8px;padding:8px 12px;font-weight:650;font-size:13px;cursor:pointer}
+#v10dialog button:hover,#v10dialog button.active{background:#fde68a;color:#111827;border-color:#d97706}
+#v10dialog button:disabled{opacity:.5;cursor:wait}
+#v10dialog select,#v10dialog input:not([type=checkbox]),#v10dialog textarea{border:1px solid var(--v10border,#cbd5e1);border-radius:8px;padding:8px;background:var(--v10panel,#fff);color:var(--v10fg,#0f172a);max-width:100%;min-width:0}
+#v10dialog textarea{width:100%;min-height:80px;margin:8px 0}
+#v10dialog input[type=checkbox]{accent-color:#ca8a04}
+#v10dialog .v10row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+#v10dialog .v10table{overflow-x:auto;margin:10px 0}
+#v10dialog table{border-collapse:collapse;width:100%;font-size:13px}
+#v10dialog td,#v10dialog th{text-align:left;border-bottom:1px solid var(--v10border,#e2e8f0);padding:8px;vertical-align:top;min-width:65px;overflow-wrap:anywhere}
+#v10dialog th{background:var(--v10bg,#f1f5f9);font-weight:700}
+#v10dialog .v10metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#v10dialog .v10metrics>div{background:var(--v10bg,#f1f5f9);border:1px solid var(--v10border,#e2e8f0);border-radius:10px;padding:12px}
+#v10dialog .v10metrics strong{font-size:24px;display:block}
+#v10dialog .v10muted{font-size:12px;opacity:.76;margin:6px 0}
+#v10dialog .v10checks{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#v10dialog .v10doc,#v10dialog .v10task{padding:10px 0;border-bottom:1px solid var(--v10border,#e2e8f0);overflow-wrap:anywhere}
+#v10dialog .v10task{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#v10dialog .v10pre{white-space:pre-wrap;margin:6px 0}
+#v10dialog .v10radar{width:100%;max-width:350px;height:auto;display:block;margin:auto}
+#v10dialog a{color:#2563eb;text-decoration:underline}
+html[data-v10theme=dark]{--v10bg:#172033;--v10panel:#202d43;--v10fg:#f8fafc;--v10border:#52627b}
+html[data-v10theme=dark] body{background:#172033;color:#e2e8f0}
+html[data-v10theme=dark] .bg-white,html[data-v10theme=dark] .bg-slate-50{background:#202d43!important;color:#f8fafc!important}
+html[data-v10theme=dark] .text-slate-900,html[data-v10theme=dark] .text-slate-800,html[data-v10theme=dark] .text-slate-700,html[data-v10theme=dark] .text-slate-600{color:#e2e8f0!important}
+html[data-v10theme=dark] input,html[data-v10theme=dark] select,html[data-v10theme=dark] textarea{background:#202d43;color:#f8fafc}
+html[data-v10theme=light]{--v10bg:#f8fafc;--v10panel:#fff;--v10fg:#0f172a}
+html[data-v10theme=light] #mainHeader{background:#e2e8f0!important;color:#0f172a!important}
+html[data-v10theme=light] #mainHeader .text-slate-300,html[data-v10theme=light] #mainHeader .text-amber-300{color:#0f172a!important}
+html[data-v10theme=blue]{--v10bg:#eaf3ff;--v10panel:#fff;--v10fg:#12325a;--v10border:#b6cce8}
+html[data-v10theme=blue] body{background:#eaf3ff}
+html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#3b82f6!important}
+@media(max-width:640px){#v10dialog{width:98vw;max-height:96dvh;border-radius:9px}#v10content{padding:8px}.v10card{padding:10px}#v10dialog .v10top{padding:9px}#v10dialog button{min-height:38px}}
+</style></head>
 <body class="min-h-screen pb-24">
   <!-- Top Sticky Header -->
   <header id="mainHeader" class="sticky top-0 z-40 bg-slate-950 text-white border-b border-amber-500/30 shadow-md">
@@ -50,7 +92,7 @@
           <button id="navExamBtn" type="button" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
             ✍️ 考試介面
           </button>
-          <button id="navLearningBtn" type="button" class="px-3 py-1.5 text-xs font-bold text-amber-300">📚 學習中心</button>
+          <button id="v10student" type="button" class="px-3 py-1.5 text-xs font-bold text-amber-300">今日學習</button><select id="v10theme" aria-label="網站主題" class="rounded bg-slate-800 text-white text-xs p-1"><option value="gold">黑金</option><option value="dark">深色</option><option value="light">淺色</option><option value="blue">藍色</option></select><button id="navLearningBtn" type="button" class="px-3 py-1.5 text-xs font-bold text-amber-300">📚 學習中心</button>
           <button id="navAdminBtn" type="button" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
             🔐 主管介面
           </button>
@@ -414,7 +456,7 @@
     </div>
 
     <!-- Admin Workspace (Shown when authenticated) -->
-    <div id="adminWorkspace" class="hidden space-y-4">
+    <div id="adminWorkspace" class="hidden space-y-4"><button id="v10admin" type="button" class="w-full bg-slate-900 text-amber-300 font-bold rounded-xl p-3">V10 智能教育訓練管理中心</button>
       <!-- Admin Top Sub-Nav -->
       <div class="bg-white border border-slate-200 rounded-xl p-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -762,7 +804,8 @@
     };
   </script>
 
-  <script type="module">
+  <dialog id="v10dialog" aria-labelledby="v10title"><div class="v10top"><div><strong id="v10title">V10.0 智能教育訓練</strong><div id="v10status" style="font-size:12px"></div></div><div style="display:flex;gap:6px"><button data-v10="refresh">重新整理</button><button data-v10="close">關閉</button></div></div><nav id="v10tabs"></nav><div id="v10content"></div></dialog>
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, deleteField, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -2351,6 +2394,7 @@
       const t = getCurrentTrainee();
 
       state.activeExamSnapshot=JSON.parse(JSON.stringify(ex));
+      V10.shuffle(state.activeExamSnapshot); state.v10TouchedOrder=new Set();
       const drawCfg = normalizeRandomDrawConfig(ex.randomDraw);
       if (drawCfg.enabled) {
         const drawn = drawRandomQuestions(state.activeExamSnapshot.questions || [], drawCfg);
@@ -2489,7 +2533,7 @@
 
       els.runnerQuestionsList.querySelectorAll("button[data-move-qid]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const qid = btn.dataset.moveQid;
+          const qid = btn.dataset.moveQid; state.v10TouchedOrder?.add(qid);
           const idx = Number(btn.dataset.stepIdx);
           const dir = Number(btn.dataset.dir);
           const arr = [...(state.examDraftAnswers[qid] || [])];
@@ -2895,7 +2939,7 @@
                 ${escapeHtml(r.userAnswer || "（未填寫）")}
               </div>
               <div class="text-[11px] text-emerald-800 bg-emerald-50/70 border border-emerald-200 rounded-lg p-2 whitespace-pre-line">
-                <strong>參考標準答案：</strong>${escapeHtml(q.answer || "")}
+                <strong>參考標準答案：</strong>${escapeHtml(q.answer || "")}<div class="mt-1 text-xs">文字相似度建議：${V10.suggest(q,r)} / ${q.points} 分（僅供參考，主管確認；非語意判斷）</div>
               </div>
               <input type="text" value="${escapeHtml(noteVal)}" placeholder="填寫主管評語（選填）..."
                 data-note-sub="${escapeHtml(sub.id)}" data-note-qid="${escapeHtml(q.id)}"
@@ -3733,7 +3777,7 @@
       renderExamLobby();
     });
 
-    els.submitExamBtn.addEventListener("click", submitActiveExam);
+    els.submitExamBtn.addEventListener("click", ()=>{if(V10.confirmSubmit())submitActiveExam();});
 
     els.backToExamLobbyBtn.addEventListener("click", () => {
       els.examResultCard.classList.add("hidden");
@@ -4105,7 +4149,7 @@
     const pct=t=>Math.round(100*(TRAINING_ITEMS.length-todo(t).length)/Math.max(1,TRAINING_ITEMS.length));
     const uid=()=>crypto.randomUUID();
     function v8ref(id){return doc(state.db,'artifacts',state.appId,'public','data','v8Records',id);}
-    function subscribeV8(){onSnapshot(collection(state.db,'artifacts',state.appId,'public','data','v8Records'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;v8records={};s.forEach(d=>v8records[d.id]={...d.data(),id:d.id});v8ready=true;refreshV8();},e=>{v8ready=false;showToast('V8 雲端讀取失敗：'+e.message);});}
+    function subscribeV8(){onSnapshot(collection(state.db,'artifacts',state.appId,'public','data','v8Records'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;v8records={};s.forEach(d=>v8records[d.id]={...d.data(),id:d.id});v8ready=true;refreshV8();V10.refresh();},e=>{v8ready=false;showToast('V8 雲端讀取失敗：'+e.message);});}
     async function v8save(id,data,admin=true){if(admin&&!state.isAdminAuthenticated)throw Error('需要主管登入');if(!v8ready)throw Error('V8 雲端尚未連線');const actor=state.isAdminAuthenticated?'主管（共用帳號）':getCurrentTrainee().name; await runTransaction(state.db,async tx=>{const r=v8ref(id),s=await tx.get(r);tx.set(r,{...data,updatedAt:new Date().toISOString()},{merge:true});tx.set(v8ref('audit_'+uid()),{kind:'audit',target:id,actor,action:data.kind==="reportExport"?("報表匯出："+data.reportAction+"（"+data.count+" 筆）"):data.kind,at:new Date().toISOString(),before:s.exists()?JSON.stringify(s.data()):''});});showToast('已儲存至雲端');}
     function refreshV8(){if(state.activeView==='LEARNING')renderV8(false);if(state.activeView==='ADMIN'&&state.isAdminAuthenticated&&state.activeAdminTab==='V8')renderV8(true);if(state.activeView==='ADMIN'&&state.isAdminAuthenticated&&['REPORT_TRAINING','REPORT_EXAM'].includes(state.activeAdminTab)&&!rBusy)renderReports();}
     const lines=xs=>xs.length?xs.join(''):'<p class="text-xs text-slate-500">目前沒有資料</p>';
@@ -4474,6 +4518,121 @@
     });
 
     reportState.detail="SUMMARY";
+// V10 extension. Existing branch configuration, authentication and original data stay intact.
+const V10 = (() => {
+ const $=id=>document.getElementById(id), E=escapeHtml, today=()=>rDate(), num=x=>Number(x)||0, copy=x=>JSON.parse(JSON.stringify(x)), id=()=>crypto.randomUUID().replace(/-/g,'');
+ const cats=['會籍','行政','櫃檯','緊急應變','其他'], groups=['新人訓練','專項SOP','年度複訓','其他'];
+ const weeks=[['W1','第1週',7],['W2','第2週',14],['W3','第3週',21],['W4','第4週',28],['W5_W6','第5–6週',42]];
+ const skills=['ERP操作','會籍處理','櫃檯服務','行政作業','緊急應變','會員客訴'];
+ let mode='employee', tab='today', person='', query='', category='ALL', month=today().slice(0,7), fields=['姓名','學習完成率','驗收完成率','及格率','逾期','待批改','補考'], busy=false;
+ const R=k=>Object.values(v8records).filter(r=>r.kind==='v10_'+k), key=(...a)=>'v10_'+a.map(v=>encodeURIComponent(String(v))).join('_'), get=(...a)=>v8records[key(...a)];
+ const people10=()=>Object.values(state.trainees).filter(t=>!archived(t.id)&&(t.id!=='trainee_default'||t.empId||Object.keys(t.entries||{}).length));
+ const name=t=>t?.name||'未命名', personName=tid=>name(state.trainees[tid]), p=()=>state.trainees[mode==='admin'?person:getCurrentTrainee().id]||getCurrentTrainee();
+ const items=()=>TRAINING_ITEMS.filter(i=>!i.archived), exams=()=>Object.values(state.examBank).filter(e=>e.status!=='archived'&&e.status!=='draft'), history=t=>rSubs().filter(s=>s.traineeId===t.id), pass=s=>rPass(s), latest=(tid,eid)=>rSubs().filter(s=>s.traineeId===tid&&s.examId===eid).at(-1);
+ const fmt=(a,b)=>b?Math.round(a/b*100)+'%':'—', addDays=(d,n)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const x=new Date(d+'T00:00:00Z');if(!Number.isFinite(+x))return '';x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+ const base=t=>typeof effectiveProgressStartDate==='function'?effectiveProgressStartDate(t):t.hireDate||'';
+ const due=(t,i)=>get('deadline',t.id,i.id)?.due||addDays(base(t),(weeks.find(w=>w[0]===i.stage)?.[2]||42)-1);
+ const md=(eid)=>get('exammeta',eid)||{}, categoryOf=eid=>md(eid).category||(/^W[1-6]$/.test(eid)?'新人訓練':'其他'), ability=eid=>md(eid).ability||'其他';
+ const status=(tid,eid)=>{let s=latest(tid,eid);return s?pass(s):'未考';};
+ const overdue=t=>items().filter(i=>!t.entries?.[i.id]?.checked&&due(t,i)&&due(t,i)<today());
+ const retries=t=>exams().filter(e=>status(t.id,e.id)==='未通過');
+ const stats=t=>{const a=items(), n=a.length,l=a.filter(i=>t.entries?.[i.id]?.checked).length,d=a.filter(i=>t.entries?.[i.id]?.directorChecked).length,s=history(t), scored=s.filter(x=>['通過','未通過'].includes(pass(x))), good=scored.filter(x=>pass(x)==='通過').length;return {n,l,d,good,scored:scored.length,pending:s.filter(x=>pass(x)==='待批改').length,late:overdue(t).length,retry:retries(t).length,rank:n&&scored.length?((l/n)+(good/scored.length))*50:null};};
+ const escOpt=(v,l=v)=>'<option value="'+E(v)+'">'+E(l)+'</option>', select=(field,options,selected='')=>'<select id="'+field+'">'+options.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return '<option value="'+E(v)+'" '+(String(selected)===String(v)?'selected':'')+'>'+E(l)+'</option>'}).join('')+'</select>';
+ const inp=(i,placeholder='',type='text',v='')=>'<input id="'+i+'" type="'+type+'" placeholder="'+E(placeholder)+'" value="'+E(v)+'">', area=(i,placeholder='',v='')=>'<textarea id="'+i+'" placeholder="'+E(placeholder)+'">'+E(v)+'</textarea>';
+ const B=(a,label,arg='',style='')=>'<button type="button" data-v10="'+a+'" data-arg="'+E(arg)+'" class="'+style+'">'+E(label)+'</button>';
+ const sec=(title,body,sub='')=>'<section class="v10card"><h3>'+E(title)+'</h3>'+(sub?'<p class="v10muted">'+E(sub)+'</p>':'')+body+'</section>';
+ const row=(...x)=>'<div class="v10row">'+x.join('')+'</div>', muted=x=>'<p class="v10muted">'+E(x)+'</p>', cell=x=>E(x??'—');
+ const table=(headers,rows)=>'<div class="v10table"><table><thead><tr>'+headers.map(x=>'<th>'+cell(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+cell(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length?'':muted('目前沒有資料'));
+ const val=i=>$(i)?.value.trim()||'', required=(i,label)=>{const v=val(i);if(!v)throw Error('請填寫'+label);return v;};
+ const checked=selector=>Array.from($('v10content').querySelectorAll(selector+':checked')).map(x=>x.value);
+ const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&addDays(d,0)===d;
+ const guard=()=>{if(!state.isAdminAuthenticated||mode!=='admin'||('adminConfigLoaded' in state&&!state.adminConfigLoaded))throw Error('請先登入主管後台');};
+ const ready=()=>{if(!v8ready||!state.cloudReady||!state.db)throw Error('請等待雲端同步完成');};
+ const saveMany=async entries=>{ready();if(entries.length>200)throw Error('每次最多200筆，請分批操作');if(!entries.length)return;await runTransaction(state.db,async tx=>{for(const [k,d] of entries)tx.set(v8ref(k),{...d,updatedAt:new Date().toISOString()},{merge:true});});for(const [k,d] of entries)v8records[k]={...v8records[k],...d,id:k};};
+ const save=async(k,d)=>saveMany([[k,d]]);
+ function sopList(){return R('sop').filter(x=>!x.archived).sort((a,b)=>String(b.date).localeCompare(a.date));}
+ const acked=(s,tid)=>!!get('ack',s.id,tid);
+ function taskDone(t){if(t.retry)return false;if(t.type==='exam')return rSubs().some(s=>s.traineeId===t.traineeId&&s.examId===t.target&&String(s.submittedAt||'').slice(0,10)>=t.start&&pass(s)==='通過');if(t.type==='sop'){const a=get('ack',t.target,t.traineeId);return !!a&&String(a.date)>=t.start;}return !!t.done;}
+ function assignments(tid){const normal=R('task').filter(t=>!t.archived&&(!tid||t.traineeId===tid));const annual=R('annual').filter(t=>!t.archived&&(!tid||t.traineeId===tid)).flatMap(t=>{const out=[];const first=Number(t.start.slice(0,4)),current=Number(today().slice(0,4));for(let y=first;y<=current+1&&y-first<30;y++){let start=String(y)+t.start.slice(4);if(!validDate(start))start=String(y)+'-02-28';const taskId=key('annualtask',t.id,y),over=v8records[taskId]||{};out.push({...t,...over,id:taskId,start,due:over.due||addDays(start,t.days),annual:true,done:!!over.done});}return out;});const retry=people10().filter(t=>!tid||t.id===tid).flatMap(p=>retries(p).map(e=>{const sub=latest(p.id,e.id),start=String(sub?.submittedAt||'').slice(0,10);if(!validDate(start))return null;const rid=key('retry',sub.id),over=v8records[rid]||{};return {id:rid,kind:'v10_retry',traineeId:p.id,type:'exam',target:e.id,title:'補考｜'+e.title,start,due:over.due||addDays(start,7),retry:true};}).filter(Boolean));return [...normal,...annual,...retry].filter(x=>x.start<=today()||mode==='admin');}
+ function taskRows(list){return list.map(t=>[personName(t.traineeId),t.title,t.start,t.due,taskDone(t)?'完成':t.due<today()?'逾期':t.start>today()?'未開始':'待完成']);}
+ function examRisk(){const tally={};for(const s of rSubs())for(const [qid,r] of Object.entries(s.results||{})){if(r.type==='short'&&!s.essayGraded)continue;const q=s.examSnapshot?.questions?.find(q=>q.id===qid);if(!q)continue;let k=s.examId+'|'+qid+'|'+q.question;const a=tally[k]??={title:q.question,n:0,bad:0};a.n++;if(num(r.earnedPoints)<num(r.maxPoints))a.bad++;}return Object.values(tally).sort((a,b)=>b.bad/b.n-a.bad/a.n||b.bad-a.bad).slice(0,12);}
+ function overview(){const list=people10().map(t=>({t,s:stats(t)})), tot=list.reduce((a,x)=>({l:a.l+x.s.l,n:a.n+x.s.n,good:a.good+x.s.good,sc:a.sc+x.s.scored,p:a.p+x.s.pending,late:a.late+x.s.late,ret:a.ret+x.s.retry}),{l:0,n:0,good:0,sc:0,p:0,late:0,ret:0}); const dueTasks=assignments().filter(x=>!taskDone(x)&&x.start<=today());
+ return sec('全店教育訓練總覽', '<div class="v10metrics">'+[['員工',list.length],['學習完成率',fmt(tot.l,tot.n)],['考試及格率',fmt(tot.good,tot.sc)],['逾期細項',tot.late],['待批改',tot.p],['待補考',tot.ret]].map(([a,b])=>'<div><small>'+E(a)+'</small><strong>'+E(b)+'</strong></div>').join('')+'</div>'+table(['員工','目前階段','學習','主任驗收','及格率','逾期','待批改','補考'],list.map(({t,s})=>[name(t),weeks.find(w=>items().some(i=>i.stage===w[0]&&!t.entries?.[i.id]?.checked))?.[1]||'學習完成',fmt(s.l,s.n),fmt(s.d,s.n),fmt(s.good,s.scored),s.late,s.pending,s.retry])))+
+ sec('主管每日待辦',table(['類型','員工','內容'],list.flatMap(({t,s})=>[...(s.pending?[['待批改',name(t),s.pending+'份']]:[]),...retries(t).map(e=>['補考',name(t),e.title]),...overdue(t).map(i=>['逾期訓練',name(t),i.item]),...weeks.filter(w=>base(t)&&addDays(base(t),w[2]-1)<=today()&&!get('week',t.id,w[0])?.passed).map(w=>['待驗收',name(t),w[1]])]).concat(dueTasks.map(t=>['待辦任務',personName(t.traineeId),t.title+'｜'+t.due])).slice(0,150)), '補考依各考卷最近一次有保存門檻的結果自動列入；待批改不算不及格。')+
+ sec('能力排行榜',table(['排名','員工','綜合分','學習','及格率'],list.filter(x=>x.s.rank!==null).sort((a,b)=>b.s.rank-a.s.rank).map(({t,s},i)=>[i+1,name(t),s.rank.toFixed(1),fmt(s.l,s.n),fmt(s.good,s.scored)])),'學習及已知門檻考試及格率各50%；缺少成績者不排名。')+
+ sec('風險分析',table(['員工','重複不及格考卷','逾期項目'],list.filter(({t,s})=>s.late||history(t).some(a=>pass(a)==='未通過')).map(({t,s})=>[name(t),exams().filter(e=>history(t).filter(a=>a.examId===e.id&&pass(a)==='未通過').length>=2).map(e=>e.title).join('、')||'—',s.late]))+table(['易錯題','失分／有效作答','失分率'],examRisk().map(x=>[x.title,x.bad+'/'+x.n,fmt(x.bad,x.n)])))+
+ sec('月度趨勢',table(['月份','有日期的完成細項','當月完成占比','考試次數','已知及格率'],monthly()),'完成細項按現有完成日期回算；占比以目前在職員工及訓練項目總數為分母，非歷史快照。');}
+ function monthly(){return Array.from({length:6},(_,k)=>{const d=new Date(today().slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-5+k);let m=d.toISOString().slice(0,7), ss=rSubs().filter(s=>String(s.submittedAt).startsWith(m)),eligible=ss.filter(s=>['通過','未通過'].includes(pass(s)));let done=people10().flatMap(t=>items().map(i=>t.entries?.[i.id])).filter(e=>e?.checked&&String(e.doneDate||'').startsWith(m)).length;return [m,done,fmt(done,people10().length*items().length),ss.length,fmt(eligible.filter(s=>pass(s)==='通過').length,eligible.length)];});}
+ function personSelect(){return row('<label>員工 '+select('v10person',people10().map(t=>[t.id,name(t)]),p().id)+'</label>');}
+ function plans(){const t=p();return sec('新人六週培訓計畫',personSelect()+muted('有效起算日：'+(base(t)||'未設定'))+table(['階段','預定期限','完成','每週驗收'],weeks.map(w=>{const a=items().filter(i=>i.stage===w[0]);return [w[1],addDays(base(t),w[2]-1),a.filter(i=>t.entries?.[i.id]?.checked).length+'/'+a.length,get('week',t.id,w[0])?.passed?'通過':'待驗收'];}))+row(select('v10week',weeks.map(w=>[w[0],w[1]])),select('v10weekresult',[['yes','通過'],['no','待複訓']]),inp('v10reviewer','驗收人'),inp('v10weeknote','備註'),B('week','儲存驗收')))+sec('個別項目期限',row(select('v10item',items().map(i=>[i.id,i.item])),inp('v10due','','date',today()),inp('v10reason','調整原因'),B('deadline','儲存期限'))+table(['項目','期限','狀態'],items().map(i=>[i.item,due(t,i),t.entries?.[i.id]?.checked?'完成':due(t,i)<today()&&due(t,i)?'逾期':'待完成'])));}
+ function examCheck(e){const q=e.questions||[], problems=[], seen=new Set();if(!q.length)problems.push('沒有題目');for(const x of q){const n=String(x.question||'').replace(/\s/g,'');if(!n)problems.push('空白題目');if(seen.has(n))problems.push('重複題：'+x.question);seen.add(n);if(x.type==='mcq'&&(!Array.isArray(x.options)||x.options.length!==4||new Set(x.options).size!==4||!Number.isInteger(x.correctIndex)||x.correctIndex<0||x.correctIndex>3))problems.push('選項／答案錯誤：'+x.question);if(x.type==='short'&&!x.answer?.trim())problems.push('缺少簡答答案：'+x.question);if(x.type==='order'&&(!Array.isArray(x.steps)||x.steps.length<2||new Set(x.steps).size!==x.steps.length))problems.push('排序答案有誤：'+x.question);if(!x.explanation?.trim())problems.push('缺少解析：'+x.question);if(!Number.isFinite(+x.points)||+x.points<=0)problems.push('配分不合法：'+x.question);}
+ if(!e.randomDraw?.enabled&&q.reduce((n,x)=>n+num(x.points),0)!==100)problems.push('固定考卷總分不是100分');return problems;}
+ const examOpts=()=>Object.values(state.examBank).map(e=>[e.id,e.title]);
+ function bank(){const a=Object.values(state.examBank).filter(e=>(category==='ALL'||categoryOf(e.id)===category)&&String(e.title).toLowerCase().includes(query.toLowerCase()));return sec('考卷分類與版本',row(inp('v10query','搜尋考卷', 'text',query),select('v10category',[['ALL','全部分類'],...groups],category),B('filter','搜尋'))+table(['考卷','分類','能力','狀態','品質問題'],a.map(e=>[e.title,categoryOf(e.id),ability(e.id),e.status||'published',examCheck(e).length]))+row(select('v10exam',examOpts()),select('v10cat',groups),select('v10ability',cats),B('meta','設定分類'),B('quality','品質檢查'),B('version','建立新版本草稿'),B('share','匯出共享 JSON'))+ '<div id="v10quality"></div>', '新版本使用不同考卷ID，原卷與歷史成績不變；審核後到原題庫編輯發布。')+sec('Excel 批次題庫',row(B('template','下載 Excel 範本'),'<input id="v10xlsx" type="file" accept=".xlsx">',inp('v10examtitle','新考卷名稱'),inp('v10mins','考試分鐘','number','25'),inp('v10pass','及格分數','number','90'),B('xlsx','匯入草稿'))+muted('使用範本第一張工作表；匯入前驗證題目、答案、配分及總分100。跨店可使用既有 JSON 匯入按鈕。'));}
+ function docs(){const t=p(),list=sopList();return sec('SOP 文件資料庫',(mode==='admin'?row(inp('v10soptitle','SOP名稱'),inp('v10sopver','版本'),inp('v10sopdate','','date',today()),inp('v10sopurl','公司文件網址（https://）'),'<input id="v10sopfile" type="file" accept=".pdf,.txt,.docx">')+area('v10soptext','重點摘要／文字內容')+row('<label><input id="v10sopassign" type="checkbox"> 公告時指派全員閱讀</label>',inp('v10sopdue','','date',addDays(today(),7)),B('sop','新增版本／公告'),select('v10sopsel',list.map(s=>[s.id,s.title+' '+s.version])),B('archiveSop','封存選定文件')):'')+list.map(s=>'<article class="v10doc"><strong>'+E(s.title+'｜'+s.version)+'</strong> <small>'+E(s.date)+'</small><p class="v10pre">'+E(s.text||'')+'</p>'+row(s.url?'<a href="'+E(s.url)+'" target="_blank" rel="noopener noreferrer">開啟公司文件</a>':'',s.file?B('file','下載附件',s.id):'',mode==='admin'?muted('閱讀 '+people10().filter(t=>acked(s,t.id)).length+'/'+people10().length):acked(s,t.id)?muted('已確認閱讀'):B('ack','本人已閱讀',s.id))+'</article>').join('')+(!list.length?muted('尚無文件'):'') , '每次新增版本都有獨立閱讀紀錄。文件附件限約400KB；大型文件請填公司內部授權網址。');}
+ function skillValue(t,skill){return get('skill',t.id,skill)?.level||0;}
+ function radar(t){const values=skills.map(s=>Number(skillValue(t,s))), xy=(i,r)=>[150+Math.sin(i/skills.length*2*Math.PI)*r,125-Math.cos(i/skills.length*2*Math.PI)*r], poly=(arr)=>arr.map((v,i)=>xy(i,v).join(',')).join(' ');return '<svg class="v10radar" viewBox="0 0 300 250" role="img" aria-label="技能能力雷達圖">'+[1,2,3].map(n=>'<polygon points="'+poly(skills.map(()=>n*28))+'" fill="none" stroke="#94a3b8"/>').join('')+'<polygon points="'+poly(values.map(v=>v*28))+'" fill="#eab30855" stroke="#ca8a04" stroke-width="2"/>'+skills.map((s,i)=>{let [x,y]=xy(i,107);return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="10" fill="currentColor">'+E(s)+'</text>';}).join('')+'</svg>';}
+ const lev=['未認證','需指導','可協助','可獨立'];
+ function abilities(){const t=p();return sec('櫃檯技能認證矩陣',personSelect()+table(['員工',...skills],people10().map(t=>[name(t),...skills.map(s=>lev[skillValue(t,s)])]))+radar(t)+row(select('v10skill',skills),select('v10level',lev.map((s,i)=>[i,s])),inp('v10evaluator','驗收人'),inp('v10skillnote','實作備註'),B('skill','存入認證')))+sec('實際操作／情境模擬考核',row(select('v10prtype',['實際操作','情境模擬']),select('v10prcat',cats),inp('v10prtitle','考核情境／操作項目'))+area('v10prcriteria','驗收標準與實際表現')+row(inp('v10prscore','0–100分','number','90'),inp('v10prwho','考核人'),B('practice','儲存考核'))+table(['日期','類別','項目','分數','考核人','紀錄'],R('practice').filter(r=>r.traineeId===t.id).map(r=>[r.date,r.type,r.title,r.score,r.who,r.criteria])))+sec('考試能力分類分析',table(['分類','有效成績','平均分','及格率'],cats.map(c=>{const a=history(t).filter(s=>ability(s.examId)===c&&['通過','未通過'].includes(pass(s)));return [c,a.length,a.length?(a.reduce((n,s)=>n+num(s.totalScore),0)/a.length).toFixed(1):'—',fmt(a.filter(s=>pass(s)==='通過').length,a.length)];})), '以考卷主管分類及已知門檻成績計算；能力雷達採實作認證等級。');}
+ function assignmentPanel(){const list=assignments();return sec('批次指派／年度定期複訓',row('<label>類別 '+select('v10tasktype',[['exam','考卷'],['sop','SOP閱讀'],['manual','實作／課程']])+'</label>',select('v10taskexam',exams().map(e=>[e.id,e.title])),select('v10tasksop',sopList().map(s=>[s.id,s.title+' '+s.version])),inp('v10taskname','手動任務名稱'))+row(inp('v10taskstart','','date',today()),inp('v10taskdue','','date',addDays(today(),7)), '<label><input id="v10annual" type="checkbox"> 每年重複</label>',B('allpeople','全選員工'))+'<div class="v10checks">'+people10().map(t=>'<label><input type="checkbox" data-v10person value="'+E(t.id)+'"> '+E(name(t))+'</label>').join('')+'</div>'+B('assign','批次建立任務')+muted('考卷通過或確認閱讀後自動完成；實作／課程由主管驗收。年度任務每年依起訖日推算。'))+sec('追蹤與逾期批次調整',row(inp('v10newdue','','date',addDays(today(),7)),B('reschedule','更新勾選任務期限'),B('overdueSelect','勾選所有逾期'))+list.filter(t=>!taskDone(t)).map(t=>'<div class="v10task"><label><input data-v10task type="checkbox" value="'+E(t.id)+'" '+(t.due<today()?'data-late="1"':'')+'> '+E(personName(t.traineeId)+'｜'+t.title+'｜'+t.due)+'</label>'+ (t.type==='manual'?B('taskdone','主管驗收完成',t.id):'')+'</div>').join('')+table(['員工','任務','開始','期限','狀態'],taskRows(list)));}
+ function wrongbook(t){const list=history(t).flatMap(s=>Object.entries(s.results||{}).filter(([k,r])=>(r.type!=='short'||s.essayGraded)&&num(r.earnedPoints)<num(r.maxPoints)).map(([k,r])=>{const q=s.examSnapshot?.questions?.find(q=>q.id===k);return [s.submittedAt,rTitle(s),q?.question||'歷史題目未留存',q?.type==='mcq'?q.options?.[q.correctIndex]:q?.type==='order'?q.steps?.join(' → '):q?.answer||'—',q?.explanation||'—',r.earnedPoints+'/'+r.maxPoints];}));return sec('個人錯題本',table(['時間','考卷','題目','答案','解析','得分'],list));}
+ function employee(){const t=p();return sec('今日教育訓練任務｜'+name(t),table(['任務','期限','狀態'],assignments(t.id).filter(x=>!taskDone(x)).map(x=>[x.title,x.due,x.due<today()?'逾期':'待完成']))+table(['今日及逾期培訓細項','期限'],items().filter(i=>!t.entries?.[i.id]?.checked&&due(t,i)&&due(t,i)<=today()).map(i=>[i.item,due(t,i)]))+table(['需補考','最近狀態'],retries(t).map(e=>[e.title,'未通過']))+row(B('gotoExam','前往考試'),B('gotoTraining','前往進度表')), '依目前選定學員顯示；未提供個別帳號身分驗證。')+sec('個人進度',radar(t)+table(['階段','完成','期限'],weeks.map(w=>{let a=items().filter(i=>i.stage===w[0]);return [w[1],a.filter(i=>t.entries?.[i.id]?.checked).length+'/'+a.length,addDays(base(t),w[2]-1)];})))+docs()+wrongbook(t);}
+ const fieldNames=['姓名','學習完成率','驗收完成率','及格率','逾期','待批改','補考'];
+ function reportData(){const all=people10();const summary=[fields,...all.map(t=>{let s=stats(t),a=[name(t),fmt(s.l,s.n),fmt(s.d,s.n),fmt(s.good,s.scored),s.late,s.pending,s.retry];return fields.map(f=>a[fieldNames.indexOf(f)]);})];const m=month;return [['即時全店總覽',summary],['期間考試',[['員工','考卷','交卷日期','成績','狀態'],...rSubs().filter(s=>String(s.submittedAt).startsWith(m)).map(s=>[personName(s.traineeId),rTitle(s),s.submittedAt,s.totalScore,pass(s)])]],['成績矩陣',[['員工',...exams().map(e=>e.title)],...all.map(t=>[name(t),...exams().map(e=>status(t.id,e.id))])]],['個人履歷',[['員工','日期','考卷／訓練','狀態'],...history(p()).map(s=>[name(p()),s.submittedAt,rTitle(s),pass(s)]),...items().map(i=>[name(p()),p().entries?.[i.id]?.doneDate||'—',i.item,p().entries?.[i.id]?.checked?'已學習':'待學習']),...R('practice').filter(r=>r.traineeId===p().id).map(r=>[name(p()),r.date,r.title,r.score+'分'])]],['月度趨勢',[['月份','完成細項','當月完成占比','考試次數','及格率'],...monthly()]]];}
+ function reports(){return sec('主管月報與個人教育訓練履歷',personSelect()+row(inp('v10month','','month',month),B('reportfilter','套用月份'))+'<div class="v10checks">'+fieldNames.map(f=>'<label><input type="checkbox" data-v10field value="'+E(f)+'" '+(fields.includes(f)?'checked':'')+'> '+E(f)+'</label>').join('')+'</div>'+row(B('excel','匯出 Excel'),B('pdf','匯出 PDF'))+muted('月份只篩選期間考試；即時總覽及矩陣顯示當前狀態，自訂欄位適用總覽。'))+reportData().map(([n,rows])=>sec(n,table(rows[0],rows.slice(1)))).join('');}
+ const xheaders=['type','question','points','A','B','C','D','correct','steps','answer','explanation'];
+ async function readXlsx(file){
+  if(!file||file.size>2000000)throw Error('請選擇2MB以內的 .xlsx 範本');
+  const b=new Uint8Array(await file.arrayBuffer()),v=new DataView(b.buffer),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true),dec=new TextDecoder();let end=-1;for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(u32(i)===0x06054b50){end=i;break;}if(end<0)throw Error('不是有效的 XLSX');
+  const files={};let pos=u32(end+16);const count=u16(end+10);if(count>300)throw Error('工作簿太複雜');
+  for(let j=0;j<count;j++){if(u32(pos)!==0x02014b50)throw Error('ZIP 檔損毀');let n=u16(pos+28),ex=u16(pos+30),co=u16(pos+32),method=u16(pos+10),compressed=u32(pos+20),size=u32(pos+24),off=u32(pos+42),name=dec.decode(b.slice(pos+46,pos+46+n));pos+=46+n+ex+co;if(!/^xl\/(worksheets\/sheet1\.xml|sharedStrings\.xml)$/.test(name))continue;if(size>3000000||u32(off)!==0x04034b50)throw Error('工作表過大或損毀');const start=off+30+u16(off+26)+u16(off+28),raw=b.slice(start,start+compressed);if(method===0)files[name]=dec.decode(raw);else if(method===8){const reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let chunks=[],len=0;while(true){let z=await reader.read();if(z.done)break;len+=z.value.length;if(len>3000000){await reader.cancel();throw Error('解壓資料超過限制');}chunks.push(z.value);}files[name]=dec.decode(await new Blob(chunks).arrayBuffer());}else throw Error('不支援壓縮格式');}
+  const xml=s=>{if(!s||/<!DOCTYPE|<!ENTITY/i.test(s))throw Error('無效的工作表 XML');const d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error('XML 解析失敗');return d;};
+  const shared=files['xl/sharedStrings.xml']?Array.from(xml(files['xl/sharedStrings.xml']).getElementsByTagName('si')).map(x=>Array.from(x.getElementsByTagName('t')).map(y=>y.textContent).join('')):[];
+  const sheet=xml(files['xl/worksheets/sheet1.xml']),rows=Array.from(sheet.getElementsByTagName('row')).map(row=>{const a=[];for(const c of row.getElementsByTagName('c')){if(c.getElementsByTagName('f').length)throw Error('範本不可含公式');const addr=c.getAttribute('r')||'',col=addr.match(/^[A-Z]+/)?.[0];if(!col)continue;let i=0;for(const ch of col)i=i*26+ch.charCodeAt(0)-64;if(i>40)continue;let value=c.getElementsByTagName('v')[0]?.textContent||'';if(c.getAttribute('t')==='s')value=shared[+value]||'';if(c.getAttribute('t')==='inlineStr')value=Array.from(c.getElementsByTagName('t')).map(x=>x.textContent).join('');a[i-1]=value;}return a;});
+  if(!rows.length||xheaders.some((h,i)=>String(rows[0][i]||'').trim()!==h))throw Error('第一列欄位與範本不一致');return rows.slice(1).filter(r=>r.some(v=>String(v||'').trim())).map((r,i)=>{const [type,question,points,A,B,C,D,correct,steps,answer,explanation]=r.map(x=>String(x||'').trim());return {id:'Q'+(i+1),type,question,points:Number(points),options:[A,B,C,D],correctIndex:/^[ABCD]$/i.test(correct||'')?'ABCD'.indexOf(correct.toUpperCase()):-1,steps:steps?.split('|').map(s=>s.trim()),answer,explanation};});
+ }
+ async function newExam(ex){guard();ready();if(!examCloudReady)throw Error('考卷尚未同步');const ref=doc(state.db,'artifacts',state.appId,'public','data','examBank',ex.id);await runTransaction(state.db,async tx=>{if((await tx.get(ref)).exists())throw Error('考卷ID已存在');tx.set(ref,ex);});state.examBank[ex.id]=ex;saveLocalExamBank();refreshExamSelectors();}
+ function shareData(e){return {format:'wg-exam-v1',id:/^(EX_|SOP_)/.test(e.id)?e.id:'EX_'+id(),title:e.title,durationMinutes:Number(e.durationMinutes)||20,passingScore:Number(e.passingScore)||80,questions:e.questions.map(q=>{let x={id:q.id,type:q.type,question:q.question,points:Number(q.points),explanation:q.explanation||'未提供解析'};if(q.type==='mcq'){x.options=q.options;x.correctIndex=q.correctIndex;}else if(q.type==='order')x.steps=q.steps;else if(q.type==='short')x.answer=q.answer;return x;})};}
+ function theme(v){if(!['gold','dark','light','blue'].includes(v))v='gold';document.documentElement.dataset.v10theme=v;try{localStorage.setItem(APP_ID+'_v10theme',v);}catch{}}
+ const tabs={overview:'主管總覽',plans:'訓練時程／驗收',bank:'題庫／版本',docs:'SOP文件',skills:'技能認證',tasks:'指派／複訓',reports:'報表',today:'我的學習'};
+ function render(){if(!$('v10dialog').open)return;if(mode==='admin'&&!state.isAdminAuthenticated){$('v10dialog').close();return;}if(!person||!state.trainees[person])person=people10()[0]?.id||getCurrentTrainee().id;
+ $('v10status').textContent=v8ready?'雲端已連線':'等待雲端資料（禁止新增）';$('v10tabs').innerHTML=mode==='admin'?Object.entries(tabs).filter(([k])=>k!=='today').map(([k,l])=>B('tab',l,k,tab===k?'active':'')).join(''):'';
+ $('v10content').innerHTML=mode!=='admin'?employee():({overview,plans,bank,docs,skills:abilities,tasks:assignmentPanel,reports}[tab]||overview)();}
+ function open(m){if(APP_ID==='wg-101-cs-platform'&&!state.cloudReady){showToast('請先登入會所帳號');return;}if(state.activeExamId){showToast('請先完成目前考試');return;}if(m==='admin'&&!state.isAdminAuthenticated){switchView('ADMIN');return;}mode=m;tab=m==='admin'?'overview':'today';person=getCurrentTrainee().id;$('v10dialog').showModal();render();}
+ async function act(a,arg){let d=$('v10dialog');if(a==='tab'){tab=arg;render();return;}if(a==='close'){d.close();return;}if(a==='refresh'){render();return;}if(a==='gotoExam'||a==='gotoTraining'){d.close();switchView(a==='gotoExam'?'EXAM':'TRAINING');return;}if(a==='file'){const s=sopList().find(x=>x.id===arg);if(!s?.file)return;const bytes=Uint8Array.from(atob(s.file),c=>c.charCodeAt(0));rDownload(bytes,s.fileName||'SOP',s.mime||'application/octet-stream');return;}
+ if(a==='ack'){ready();const t=getCurrentTrainee(),s=sopList().find(x=>x.id===arg);if(!s)throw Error('文件不存在');if(!confirm('確認 '+name(t)+' 已閱讀 '+s.title+'？'))return;await save(key('ack',s.id,t.id),{kind:'v10_ack',traineeId:t.id,sopId:s.id,date:today()});render();return;}
+ guard(); const t=p();
+ if(a==='filter'){query=val('v10query');category=val('v10category');render();return;}
+ if(a==='quality'){const e=state.examBank[val('v10exam')];if(!e)throw Error('請選考卷');const pr=examCheck(e);$('v10quality').innerHTML=muted(pr.length?pr.join('；'):'未發現基本格式問題');return;}
+ if(a==='template'){rDownload(rXLSX([['題庫',[xheaders,['mcq','範例：標準作業是？','100','正確','錯誤1','錯誤2','錯誤3','A','','','示範解析']]]]),'WG_考卷匯入範本.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return;}
+ if(a==='share'){const e=state.examBank[val('v10exam')];if(!e)throw Error('請選考卷');if(e.randomDraw?.enabled)throw Error('此卷使用隨機計分；請先建立固定100分的共享版本');const x=shareData(e);validateImportedExam(x);if(!confirm('匯出包含標準答案的題庫 JSON？僅交付另一店主管，勿公開。'))return;rDownload(JSON.stringify(x,null,2),rSafeName(e.title)+'_題庫.json','application/json');return;}
+ if(a==='allpeople'||a==='overdueSelect'){$('v10content').querySelectorAll(a==='allpeople'?'[data-v10person]':'[data-v10task][data-late]').forEach(x=>x.checked=true);return;}
+ if(a==='reportfilter'){month=val('v10month')||month;fields=checked('[data-v10field]');if(!fields.length)fields=['姓名'];render();return;}
+ if(a==='excel'||a==='pdf'){fields=checked('[data-v10field]');if(!fields.length)throw Error('至少選取一個報表欄位');month=val('v10month')||month;const data=reportData();if(a==='excel')rDownload(rXLSX(data),'WG_教育訓練月報_'+month+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else rDownload(await rPDF({title:'教育訓練管理月報',meta:month+'｜即時總覽及期間考試',blocks:data.map(([n,r])=>rBlock(n,r))}),'WG_教育訓練月報_'+month+'.pdf','application/pdf');return;}
+ ready();
+ if(a==='week'){let w=val('v10week');await save(key('week',t.id,w),{kind:'v10_week',traineeId:t.id,stage:w,passed:val('v10weekresult')==='yes',reviewer:required('v10reviewer','驗收人'),note:val('v10weeknote'),date:today()});}
+ else if(a==='deadline'){let date=val('v10due'),item=val('v10item');if(!validDate(date)||!item)throw Error('選擇項目及有效日期');await save(key('deadline',t.id,item),{kind:'v10_deadline',traineeId:t.id,itemId:item,due:date,reason:required('v10reason','調整原因')});}
+ else if(a==='meta'){let eid=val('v10exam');if(!state.examBank[eid])throw Error('選擇考卷');await save(key('exammeta',eid),{kind:'v10_exammeta',examId:eid,category:val('v10cat'),ability:val('v10ability')});}
+ else if(a==='version'){let e=state.examBank[val('v10exam')];if(!e)throw Error('選擇考卷');if(!confirm('複製為新版本草稿，原考卷保持不變？'))return;let x={...copy(e),id:'EX_'+id(),title:e.title+'（新版 '+today()+'）',status:'draft',previousExamId:e.id,version:Number(e.version||1)+1};await newExam(x);await save(key('exammeta',x.id),{kind:'v10_exammeta',examId:x.id,category:categoryOf(e.id),ability:ability(e.id)});state.editorExamId=x.id;showToast('新版草稿已建立；可至題庫編輯');}
+ else if(a==='xlsx'){const questions=await readXlsx($('v10xlsx').files[0]),title=required('v10examtitle','考卷名稱');if(Object.values(state.examBank).some(e=>e.title===title))throw Error('同名考卷已存在');const raw={format:'wg-exam-v1',id:'EX_'+id(),title,durationMinutes:Number(val('v10mins')),passingScore:Number(val('v10pass')),questions};const ex=validateImportedExam(raw),issues=examCheck(ex);if(issues.length)throw Error(issues.join('；'));if(!confirm('建立 '+questions.length+' 題、100分的新草稿？'))return;await newExam(ex);state.editorExamId=ex.id;}
+ else if(a==='sop'){const title=required('v10soptitle','SOP名稱'),version=required('v10sopver','版本'),date=val('v10sopdate'),url=val('v10sopurl'),txt=val('v10soptext'),f=$('v10sopfile').files[0];if(!validDate(date))throw Error('日期不正確');if(url&&!/^https:\/\//i.test(url))throw Error('網址須使用 https://');if(!txt&&!url&&!f)throw Error('至少提供摘要、網址或附件');if(txt.length>20000)throw Error('摘要限20000字');if(sopList().some(s=>s.title===title&&s.version===version))throw Error('同版本已存在');if(f&&f.size>400000)throw Error('附件不可超過400KB，請使用公司內部網址');let attachment={};if(f){const bytes=new Uint8Array(await f.arrayBuffer());let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));attachment={file:btoa(bin),fileName:f.name,mime:f.type||'application/octet-stream'};}if(!confirm('公告 '+title+' '+version+' 給本站員工閱讀？'))return;const sopId=key('sop',id()), records=[[sopId,{kind:'v10_sop',title,version,date,url,text:txt,...attachment}]];if($('v10sopassign').checked){const due=val('v10sopdue');if(!validDate(due)||due<today())throw Error('請設定有效閱讀期限');for(const t of people10())records.push([key('task',id()),{kind:'v10_task',traineeId:t.id,type:'sop',target:sopId,title:title+' '+version,start:today(),due,done:false}]);}await saveMany(records);}
+ else if(a==='archiveSop'){let s=sopList().find(s=>s.id===val('v10sopsel'));if(!s)throw Error('選擇文件');if(!confirm('封存文件，不刪除閱讀紀錄？'))return;await save(s.id,{archived:true});}
+ else if(a==='skill'){let skill=val('v10skill');await save(key('skill',t.id,skill),{kind:'v10_skill',traineeId:t.id,skill,level:Number(val('v10level')),reviewer:required('v10evaluator','驗收人'),note:val('v10skillnote'),date:today()});}
+ else if(a==='practice'){let score=Number(val('v10prscore'));if(!val('v10prscore')||!Number.isFinite(score)||score<0||score>100)throw Error('分數0–100');await save(key('practice',id()),{kind:'v10_practice',traineeId:t.id,type:val('v10prtype'),category:val('v10prcat'),title:required('v10prtitle','考核項目'),criteria:required('v10prcriteria','考核紀錄'),score,who:required('v10prwho','考核人'),date:today()});}
+ else if(a==='assign'){const ids=checked('[data-v10person]'),type=val('v10tasktype'),target=type==='exam'?val('v10taskexam'):type==='sop'?val('v10tasksop'):'',title=type==='exam'?state.examBank[target]?.title:type==='sop'?sopList().find(x=>x.id===target)?.title:required('v10taskname','任務名稱'),start=val('v10taskstart'),due=val('v10taskdue'),annual=$('v10annual').checked;if(!ids.length||!title||!validDate(start)||!validDate(due)||due<start)throw Error('確認員工、任務及起訖日期');let days=Math.round((Date.parse(due)-Date.parse(start))/86400000);if(annual&&days>365)throw Error('年度期限不得超過365天');if(!confirm('為 '+ids.length+' 人建立'+(annual?'年度複訓':'訓練')+'任務？'))return;await saveMany(ids.map(tid=>[key(annual?'annual':'task',id()),{kind:annual?'v10_annual':'v10_task',traineeId:tid,type,target,title,start,due,days,done:false}]));}
+ else if(a==='reschedule'){let ids=checked('[data-v10task]'),d=val('v10newdue'),tasks=assignments().filter(t=>ids.includes(t.id)&&!taskDone(t));if(!tasks.length||!validDate(d)||tasks.some(t=>d<t.start))throw Error('選取任務及不早於開始日的有效期限');await saveMany(tasks.map(t=>[t.id,{due:d,...(t.annual?{kind:'v10_annualoverride'}:t.retry?{kind:'v10_retryoverride'}:{})}]));}
+ else if(a==='taskdone'){let t=assignments().find(t=>t.id===arg&&t.type==='manual');if(!t)throw Error('任務不存在');if(!confirm('確認已完成驗收？'))return;await save(t.id,{done:true,completedAt:today(),...(t.annual?{kind:'v10_annualoverride'}:t.retry?{kind:'v10_retryoverride'}:{})});}
+ else return;
+ showToast('已完成並同步至雲端');render();
+ }
+ $('v10dialog').addEventListener('click',async e=>{const b=e.target.closest('[data-v10]');if(!b||busy)return;busy=true;b.disabled=true;try{await act(b.dataset.v10,b.dataset.arg);}catch(err){console.error(err);showToast(err.message||String(err));}finally{busy=false;b.disabled=false;}});
+ $('v10dialog').addEventListener('change',e=>{if(e.target.id==='v10person'){person=e.target.value;render();}});
+ $('v10theme').addEventListener('change',e=>theme(e.target.value));
+ $('v10student').addEventListener('click',()=>open('employee'));$('v10admin').addEventListener('click',()=>open('admin'));
+ try{const t=localStorage.getItem(APP_ID+'_v10theme')||'gold';theme(t);$('v10theme').value=t;}catch{}
+ return {refresh:()=>{if($('v10dialog').open){$('v10status').textContent=v8ready?'雲端已連線（按重新整理更新）':'等待雲端資料';if(mode==='admin'&&!state.isAdminAuthenticated)$('v10dialog').close();}},shuffle:ex=>{for(const q of ex.questions||[]){if(q.type!=='mcq'||!Array.isArray(q.options)||q.options.length<2)continue;const correct=Number(q.correctIndex);if(!Number.isInteger(correct)||correct<0||correct>=q.options.length)continue;const ix=q.options.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]];}q.options=ix.map(i=>q.options[i]);q.correctIndex=ix.indexOf(correct);}},confirmSubmit:()=>{const e=state.activeExamSnapshot||state.examBank[state.activeExamId];if(!e)return false;const a=state.examDraftAnswers||{},un=(e.questions||[]).filter(q=>q.type==='mcq'?a[q.id]===undefined:q.type==='short'?!String(a[q.id]||'').trim():!state.v10TouchedOrder?.has(q.id));return !un.length||confirm('尚有 '+un.length+' 題未作答或未調整排序，確定交卷？');},suggest:(q,r)=>{const clean=s=>String(s||'').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');const a=clean(q.answer),b=clean(r.userAnswer);if(!a||!b)return 0;const grams=s=>new Set(s.length<2?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)));const x=grams(a),y=grams(b);const match=[...x].filter(k=>y.has(k)).length;return Math.round(num(q.points)*match/Math.max(1,x.size)*10)/10;}};
+})();
+
     loadPersistentState();
     refreshExamSelectors();
     switchView("PORTAL");
