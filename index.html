@@ -579,6 +579,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
             <h4 class="font-bold text-sm">獨立考卷管理｜目前狀態：<span id="examLifecycle"></span></h4>
             <div class="flex flex-wrap gap-2"><input id="newExamTitle" placeholder="輸入新考卷名稱" class="border rounded p-2 text-xs flex-1" maxlength="120"><button id="createExam" class="bg-slate-900 text-amber-300 rounded p-2 text-xs">＋ 新增考卷</button><button id="copyExam" class="border rounded p-2 text-xs">複製目前考卷</button><button id="publishExam" class="bg-emerald-700 text-white rounded p-2 text-xs">發布／恢復</button><button id="archiveExam" class="border rounded p-2 text-xs">封存／下架</button></div>
             <div class="flex flex-wrap items-center gap-2 border-t border-amber-200 pt-2">
+ <div class="border border-amber-300 rounded-lg p-3 space-y-2 text-xs"><b>雙店教育訓練共用資料（不包含學員／成績／帳密）</b><p>請於主管後台匯出教育訓練項目、全部題庫及隨機設定；101 店可匯入同一份檔案。資料不會自動跨店同步。</p><button type="button" id="branchContentExport" class="bg-slate-900 text-amber-300 rounded p-2">匯出共用訓練與題庫 JSON</button> <button type="button" id="branchContentImport" class="hidden bg-indigo-700 text-white rounded p-2">匯入共用訓練與題庫 JSON</button><input id="branchContentFile" type="file" accept=".json,application/json" class="hidden"></div>
  <input id="examJsonImport" type="file" accept=".json,application/json" class="hidden" />
  <button id="examJsonImportBtn" type="button" class="bg-indigo-700 text-white rounded p-2 text-xs font-bold">📥 匯入考卷 JSON</button>
  <span class="text-xs text-slate-600">選擇題庫檔 → 確認摘要 → 建立草稿；不覆蓋同 ID 考卷。</span>
@@ -4658,6 +4659,76 @@ const V10 = (() => {
  try{const t=localStorage.getItem(APP_ID+'_v10theme')||'gold';theme(t);$('v10theme').value=t;}catch{}
  return {refresh:()=>{if($('v10dialog').open){$('v10status').textContent=v8ready?'雲端已連線（按重新整理更新）':'等待雲端資料';if(mode==='admin'&&!state.isAdminAuthenticated)$('v10dialog').close();}},shuffle:ex=>{for(const q of ex.questions||[]){if(q.type!=='mcq'||!Array.isArray(q.options)||q.options.length<2)continue;const correct=Number(q.correctIndex);if(!Number.isInteger(correct)||correct<0||correct>=q.options.length)continue;const ix=q.options.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]];}q.options=ix.map(i=>q.options[i]);q.correctIndex=ix.indexOf(correct);}},confirmSubmit:()=>{const e=state.activeExamSnapshot||state.examBank[state.activeExamId];if(!e)return false;const a=state.examDraftAnswers||{},un=(e.questions||[]).filter(q=>q.type==='mcq'?a[q.id]===undefined:q.type==='short'?!String(a[q.id]||'').trim():!state.v10TouchedOrder?.has(q.id));return !un.length||confirm('尚有 '+un.length+' 題未作答或未調整排序，確定交卷？');},suggest:(q,r)=>{const clean=s=>String(s||'').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');const a=clean(q.answer),b=clean(r.userAnswer);if(!a||!b)return 0;const grams=s=>new Set(s.length<2?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)));const x=grams(a),y=grams(b);const match=[...x].filter(k=>y.has(k)).length;return Math.round(num(q.points)*match/Math.max(1,x.size)*10)/10;}};
 })();
+
+
+    // Branch transfer deliberately writes only catalog and examBank within the current APP_ID.
+    const branchLocalQuestions = {"W1_Q01": {"id": "W1_Q01", "type": "short", "points": 5, "question": "請填寫全部區經理的名字及101會所各部門最高主管的英文名及職稱。", "answer": "請依101會所最新組織架構表核對（區經理姓名、GM/AGM/FM/OPM/CS 最高主管英文名與職稱）。", "explanation": "熟悉區經理與館內各部門最高主管英文名及職稱，有助於電話轉接、客訴升級與日常跨部門協作。"}, "W1_Q02": {"id": "W1_Q02", "type": "short", "points": 5, "question": "請寫出 101 會所對應的轄區警政單位名稱及公司內部通報方式。", "answer": "由主管依 101 會所核定的緊急聯絡資料及作業規範人工批改。", "explanation": "本題需由 101 店主管確認現行資料，不沿用其他會所的派出所答案。"}, "M01_12_placeholder": {"id": "M01_12_placeholder", "type": "short", "points": 5, "question": "請說明 101 會所提供的團體課程之預約、報到與入場規範。", "answer": "由主管依 101 會所現行課程及規範人工批改。", "explanation": "依本會所公告及主管核定的 SOP 回答，不預設其他會所課程規則。"}, "W1_Q19": {"id": "W1_Q19", "type": "short", "points": 5, "question": "請寫出101 店及總公司的地址及電話（若一時記不全，請盡可能寫出101 店完整地址與市話）。", "answer": "101 店：請依會所基本資料表核對完整地址與電話；總公司：台中市西屯區（依員工手冊核對）。", "explanation": "熟記會所地址、電話、營業時間與停車場資訊，是接聽詢問電話時的基本功。"}};
+    function branchCatalogSafe(raw) {
+      if(!raw||!Array.isArray(raw.modules)||!Array.isArray(raw.items)||raw.modules.length>900||raw.items.length>5000)throw Error("訓練目錄格式不正確");
+      const ids=new Set(), mids=new Set();
+      const modules=raw.modules.map(m=>{
+        if(!m||typeof m.id!=="string"||!m.id||mids.has(m.id)||typeof m.title!=="string"||!STAGES.some(s=>s.id===m.stage&&s.id!=="ALL"))throw Error("訓練單元格式不正確");
+        mids.add(m.id);return {id:m.id,title:m.title,stage:m.stage,stageLabel:String(m.stageLabel||""),onlineCourse:String(m.onlineCourse||""),itemCount:0};
+      });
+      const items=raw.items.map(i=>{
+        if(!i||typeof i.id!=="string"||!i.id||ids.has(i.id)||!mids.has(i.modId)||typeof i.item!=="string")throw Error("訓練細項格式不正確");
+        ids.add(i.id);const m=modules.find(m=>m.id===i.modId);
+        return {id:i.id,modId:i.modId,module:m.title,stage:m.stage,stageLabel:m.stageLabel,onlineCourse:String(i.onlineCourse||""),origNum:Number(i.origNum)||0,item:i.item,critical:!!i.critical,archived:!!i.archived,...(typeof i.previousId==="string"?{previousId:i.previousId}:{})};
+      });
+      for(const m of modules)m.itemCount=items.filter(i=>i.modId===m.id&&!i.archived).length;
+      return {modules,items};
+    }
+    function branchExamSafe(ex,adapt=false){
+      if(!ex||typeof ex.id!=="string"||!/^[-\w]{1,150}$/.test(ex.id)||typeof ex.title!=="string"||!Array.isArray(ex.questions)||ex.questions.length>500)throw Error("考卷格式錯誤");
+      const cfg=normalizeRandomDrawConfig(ex.randomDraw), error=randomDrawConfigError(cfg);
+      if(error)throw Error(ex.title+"："+error);
+      const seen=new Set();
+      const questions=ex.questions.map(raw=>{
+        const q=(adapt&&branchLocalQuestions[raw?.id]&&ex.id==="W1")?{...branchLocalQuestions[raw.id],points:raw.points,difficulty:raw.difficulty}:raw;
+        if(!q||typeof q.id!=="string"||seen.has(q.id)||!["mcq","order","short"].includes(q.type)||typeof q.question!=="string"||!Number.isFinite(Number(q.points))||Number(q.points)<0)throw Error(ex.title+"：題目格式錯誤");
+        seen.add(q.id);
+        const fix=t=>adapt?String(t??"").replaceAll("板橋雙十會所","101會所").replaceAll("雙十店","101店").replaceAll("板橋雙十","101"):String(t??"");
+        const r={id:q.id,type:q.type,question:fix(q.question),points:Number(q.points),difficulty:["easy","medium","hard"].includes(q.difficulty)?q.difficulty:"medium",explanation:fix(q.explanation)};
+        if(q.type==="mcq"){if(!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>=q.options.length)throw Error("單選題格式錯誤："+q.id);r.options=q.options.map(fix);r.correctIndex=q.correctIndex;}
+        if(q.type==="order"){if(!Array.isArray(q.steps)||q.steps.length<2)throw Error("排序題格式錯誤："+q.id);r.steps=q.steps.map(fix);}
+        if(q.type==="short")r.answer=fix(q.answer);
+        return r;
+      });
+      const durationMinutes=Number(ex.durationMinutes),passingScore=Number(ex.passingScore);
+      if(!Number.isFinite(durationMinutes)||durationMinutes<1||!Number.isFinite(passingScore)||passingScore<0||passingScore>100)throw Error("考卷時間或及格設定錯誤");
+      return {id:ex.id,title:ex.title,durationMinutes,passingScore:cfg.enabled?90:passingScore,status:["draft","archived"].includes(ex.status)?ex.status:"published",randomDraw:cfg,questions};
+    }
+    function branchContentPack(){
+      if(!state.cloudReady||!catalogReady||!examCloudReady||!requireAdmin())throw Error("請等雲端題庫及訓練目錄載入完成");
+      return {format:"wg-branch-content-v1",source:APP_ID,exportedAt:new Date().toISOString(),catalog:branchCatalogSafe(catalogData()),exams:Object.values(state.examBank).filter(e=>Array.isArray(e.questions)).map(e=>branchExamSafe(e))};
+    }
+    document.getElementById("branchContentExport").addEventListener("click",()=>{try{exportV8("WG_共用教育訓練與題庫.json",branchContentPack());}catch(e){showToast(e.message);}});
+    document.getElementById("branchContentImport").addEventListener("click",()=>{if(APP_ID!=="wg-101-cs-platform")return showToast("此功能只開放101店匯入雙十店標準內容");if(requireAdmin())document.getElementById("branchContentFile").click();});
+    document.getElementById("branchContentFile").addEventListener("change",async e=>{
+      const f=e.target.files?.[0];if(!f)return;
+      const button=document.getElementById("branchContentImport");button.disabled=true;
+      try{
+        if(APP_ID!=="wg-101-cs-platform"||!state.isAdminAuthenticated||!state.cloudReady||!catalogReady||!examCloudReady||!state.adminConfigLoaded)throw Error("請先登入101主管並等待同步");
+        if(f.size>5000000)throw Error("共用檔案過大");
+        const data=JSON.parse(await f.text());
+        if(data.format!=="wg-branch-content-v1"||data.source!=="wg-banqiao-cs-platform"||!Array.isArray(data.exams)||!data.exams.length||data.exams.length>100)throw Error("請使用雙十店匯出的共用訓練與題庫 JSON");
+        const catalog=branchCatalogSafe(data.catalog),exams=data.exams.map(x=>branchExamSafe(x,true));
+        if(new Set(exams.map(x=>x.id)).size!==exams.length)throw Error("考卷 ID 重複");
+        if(!BASE_EXAM_IDS.every(id=>exams.some(x=>x.id===id)))throw Error("缺少 W1–W6 基礎考卷");
+        if(!confirm("將同步 "+catalog.items.length+" 項訓練及 "+exams.length+" 份考卷（包含隨機抽題設定）。同 ID 的考卷及目錄會更新；101 店獨有考卷保留，舊訓練項目留存但停用。既有員工、成績與帳密不變。請先下載101現有內容備份，並確認當下沒有考生正在考試。確定執行？"))return;
+        if(!state.isAdminAuthenticated||!state.cloudReady||state.activeExamId)throw Error("登入狀態已改變或有考試進行中");
+        exportV8("WG101_匯入前共用內容備份.json",branchContentPack());
+        const cRef=doc(state.db,"artifacts",APP_ID,"public","data","settings","trainingCatalog");
+        await runTransaction(state.db,async tx=>{
+          const old=await tx.get(cRef),base=branchCatalogSafe(old.exists()?old.data():catalogData());
+          const ids=new Set(catalog.items.map(i=>i.id)),mids=new Set(catalog.modules.map(m=>m.id));
+          const merged={modules:[...catalog.modules,...base.modules.filter(m=>!mids.has(m.id))],items:[...catalog.items,...base.items.filter(i=>!ids.has(i.id)).map(i=>({...i,archived:true}))]};
+          tx.set(cRef,branchCatalogSafe(merged));
+          for(const x of exams)tx.set(doc(state.db,"artifacts",APP_ID,"public","data","examBank",x.id),x);
+        });
+        showToast("已匯入雙十共用內容，請檢查101分店專屬考題及抽題設定");
+      }catch(err){showToast("匯入失敗："+err.message);}finally{e.target.value="";button.disabled=false;}
+    });
 
     loadPersistentState();
     refreshExamSelectors();
