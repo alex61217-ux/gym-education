@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V10.0.1 智能教育訓練管理版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
+  <title>V10.1 低流量智能教育訓練管理版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -127,6 +127,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
       </div>
     </div>
   </header>
+  <div class="max-w-6xl mx-auto px-3 pt-2"><div class="flex flex-wrap gap-2 items-center bg-white border rounded-lg px-3 py-2 text-xs"><span class="font-bold text-emerald-700">低流量模式</span><span id="lowSyncStatus" class="flex-1 text-slate-600" role="status" aria-live="polite">等待雲端連線</span><button id="lowSyncRetry" type="button" class="border rounded px-2 py-1 font-semibold">檢查／重連</button></div></div>
 
   <!-- ===================================================================== -->
   <!-- VIEW 0: ENTRY PORTAL (CHOOSE TRAINING / EXAM / ADMIN)                 -->
@@ -805,11 +806,11 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     };
   </script>
 
-  <dialog id="v10dialog" aria-labelledby="v10title"><div class="v10top"><div><strong id="v10title">V10.0.1 智能教育訓練</strong><div id="v10status" style="font-size:12px"></div></div><div style="display:flex;gap:6px"><button data-v10="refresh">重新整理</button><button data-v10="close">關閉</button></div></div><nav id="v10tabs"></nav><div id="v10content"></div></dialog>
+  <dialog id="v10dialog" aria-labelledby="v10title"><div class="v10top"><div><strong id="v10title">V10.1 低流量智能教育訓練</strong><div id="v10status" style="font-size:12px"></div></div><div style="display:flex;gap:6px"><button data-v10="refresh">重新整理</button><button data-v10="close">關閉</button></div></div><nav id="v10tabs"></nav><div id="v10content"></div></dialog>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, deleteField, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, deleteField, onSnapshot, collection, query, where, getDocsFromServer, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const APP_ID = "wg-banqiao-cs-platform";
     const ADMIN_AUTH_STORAGE_KEY = "wg_banqiao_admin_session_v1";
@@ -1431,10 +1432,8 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     }
 
     function saveLocalSubmissions() {
-      try {
-        localStorage.setItem(`${APP_ID}_submissions`, JSON.stringify(state.submissions));
-      } catch {}
-    }
+      try { const prior=JSON.parse(localStorage.getItem(`${APP_ID}_submissions`)||"{}"); localStorage.setItem(`${APP_ID}_submissions`,JSON.stringify({...prior,...state.submissions})); }catch{}
+    } // merge local pending results; confirmed cloud history remains authoritative
 
     function setSyncBadge(mode, text) {
       els.syncStatus.textContent = text;
@@ -1538,26 +1537,140 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
       if (!title) return showToast("請填寫單元名稱");
       saveCatalog(d => { d.modules.push({id,title,stage,stageLabel:STAGES.find(x=>x.id===stage).label,onlineCourse:course,itemCount:0}); });
     });
+    // Demand-driven Firestore listeners. No polling or automatic full refresh.
+    const lowSpecs=new Map(),lowLive=new Map(),lowFresh=new Map(),lowErrors=new Map();
+    const LOW_GRACE=120000,LOW_QUOTA_WAIT=15*60000;
+    let lowHiddenAt=0,lowBlockedUntil=0,lowLastError='',lowHistoryScope='';
+    const lowBase=()=>['artifacts',state.appId,'public','data'];
+    const lowCollection=n=>collection(state.db,...lowBase(),n);
+    function lowScope(){
+      const d=document.getElementById('v10dialog');
+      const admin=state.isAdminAuthenticated&&(state.activeView==='ADMIN'||(d?.open&&d.dataset.lowMode==='admin'));
+      return admin?'all':'person:'+getCurrentTrainee().id;
+    }
+    function lowNeeds(){
+      if(!state.cloudReady||!state.db)return new Set();
+      if(document.hidden&&lowHiddenAt&&Date.now()-lowHiddenAt>=LOW_GRACE&&!state.activeExamId)return new Set();
+      const view=state.activeView,d=document.getElementById('v10dialog'),dialog=!!d?.open;
+      const admin=state.isAdminAuthenticated&&view==='ADMIN';
+      const n=new Set(['trainees','config']);
+      if(view==='TRAINING'||view==='LEARNING'||admin||dialog)n.add('catalog');
+      if(view==='EXAM'||view==='LEARNING'||admin||dialog){n.add('exams');n.add('history');}
+      if(view==='LEARNING'||dialog||(admin&&['V8','REPORT_TRAINING','REPORT_EXAM'].includes(state.activeAdminTab)))n.add('v8');
+      if(admin&&state.activeAdminTab==='V8'&&v8admin==='audit')n.add('audit');
+      return n;
+    }
+    function lowMark(k,ok){
+      lowFresh.set(k,ok);
+      if(k==='exams')examCloudReady=ok;
+      if(k==='catalog')catalogReady=ok;
+      if(k==='v8')v8ready=ok;
+    }
+    function lowRegister(k,ref,cb,err){lowSpecs.set(k,{ref,cb,err});}
+    function lowStop(k){
+      const live=lowLive.get(k);if(live){live.off?.();lowLive.delete(k);}
+      lowMark(k,false);
+    }
+    function lowStart(k,scope){
+      const spec=lowSpecs.get(k);if(!spec)return;
+      lowMark(k,false);
+      if(k==='history'&&lowHistoryScope!==scope){state.submissions={};lowHistoryScope=scope;}
+      const live={scope,lastNeeded:Date.now(),off:null};
+      lowLive.set(k,live);
+      try{live.off=onSnapshot(spec.ref(scope),{includeMetadataChanges:true},snap=>{
+        if(lowLive.get(k)!==live||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+        const first=!lowFresh.get(k);lowMark(k,true);lowErrors.delete(k);
+        try{const pending=spec.cb(snap,first);if(pending?.catch)pending.catch(e=>console.error('sync render',e));}catch(e){console.error('sync render',e);}
+        lowStatus();if(k==='trainees')lowReconcile();
+        if(document.getElementById('v10dialog')?.open)V10.refresh();
+      },err=>lowFail(k,live,err));}catch(err){lowFail(k,live,err);}
+    }
+    function lowFail(k,live,err){
+      if(lowLive.get(k)!==live)return;
+      lowStop(k);const code=String(err?.code||'unknown');
+      lowErrors.set(k,{code,at:Date.now()});lowLastError=code+'：'+String(err?.message||err);
+      if(code.includes('resource-exhausted')){
+        lowBlockedUntil=Date.now()+LOW_QUOTA_WAIT;
+        for(const key of [...lowLive.keys()])lowStop(key);
+      }
+      specError(k,err);lowStatus();
+    }
+    function lowQuotaFromWrite(err){
+      if(!String(err?.code||'').includes('resource-exhausted'))return;
+      lowLastError=String(err.code)+': '+String(err.message||err);
+      lowBlockedUntil=Date.now()+LOW_QUOTA_WAIT;
+      for(const key of [...lowLive.keys()])lowStop(key);
+      lowStatus();
+    }
+    function specError(k,err){try{lowSpecs.get(k)?.err?.(err);}catch(e){console.error(e);}}
+    function lowReconcile(){
+      if(!state.cloudReady||!state.db)return;
+      const now=Date.now(),needs=lowNeeds();
+      if(lowBlockedUntil){lowStatus();return;}
+      for(const [k,l] of [...lowLive]){
+        if(needs.has(k)){l.lastNeeded=now;const sc=k==='history'?lowScope():k;if(l.scope!==sc)lowStop(k);}
+        else if((document.hidden&&!state.activeExamId&&lowHiddenAt&&now-lowHiddenAt>=LOW_GRACE)||now-l.lastNeeded>=LOW_GRACE)lowStop(k);
+      }
+      for(const k of needs){
+        if(lowLive.has(k))continue;
+        // failed listeners only retry on explicit user request; avoid quota retry storms
+        if(lowErrors.has(k))continue;
+        lowStart(k,k==='history'?lowScope():k);
+      }
+      lowStatus();
+    }
+    function lowNeededReady(keys){return keys.every(k=>lowFresh.get(k)===true);}
+    function lowStatus(){
+      const el=document.getElementById('lowSyncStatus');if(!el)return;
+      const needs=lowNeeds(),pending=[...needs].filter(k=>!lowFresh.get(k)),names={trainees:'學員',config:'設定',catalog:'訓練目錄',exams:'考卷',history:'考試紀錄',v8:'學習管理',audit:'異動紀錄'};
+      el.textContent=!state.cloudReady?'等待雲端連線':lowBlockedUntil?'配額限制：暫停讀取，'+(lowBlockedUntil>Date.now()?'請稍後再試':'可按檢查／重連')+'（'+lowLastError+'）':pending.length?'等待 '+pending.map(k=>names[k]||k).join('、')+(pending.some(k=>lowErrors.has(k))?'｜'+lowLastError:''):'所需資料已同步｜目前 '+lowLive.size+' 組監聽';
+      el.className='flex-1 break-words '+(lowBlockedUntil||pending.some(k=>lowErrors.has(k))?'text-red-700':'text-slate-600');
+      // Guard data editing/export while a required snapshot has not been confirmed.
+      const set=(id,allow)=>{const e=document.getElementById(id);if(e)e.inert=!allow;};
+      const tReady=lowNeededReady(['trainees','config','catalog']);
+      set('viewTraining',state.activeView!=='TRAINING'||tReady);
+      set('examLobbyCard',state.activeView!=='EXAM'||lowNeededReady(['trainees','exams','history']));
+      set('viewLearning',state.activeView!=='LEARNING'||lowNeededReady(['trainees','config','catalog','exams','history','v8']));
+      const tab=state.activeAdminTab;
+      for(const [k,id] of Object.entries({ANALYTICS:'adminTabAnalytics',GRADING:'adminTabGrading',EDITOR:'adminTabEditor',TRAINEES:'adminTabTrainees',TRAINING_EDITOR:'adminTabTrainingEditor',V8:'adminTabV8',REPORT_TRAINING:'adminTabReportTraining',REPORT_EXAM:'adminTabReportExam'})){
+        const required=['trainees','config','catalog','exams','history'];
+        if(['V8','REPORT_TRAINING','REPORT_EXAM'].includes(k))required.push('v8');
+        if(k==='V8'&&v8admin==='audit')required.push('audit');
+        // V8 menu remains accessible on an audit read failure (can navigate away).
+        if(k==='V8'&&v8admin==='audit')required.splice(required.indexOf('audit'),1);
+        set(id,state.activeView!=='ADMIN'||tab!==k||lowNeededReady(required));
+      }
+      set('v10content',!document.getElementById('v10dialog')?.open||lowNeededReady(['trainees','config','catalog','exams','history','v8']));
+    }
+    function lowRetry(){
+      if(lowBlockedUntil>Date.now()){showToast('Firebase 配額限制仍在冷卻中，請稍後再試');return;}
+      lowErrors.clear();lowLastError='';lowBlockedUntil=0;lowReconcile();
+    }
+    document.getElementById('lowSyncRetry').addEventListener('click',lowRetry);
+    document.addEventListener('visibilitychange',()=>{lowHiddenAt=document.hidden?Date.now():0;lowReconcile();});
+    setInterval(lowReconcile,30000);
     function subscribeCloudData() {
       if (!state.cloudReady || !state.db) return;
-      onSnapshot(collection(state.db,"artifacts",state.appId,"public","data","examBank"), {includeMetadataChanges:true}, snap=>{
+      lowRegister('exams',()=>lowCollection('examBank'),(snap,first)=>{
         if(snap.metadata.fromCache || snap.metadata.hasPendingWrites)return;
         examCloudReady=true;
         snap.forEach(d=>{const e=d.data();if(Array.isArray(e.questions))state.examBank[d.id]={...e,id:d.id};});
         saveLocalExamBank();refreshExamSelectors();
         if(state.activeView==="EXAM"&&!state.activeExamId)renderExamLobby();
-        if(state.activeView==="ADMIN"&&state.isAdminAuthenticated&&state.activeAdminTab!=="EDITOR")renderAdminWorkspace();
+        if(state.activeView==="ADMIN"&&state.isAdminAuthenticated&&(state.activeAdminTab!=="EDITOR"||first))renderAdminWorkspace();
         if(state.activeView==="LEARNING")refreshV8();
       },err=>{examCloudReady=false;showToast("考卷雲端讀取失敗："+err.message);});
 
-      onSnapshot(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "trainingCatalog"), {includeMetadataChanges:true}, snap => {
+      lowRegister('catalog',()=>doc(state.db,...lowBase(),'settings','trainingCatalog'),(snap,first) => {
         if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
         catalogReady = true;
         if (snap.exists()) applyCatalog(snap.data());
         else if (state.activeAdminTab === "TRAINING_EDITOR" && state.isAdminAuthenticated) renderCatalog();
+        if(state.activeView==="LEARNING")refreshV8();
+        if(first&&state.activeView==="ADMIN"&&state.isAdminAuthenticated&&state.activeAdminTab!=="EDITOR")renderAdminWorkspace();
+        if(first&&state.activeView==="TRAINING")renderTrainingView();
       }, err => { catalogReady=false; showToast("教育訓練目錄讀取失敗："+err.message); });
-      onSnapshot(
-        collection(state.db, "artifacts", state.appId, "public", "data", "trainees"),
+      lowRegister('trainees',()=>lowCollection('trainees'),
         (snap) => {
           const cloudIds = new Set();
           if (!snap.empty) {
@@ -1601,20 +1714,20 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
         }
       );
 
-      onSnapshot(collection(state.db, "artifacts", state.appId, "public", "data", "examSubmissions"), (snap) => {
+      lowRegister('history',scope=>scope==='all'?lowCollection('examSubmissions'):query(lowCollection('examSubmissions'),where('traineeId','==',scope.slice(7))),(snap)=>{
         const nextSubs = {};
         snap.forEach((d) => {
           nextSubs[d.id] = d.data();
         });
-        if (!snap.empty || Object.keys(state.submissions).length > 0) {
+        {
           state.submissions = nextSubs;
-          saveLocalSubmissions();
           if (state.activeView === "EXAM" && !state.activeExamId) renderExamLobby();
           if (state.activeView === "ADMIN" && state.isAdminAuthenticated) renderAdminWorkspace();
+          if(state.activeView==="LEARNING")refreshV8();
         }
-      });
+      },err=>{showToast("考試紀錄讀取失敗："+err.message);});
 
-      onSnapshot(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "adminConfig"), async (docSnap) => {
+      lowRegister('config',()=>doc(state.db,...lowBase(),'settings','adminConfig'), async (docSnap) => {
         const data = docSnap.exists() ? docSnap.data() : {};
         if (data.adminPasswordHash) {
           state.adminPasswordHash = data.adminPasswordHash;
@@ -1666,7 +1779,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
           updatedAt: t.updatedAt
         }, { merge: true });
       } catch (err) {
-        console.error("persistCurrentTrainee error:", err);
+        console.error("persistCurrentTrainee error:", err);lowQuotaFromWrite(err);
         showToast("雲端同步失敗：" + (err.code || err.message || "請檢查權限與網路"));
       }
     }
@@ -1686,7 +1799,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     async function persistSubmission(sub) {
       state.submissions[sub.id] = sub;
       saveLocalSubmissions();
-      if (!state.cloudReady || !state.db) return true;
+      if (!state.cloudReady || !state.db){showToast("考卷尚未獲得雲端確認，請保持頁面開啟");return false;}
       try {
         await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "examSubmissions", sub.id), sub, { merge: true });
         return true;
@@ -1733,6 +1846,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
       if (!requireAdmin()) return;
       if (!state.submissions[subId]) return;
       delete state.submissions[subId];
+      try {const k=APP_ID+"_submissions",p=JSON.parse(localStorage.getItem(k)||"{}");delete p[subId];localStorage.setItem(k,JSON.stringify(p));}catch{}
       saveLocalSubmissions();
 
       if (state.cloudReady && state.db) {
@@ -1802,6 +1916,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     }
 
     function renderHeaderAndShared() {
+      lowReconcile();
       const t = getCurrentTrainee();
       const traineesList = Object.values(state.trainees);
 
@@ -2380,6 +2495,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     }
 
     function validateAndStartExam(examId) {
+      if(!lowNeededReady(["trainees","exams","history"]))return showToast("等待考卷及個人紀錄同步");
       if(!publishedExamIds().includes(examId)||!state.examBank[examId]?.questions?.length)return showToast("考卷尚未開放或沒有題目");
       const t = getCurrentTrainee();
       if (!t.name || !t.empId) {
@@ -2750,6 +2866,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     }
 
     function renderAdminWorkspace() {
+      lowReconcile();
       if (!state.isAdminAuthenticated) { els.adminWorkspace.classList.add("hidden"); return; }
       if(state.isAdminAuthenticated&&["REPORT_TRAINING","REPORT_EXAM"].includes(state.activeAdminTab))renderReports();
       if(state.activeAdminTab==="V8" && state.isAdminAuthenticated) renderV8(true);
@@ -4150,7 +4267,17 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     const pct=t=>Math.round(100*(TRAINING_ITEMS.length-todo(t).length)/Math.max(1,TRAINING_ITEMS.length));
     const uid=()=>crypto.randomUUID();
     function v8ref(id){return doc(state.db,'artifacts',state.appId,'public','data','v8Records',id);}
-    function subscribeV8(){onSnapshot(collection(state.db,'artifacts',state.appId,'public','data','v8Records'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;v8records={};s.forEach(d=>v8records[d.id]={...d.data(),id:d.id});v8ready=true;refreshV8();V10.refresh();},e=>{v8ready=false;showToast('V8 雲端讀取失敗：'+e.message);});}
+    function subscribeV8(){
+      lowRegister('v8',()=>query(lowCollection('v8Records'),where('kind','!=','audit')),snap=>{
+        const next={};for(const r of Object.values(v8records))if(r.kind==='audit')next[r.id]=r;
+        snap.forEach(d=>next[d.id]={...d.data(),id:d.id});v8records=next;v8ready=true;refreshV8();V10.refresh();
+      },err=>{v8ready=false;showToast('學習資料讀取失敗：'+err.message);});
+      lowRegister('audit',()=>query(lowCollection('v8Records'),where('kind','==','audit')),snap=>{
+        for(const [id,r] of Object.entries(v8records))if(r.kind==='audit')delete v8records[id];
+        snap.forEach(d=>v8records[d.id]={...d.data(),id:d.id});refreshV8();
+      },err=>showToast('異動紀錄讀取失敗：'+err.message));
+      lowReconcile();
+    }
     async function v8save(id,data,admin=true){if(admin&&!state.isAdminAuthenticated)throw Error('需要主管登入');if(!v8ready)throw Error('V8 雲端尚未連線');const actor=state.isAdminAuthenticated?'主管（共用帳號）':getCurrentTrainee().name; await runTransaction(state.db,async tx=>{const r=v8ref(id),s=await tx.get(r);tx.set(r,{...data,updatedAt:new Date().toISOString()},{merge:true});tx.set(v8ref('audit_'+uid()),{kind:'audit',target:id,actor,action:data.kind==="reportExport"?("報表匯出："+data.reportAction+"（"+data.count+" 筆）"):data.kind,at:new Date().toISOString(),before:s.exists()?JSON.stringify(s.data()):''});});showToast('已儲存至雲端');}
     function refreshV8(){if(state.activeView==='LEARNING')renderV8(false);if(state.activeView==='ADMIN'&&state.isAdminAuthenticated&&state.activeAdminTab==='V8')renderV8(true);if(state.activeView==='ADMIN'&&state.isAdminAuthenticated&&['REPORT_TRAINING','REPORT_EXAM'].includes(state.activeAdminTab)&&!rBusy)renderReports();}
     const lines=xs=>xs.length?xs.join(''):'<p class="text-xs text-slate-500">目前沒有資料</p>';
@@ -4205,9 +4332,20 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
       +`<label class="block text-xs font-bold">證照名稱<input id="vc_title" placeholder="例：CPR/AED、消防安全、食品衛生" class="block w-full border rounded-lg p-2 mt-1"></label>`
       +field('vc_issued','取得日','date')+field('vc_expiry','到期日','date')+field('vc_note','備註')+'</div>'
       +btn('儲存證照','certSave2')+`<h4 class="font-bold text-sm">全體證照一覽（依到期日排序）</h4>`+table);}
+    let legacyOpStatus='',legacyOpError=false,legacyOpPending=false;
+    function legacyFeedback(msg,error=false){
+      legacyOpStatus=msg;legacyOpError=error;
+      const el=document.getElementById('legacyRepeatFeedback');
+      if(el){el.textContent=msg;el.className='text-sm break-words whitespace-pre-wrap '+(error?'text-red-700':'text-slate-600');}
+    }
+    function legacyErrorMessage(err){
+      const code=String(err?.code||'unknown'),detail=String(err?.message||err);
+      const advice=code.includes('resource-exhausted')?'Firebase 配額或容量限制，請檢查 Firestore 使用量；配額恢復前可能無法寫入或刪除。':code.includes('permission-denied')?'Firestore 規則不允許此操作，請檢查目前會所帳號及安全規則。':code.includes('unavailable')||code.includes('deadline-exceeded')?'雲端連線暫時不可用，請確認網路及 Firebase 狀態。':'請複製完整錯誤訊息交給管理者檢查。';
+      return '操作未確認成功｜錯誤代碼：'+code+'\n'+advice+'\n原始訊息：'+detail;
+    }
     function repeatPanel(admin){const tasks=recs('repeatTask'),legacy=activeLegacyRepeats(),removedLegacy=recs('repeat').filter(r=>r.removed);
       const canManage=state.isAdminAuthenticated;
-      const legacyAction=r=>canManage?btn('移除舊資料','legacyRepeatRemove:'+r.id):'';
+      const legacyAction=r=>canManage?btn('移除（可復原）','legacyRepeatRemove:'+r.id)+`<button type="button" data-v8="legacyRepeatDelete:${h(r.id)}" class="border border-red-300 text-red-700 bg-red-50 px-3 py-2 rounded-lg text-xs font-bold">永久刪除舊任務</button>`:'';
       const legacyVisible=admin?legacy:legacy.filter(r=>repeatTargets(r).some(p=>p.id===tid()));
       const taskLine=r=>{const targets=repeatTargets(r);const doneCount=targets.filter(p=>v8records['repeatdone_'+r.id+'_'+p.id]).length;const myDone=v8records['repeatdone_'+r.id+'_'+tid()]?.date;const due=repeatDue(r,myDone);
         if(admin){const od=targets.filter(p=>{const d=v8records['repeatdone_'+r.id+'_'+p.id]?.date;return getTodayString()>repeatDue(r,d)&&(!d||Number(r.cycle)>0);});return line(`${r.title}｜週期 ${r.cycle||0} 天｜截止 ${r.dueDate||r.date||''}｜完成 ${doneCount}/${targets.length}${od.length?'｜🔴 逾期：'+od.map(p=>p.name).join('、'):''}${r.examId?'｜連動考卷 '+r.examId:''}`,r.kind==='repeat'?legacyAction(r):'');}
@@ -4215,6 +4353,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
         return line(`${r.title}｜${myDone&&!Number(r.cycle)?'✅ 已完成 '+myDone:'截止 '+due+(overdueNow?' 🔴 已逾期':'')+(myDone?'｜上次完成 '+myDone:'')}`,(myDone&&!Number(r.cycle)?'':btn('完成確認','repeatDone:'+r.id))+(r.examId?btn('前往考試','goExam') :'')+(r.kind==='repeat'?legacyAction(r):''));};
       const visibleTasks=admin?tasks:tasks.filter(r=>repeatTargets(r).some(p=>p.id===tid()));
       let body='';
+      const feedback=canManage?`<div class="border rounded-lg p-3 space-y-1"><p class="text-xs text-slate-500">舊資料可選擇移除或永久刪除單一任務。永久刪除不會刪除考試、教育訓練進度及舊完成紀錄。</p><p id="legacyRepeatFeedback" role="status" aria-live="polite" class="text-sm break-words whitespace-pre-wrap ${legacyOpError?'text-red-700':'text-slate-600'}">${h(legacyOpStatus||'等待操作')}</p></div>`:'';
       if(admin){const items=poolItems().filter(i=>useOf(i.key).repeat);
         body=`<p class="text-xs text-slate-500">項目來自項目庫勾選「定期複訓」者（目前 ${items.length} 項）。${items.length?'':'請先到項目庫勾選。'}</p>`
         +`<label class="block text-xs font-bold">複訓項目<select id="vr_item" class="block w-full border rounded-lg p-2 mt-1">${items.map(i=>`<option value="${h(encodeURIComponent(i.key))}">${h(i.title)}（${h(i.stageLabel)}）</option>`).join('')}</select></label>`
@@ -4222,8 +4361,8 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
         +`<label class="block text-xs font-bold">對象<select id="vr_target" class="block w-full border rounded-lg p-2 mt-1"><option value="ALL">全體客服</option>${people().map(p=>`<option value="${h(p.id)}">${h(p.name)}</option>`).join('')}</select></label>`
         +`<label class="block text-xs font-bold">連動小測驗（選填）<select id="vr_exam" class="block w-full border rounded-lg p-2 mt-1"><option value="">不連動，僅完成確認</option>${publishedExamIds().map(e=>`<option value="${h(e)}">${h(state.examBank[e]?.title||e)}</option>`).join('')}</select></label></div>`
         +btn('發布複訓任務','repeatTaskSave');}
-      return panel('定期複訓',body+`<h4 class="font-bold text-sm">複訓任務</h4>`+lines(visibleTasks.map(taskLine))+(legacyVisible.length?`<h4 class="font-bold text-sm">既有複訓（舊資料）</h4>`+(canManage?'<p class="text-xs text-slate-500">移除後所有適用學員不再顯示此舊任務；完成紀錄保留，可復原。</p>':'')+lines(legacyVisible.map(taskLine)):'')+(canManage&&removedLegacy.length?`<details class="border rounded-lg p-3"><summary class="cursor-pointer font-bold text-sm">已移除的舊複訓（${removedLegacy.length} 項）</summary>`+lines(removedLegacy.map(r=>line(r.title,btn('復原','legacyRepeatRestore:'+r.id))))+'</details>':'') );}
-    function renderV8(admin){const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',pool:'項目庫',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',practice:'實務考核',cert:'資格認證',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
+      return panel('定期複訓',feedback+body+`<h4 class="font-bold text-sm">複訓任務</h4>`+lines(visibleTasks.map(taskLine))+(legacyVisible.length?`<h4 class="font-bold text-sm">既有複訓（舊資料）</h4>`+(canManage?'<p class="text-xs text-slate-500">移除後所有適用學員不再顯示此舊任務；完成紀錄保留，可復原。</p>':'')+lines(legacyVisible.map(taskLine)):'')+(canManage&&removedLegacy.length?`<details class="border rounded-lg p-3"><summary class="cursor-pointer font-bold text-sm">已移除的舊複訓（${removedLegacy.length} 項）</summary>`+lines(removedLegacy.map(r=>line(r.title,btn('復原','legacyRepeatRestore:'+r.id)+`<button type="button" data-v8="legacyRepeatDelete:${h(r.id)}" class="border border-red-300 text-red-700 px-3 py-2 rounded-lg text-xs font-bold">永久刪除舊任務</button>`)))+'</details>':'') );}
+    function renderV8(admin){lowReconcile();const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',pool:'項目庫',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',practice:'實務考核',cert:'資格認證',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
     if(active==='dashboard'){b+=panel('全體教育訓練總覽',`<p class="text-xs text-slate-500">${isValidDateString(state.progressBaselineDate)?'進度自 '+formatTwDate(state.progressBaselineDate)+' 起算（全體基準日，個別覆寫者另有標示；到職較晚者以到職日起算）':'進度以各學員到職日起算（尚未設定全體基準日，可於主管後台學員管理設定）'}</p>`+lines(people().map(p=>line(`${p.name}｜${pct(p)}%｜${effectiveProgressStartDate(p)?overdue(p).length?'🔴 逾期 '+overdue(p).length+' 項':'🟢 無逾期':'⚪ 未設定起算日'}｜起算：${progressStartSourceLabel(p)}｜待培訓 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.checked&&!p.entries[i.id]?.trainerChecked).length}｜待主任 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.trainerChecked&&!p.entries[i.id]?.directorChecked).length}`,btn('查看','select:'+p.id)))) +dashboardAlerts()+`<p>待批改考卷：${Object.values(state.submissions).filter(s=>!s.essayGraded).length} 份</p>`);}
     if(active==='schedule'||active==='today'){const plans=personal('plan').sort((a,b)=>a.date.localeCompare(b.date));b+=panel('學習排程', (admin?field('vdate','排程起始日','date',getTodayString())+field('vminutes','每天訓練分鐘','number','60')+field('vunit','每項預估分鐘','number','20')+btn('依未完成項目產生排程','generate'):'')+lines(plans.flatMap(p=>p.items.map(i=>line(`${p.date}｜${TRAINING_ITEMS.find(x=>x.id===i)?.item||i}｜${t.entries[i]?.checked?'完成':'待學習'}`))))+`<p class="text-xs">未排程項目：${todo(t).length}；逾期：${overdue(t).length}（${progressStartSourceLabel(t)}）。排程按日曆日分配，休假須另行調整。</p>`);}
     if(active==='sop'){b+=panel('SOP 知識中心',(admin?`<select id="vsopid" class="border rounded p-2 w-full"><option value="">新增 SOP</option>${recs('sop').map(r=>`<option value="${h(r.id)}">${h(r.title)}</option>`).join('')}</select>`+field('vtitle','名稱')+field('vversion','版本','text','1.0')+`<textarea id="vbody" placeholder="操作步驟及注意事項" class="border rounded p-2 w-full" rows="5"></textarea>`+field('vlink','教學文件／圖片／影片 HTTPS 連結')+btn('儲存 SOP','sopSave'):'')+field('vsearch','搜尋 SOP')+`<div id="vsoplist">${sopList('')}</div>`);}
@@ -4236,7 +4375,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     if(active==='mock'){b+=panel('模擬考試（不計入正式成績）',publishedExamIds().map(e=>btn(e,'mock:'+e)).join(' ')+'<div id="vmock"></div>');}
     if(active==='growth'){b+=panel('個人成長報告',`<p>整體訓練：${pct(t)}%</p>`+lines(STAGES.filter(s=>s.id!=='ALL').map(s=>{const a=TRAINING_ITEMS.filter(i=>i.stage===s.id),n=a.filter(i=>t.entries[i.id]?.checked).length;return line(`${s.label}｜${n}/${a.length}`,`<progress max="${a.length||1}" value="${n}"></progress>`)}))+lines(personal('practice').map(r=>line(`${r.title}｜${r.result||(r.score+' 分')}`)))+lines(personal('cert').map(r=>line(`${r.title}｜${r.status}`)))+btn('匯出個人成果','report'));}
     if(active==='archive'){b+=panel('封存及備份',lines(Object.values(state.trainees).map(p=>line(`${p.name}｜${archived(p.id)?'已封存':'使用中'}`,btn(archived(p.id)?'恢復':'封存','archive:'+p.id))))+btn('下載 JSON 備份','backup')+'<p class="text-xs">封存只影響 V8 總覽，不會刪除原始資料。備份包含員工資料，請妥善保存；還原須由管理者確認後執行。</p>');}
-    if(active==='audit'){b+=panel('V8 異動紀錄',lines(recs('audit').sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100).map(r=>line(`${r.at}｜${r.actor}｜${r.action}｜${r.target}`))));}
+    if(active==='audit'){b+=panel('V8 異動紀錄',!lowFresh.get('audit')?'<p class="text-sm">等待異動紀錄同步，請查看上方狀態。</p>':lines(recs('audit').sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100).map(r=>line(`${r.at}｜${r.actor}｜${r.action}｜${r.target}`))));}
     root.innerHTML=b;}
     function sopList(q){return lines(recs('sop').filter(r=>(r.title+' '+r.body).toLowerCase().includes(q.toLowerCase())).map(r=>`<div class="border rounded p-3"><b>${h(r.title)} V${h(r.version)}</b><p class="whitespace-pre-wrap text-sm">${h(r.body)}</p>${/^https:\/\//i.test(r.link||'')?`<a class="text-blue-700 underline" target="_blank" rel="noopener noreferrer" href="${h(r.link)}">開啟教學附件</a>`:''}</div>`));}
     function exportV8(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
@@ -4250,22 +4389,29 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     if(op==='practiceSave'){const score=Number(val('vscore')),pass=Number(val('vpass'));if(!val('vscore')||!val('vpass')||![score,pass].every(x=>Number.isFinite(x)&&x>=0&&x<=100))throw Error('分數須介於 0–100');await v8save(uid(),{kind:'practice',traineeId:tid(),title,score,pass,note:val('vnote')});}
     if(op==='certSave')await v8save('cert_'+tid()+'_'+encodeURIComponent(title),{kind:'cert',traineeId:tid(),title,status:val('vstatus')});
     if(op==='repeatSave'){const cycle=Number(val('vcycle'));if(!date||!Number.isInteger(cycle)||cycle<0)throw Error('請確認日期及週期');await v8save(uid(),{kind:'repeat',title,date,cycle});}
-    if(op==='legacyRepeatRemove'||op==='legacyRepeatRestore'){
-      if(!state.isAdminAuthenticated)throw Error('需要主管登入');
-      if(!v8ready)throw Error('雲端尚未連線');
-      const record=v8records[id], removing=op==='legacyRepeatRemove';
-      if(!record||record.kind!=='repeat')throw Error('只可移除或復原既有複訓（舊資料）');
-      if(!!record.removed===removing) return;
-      if(!window.confirm((removing?'確定移除舊複訓「':'確定復原舊複訓「')+record.title+'」？'+(removing?'所有適用學員將不再看到此任務，歷史完成紀錄會保留。':'任務將重新顯示並納入逾期提醒。')))return;
-      const stamp=new Date().toISOString();
-      await runTransaction(state.db,async tx=>{
-        const ref=v8ref(id),snap=await tx.get(ref);
-        if(!snap.exists()||snap.data().kind!=='repeat')throw Error('舊複訓不存在');
-        if(!!snap.data().removed===removing)return;
-        tx.set(ref,{removed:removing,updatedAt:stamp,removedAt:removing?stamp:null},{merge:true});
-        tx.set(v8ref('audit_'+uid()),{kind:'audit',target:id,actor:'主管（共用帳號）',action:removing?'移除舊複訓':'復原舊複訓',at:stamp,before:JSON.stringify(snap.data())});
-      });
-      showToast(removing?'已移除舊複訓（可復原）':'已復原舊複訓');
+    if(['legacyRepeatRemove','legacyRepeatRestore','legacyRepeatDelete'].includes(op)){
+      if(!state.isAdminAuthenticated){legacyFeedback('需要主管登入',true);return;}
+      if(!v8ready||!state.cloudReady||!state.db){legacyFeedback('雲端尚未連線，未送出操作',true);return;}
+      if(legacyOpPending){legacyFeedback('上一筆操作仍在等待 Firebase 回覆，請勿重複送出。');return;}
+      const record=v8records[id], removing=op==='legacyRepeatRemove', deleting=op==='legacyRepeatDelete';
+      if(!record||record.kind!=='repeat'){legacyFeedback('只可操作既有複訓（舊資料）',true);return;}
+      if(!deleting&&!!record.removed===removing)return;
+      if(!window.confirm((deleting?'永久刪除':removing?'移除':'復原')+'舊複訓「'+record.title+'」？'+(deleting?'\n此任務會從所有適用學員頁面消失，且無法復原；歷史完成紀錄保留。':removing?'\n完成紀錄保留，可復原。':'\n將重新納入逾期提醒。')))return;
+      legacyOpPending=true;
+      legacyFeedback('正在等待 Firebase 確認：'+record.title);
+      const timer=setTimeout(()=>legacyFeedback('Firebase 尚未回覆，可能正在重試或連線／配額異常。請勿重複刪除；尚未確認成功。',true),12000);
+      try{
+        // Single document operation: no audit-document creation, no transaction read.
+        const ref=v8ref(id),stamp=new Date().toISOString();
+        if(deleting)await deleteDoc(ref);
+        else await updateDoc(ref,{removed:removing,updatedAt:stamp,removedAt:removing?stamp:null,legacyLastAction:removing?'remove':'restore'});
+        // A fulfilled Firebase promise is server acknowledgement; next snapshot also reconciles.
+        if(deleting)delete v8records[id];
+        else if(v8records[id])Object.assign(v8records[id],{removed:removing,updatedAt:stamp,removedAt:removing?stamp:null});
+        legacyFeedback((deleting?'已永久刪除舊任務：':removing?'已移除（可復原）：':'已復原：')+record.title);
+        refreshV8();V10.refresh();
+      }catch(err){console.error('legacy repeat operation failed',err);lowQuotaFromWrite(err);legacyFeedback(legacyErrorMessage(err),true);}
+      finally{clearTimeout(timer);legacyOpPending=false;}
       return;
     }
     if(op==='repeatDone'){
@@ -4283,7 +4429,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     if(op==='repeatTaskSave'){const key=decodeURIComponent(val('vr_item')||'');const item=poolItems().find(i=>i.key===key);if(!item)throw Error('請先在項目庫勾選定期複訓項目');const cycle=Number(val('vr_cycle'));if(!val('vr_due')||!Number.isInteger(cycle)||cycle<0)throw Error('請確認截止日及週期');const target=val('vr_target');await v8save(uid(),{kind:'repeatTask',itemKey:key,title:item.title,cycle,startDate:val('vr_start'),dueDate:val('vr_due'),traineeIds:target==='ALL'?'ALL':[target],examId:val('vr_exam')});renderV8(true);}
     if(op==='goExam'){switchView('EXAM');return;}
     if(op==='archive')await v8save('archive_'+id,{kind:'archive',traineeId:id,archived:!archived(id)});
-    if(op==='backup'&&state.isAdminAuthenticated)exportV8('WG-backup.json',{trainees:state.trainees,examBank:state.examBank,submissions:state.submissions,catalog:catalogData(),v8records});
+    if(op==='backup'&&state.isAdminAuthenticated){if(!lowNeededReady(['trainees','catalog','exams','history','v8'])||lowHistoryScope!=='all')throw Error('請等待全體資料同步');if(!confirm('完整備份將讀取全部異動紀錄，可能增加讀取量，確定？'))return;const audit=await getDocsFromServer(lowCollection('v8Records'));const all={};audit.forEach(d=>all[d.id]={...d.data(),id:d.id});exportV8('WG-backup.json',{trainees:state.trainees,examBank:state.examBank,submissions:state.submissions,catalog:catalogData(),v8records:all});}
     if(op==='report')exportV8('WG-personal-report.json',{trainee:getCurrentTrainee(),completion:pct(getCurrentTrainee()),practice:personal('practice'),certificates:personal('cert'),exams:Object.values(state.submissions).filter(s=>s.traineeId===tid())});
     if(op==='mock'){const allMcq=(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const mCfg=normalizeRandomDrawConfig(state.examBank[id]?.randomDraw);mockDrawnQuestions=mCfg.enabled?drawRandomQuestions(allMcq,{...mCfg,totalQuestions:Math.max(1,Math.round(mCfg.totalQuestions*mCfg.typePercents.mcq/100)),typePercents:{mcq:100,order:0,short:0}}).questions:allMcq;const qs=mockDrawnQuestions;v8el('vmock').innerHTML=qs.map((q,i)=>`<fieldset class="border p-2 my-2"><legend>${h(q.question)}</legend>${q.options.map((o,j)=>`<label class="block"><input type="radio" name="mock${i}" value="${j}"> ${h(o)}</label>`).join('')}</fieldset>`).join('')+btn('核對答案','mockGrade:'+id);}
     if(op==='mockGrade'){const qs=mockDrawnQuestions.length?mockDrawnQuestions:(state.examBank[id]?.questions||[]).filter(q=>q.type==='mcq');const correct=qs.filter((q,i)=>document.querySelector(`input[name="mock${i}"]:checked`)?.value===String(q.correctIndex)).length;const canReview=state.isAdminAuthenticated||Object.values(state.submissions).some(x=>x.traineeId===tid()&&x.examId===id);v8el('vmock').innerHTML=panel(`答對 ${correct}/${qs.length}`,canReview?lines(qs.map(q=>line(q.question+'｜答案：'+q.options[q.correctIndex]+'｜'+(q.explanation||'')))):'<p class="text-sm text-slate-600">正式考試交卷後，才會開放逐題答案與解析。</p>');}
@@ -4625,8 +4771,8 @@ const V10 = (() => {
  function render(){if(!$('v10dialog').open)return;if(mode==='admin'&&!state.isAdminAuthenticated){$('v10dialog').close();return;}if(!person||!state.trainees[person])person=people10()[0]?.id||getCurrentTrainee().id;
  $('v10status').textContent=v8ready?'雲端已連線':'等待雲端資料（禁止新增）';$('v10tabs').innerHTML=mode==='admin'?Object.entries(tabs).filter(([k])=>k!=='today').map(([k,l])=>B('tab',l,k,tab===k?'active':'')).join(''):'';
  $('v10content').innerHTML=mode!=='admin'?employee():({overview,plans,bank,docs,skills:abilities,tasks:assignmentPanel,reports}[tab]||overview)();}
- function open(m){if(APP_ID==='wg-101-cs-platform'&&!state.cloudReady){showToast('請先登入會所帳號');return;}if(state.activeExamId){showToast('請先完成目前考試');return;}if(m==='admin'&&!state.isAdminAuthenticated){switchView('ADMIN');return;}mode=m;tab=m==='admin'?'overview':'today';person=getCurrentTrainee().id;$('v10dialog').showModal();render();}
- async function act(a,arg){let d=$('v10dialog');if(a==='tab'){tab=arg;render();return;}if(a==='close'){d.close();return;}if(a==='refresh'){render();return;}if(a==='gotoExam'||a==='gotoTraining'){d.close();switchView(a==='gotoExam'?'EXAM':'TRAINING');return;}if(a==='file'){const s=sopList().find(x=>x.id===arg);if(!s?.file)return;const bytes=Uint8Array.from(atob(s.file),c=>c.charCodeAt(0));rDownload(bytes,s.fileName||'SOP',s.mime||'application/octet-stream');return;}
+ function open(m){if(APP_ID==='wg-101-cs-platform'&&!state.cloudReady){showToast('請先登入會所帳號');return;}if(state.activeExamId){showToast('請先完成目前考試');return;}if(m==='admin'&&!state.isAdminAuthenticated){switchView('ADMIN');return;}mode=m;tab=m==='admin'?'overview':'today';person=getCurrentTrainee().id;$('v10dialog').dataset.lowMode=m;$('v10dialog').dataset.lowLoaded='no';$('v10dialog').showModal();lowReconcile();render();}
+ async function act(a,arg){let d=$('v10dialog');if(a==='tab'){tab=arg;render();return;}if(a==='close'){d.close();return;}if(a==='refresh'){lowRetry();render();return;}if(a==='gotoExam'||a==='gotoTraining'){d.close();switchView(a==='gotoExam'?'EXAM':'TRAINING');return;}if(a==='file'){const s=sopList().find(x=>x.id===arg);if(!s?.file)return;const bytes=Uint8Array.from(atob(s.file),c=>c.charCodeAt(0));rDownload(bytes,s.fileName||'SOP',s.mime||'application/octet-stream');return;}
  if(a==='ack'){ready();const t=getCurrentTrainee(),s=sopList().find(x=>x.id===arg);if(!s)throw Error('文件不存在');if(!confirm('確認 '+name(t)+' 已閱讀 '+s.title+'？'))return;await save(key('ack',s.id,t.id),{kind:'v10_ack',traineeId:t.id,sopId:s.id,date:today()});render();return;}
  guard(); const t=p();
  if(a==='filter'){query=val('v10query');category=val('v10category');render();return;}
@@ -4653,11 +4799,12 @@ const V10 = (() => {
  showToast('已完成並同步至雲端');render();
  }
  $('v10dialog').addEventListener('click',async e=>{const b=e.target.closest('[data-v10]');if(!b||busy)return;busy=true;b.disabled=true;try{await act(b.dataset.v10,b.dataset.arg);}catch(err){console.error(err);showToast(err.message||String(err));}finally{busy=false;b.disabled=false;}});
+ $('v10dialog').addEventListener('close',()=>lowReconcile());
  $('v10dialog').addEventListener('change',e=>{if(e.target.id==='v10person'){person=e.target.value;render();}});
  $('v10theme').addEventListener('change',e=>theme(e.target.value));
  $('v10student').addEventListener('click',()=>open('employee'));$('v10admin').addEventListener('click',()=>open('admin'));
  try{const t=localStorage.getItem(APP_ID+'_v10theme')||'gold';theme(t);$('v10theme').value=t;}catch{}
- return {refresh:()=>{if($('v10dialog').open){$('v10status').textContent=v8ready?'雲端已連線（按重新整理更新）':'等待雲端資料';if(mode==='admin'&&!state.isAdminAuthenticated)$('v10dialog').close();}},shuffle:ex=>{for(const q of ex.questions||[]){if(q.type!=='mcq'||!Array.isArray(q.options)||q.options.length<2)continue;const correct=Number(q.correctIndex);if(!Number.isInteger(correct)||correct<0||correct>=q.options.length)continue;const ix=q.options.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]];}q.options=ix.map(i=>q.options[i]);q.correctIndex=ix.indexOf(correct);}},confirmSubmit:()=>{const e=state.activeExamSnapshot||state.examBank[state.activeExamId];if(!e)return false;const a=state.examDraftAnswers||{},un=(e.questions||[]).filter(q=>q.type==='mcq'?a[q.id]===undefined:q.type==='short'?!String(a[q.id]||'').trim():!state.v10TouchedOrder?.has(q.id));return !un.length||confirm('尚有 '+un.length+' 題未作答或未調整排序，確定交卷？');},suggest:(q,r)=>{const clean=s=>String(s||'').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');const a=clean(q.answer),b=clean(r.userAnswer);if(!a||!b)return 0;const grams=s=>new Set(s.length<2?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)));const x=grams(a),y=grams(b);const match=[...x].filter(k=>y.has(k)).length;return Math.round(num(q.points)*match/Math.max(1,x.size)*10)/10;}};
+ return {refresh:()=>{if($('v10dialog').open){const readyNow=lowNeededReady(['trainees','config','catalog','exams','history','v8']);if(readyNow&&$('v10dialog').dataset.lowLoaded!=='yes'){ $('v10dialog').dataset.lowLoaded='yes';render();}$('v10status').textContent=v8ready?'雲端已連線（按重新整理更新）':'等待雲端資料';if(mode==='admin'&&!state.isAdminAuthenticated)$('v10dialog').close();}},shuffle:ex=>{for(const q of ex.questions||[]){if(q.type!=='mcq'||!Array.isArray(q.options)||q.options.length<2)continue;const correct=Number(q.correctIndex);if(!Number.isInteger(correct)||correct<0||correct>=q.options.length)continue;const ix=q.options.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]];}q.options=ix.map(i=>q.options[i]);q.correctIndex=ix.indexOf(correct);}},confirmSubmit:()=>{const e=state.activeExamSnapshot||state.examBank[state.activeExamId];if(!e)return false;const a=state.examDraftAnswers||{},un=(e.questions||[]).filter(q=>q.type==='mcq'?a[q.id]===undefined:q.type==='short'?!String(a[q.id]||'').trim():!state.v10TouchedOrder?.has(q.id));return !un.length||confirm('尚有 '+un.length+' 題未作答或未調整排序，確定交卷？');},suggest:(q,r)=>{const clean=s=>String(s||'').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');const a=clean(q.answer),b=clean(r.userAnswer);if(!a||!b)return 0;const grams=s=>new Set(s.length<2?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)));const x=grams(a),y=grams(b);const match=[...x].filter(k=>y.has(k)).length;return Math.round(num(q.points)*match/Math.max(1,x.size)*10)/10;}};
 })();
 
 
