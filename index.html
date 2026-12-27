@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V10.0 智能教育訓練管理版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
+  <title>V10.0.1 智能教育訓練管理版 | World Gym 板橋雙十｜客服教育訓練進度表 & 即時考核平台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -804,7 +804,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     };
   </script>
 
-  <dialog id="v10dialog" aria-labelledby="v10title"><div class="v10top"><div><strong id="v10title">V10.0 智能教育訓練</strong><div id="v10status" style="font-size:12px"></div></div><div style="display:flex;gap:6px"><button data-v10="refresh">重新整理</button><button data-v10="close">關閉</button></div></div><nav id="v10tabs"></nav><div id="v10content"></div></dialog>
+  <dialog id="v10dialog" aria-labelledby="v10title"><div class="v10top"><div><strong id="v10title">V10.0.1 智能教育訓練</strong><div id="v10status" style="font-size:12px"></div></div><div style="display:flex;gap:6px"><button data-v10="refresh">重新整理</button><button data-v10="close">關閉</button></div></div><nav id="v10tabs"></nav><div id="v10content"></div></dialog>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -4169,8 +4169,9 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     const dayDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);
     const certState=r=>{if(!r.expiryDate)return{label:r.status||'未填到期日',cls:'bg-slate-100 text-slate-700'};const d=dayDiff(r.expiryDate,getTodayString());if(d<0)return{label:'🔴 已過期 '+(-d)+' 天',cls:'bg-red-100 text-red-800'};if(d<=30)return{label:'🟡 '+d+' 天內到期',cls:'bg-amber-100 text-amber-800'};return{label:'🟢 有效（剩 '+d+' 天）',cls:'bg-green-100 text-green-800'};};
     const repeatDue=(r,done)=>done&&Number(r.cycle)>0?new Date(new Date(done+'T00:00:00').getTime()+Number(r.cycle)*86400000).toISOString().slice(0,10):(r.dueDate||r.date||'');
+    const activeLegacyRepeats=()=>recs('repeat').filter(r=>!r.removed);
     const repeatTargets=r=>r.traineeIds&&r.traineeIds!=='ALL'?people().filter(p=>r.traineeIds.includes(p.id)):people();
-    function repeatOverdue(){const out=[];for(const r of [...recs('repeatTask'),...recs('repeat')])for(const p of repeatTargets(r)){const done=v8records['repeatdone_'+r.id+'_'+p.id]?.date;const due=repeatDue(r,done);if(due&&getTodayString()>due&&(!done||Number(r.cycle)>0))out.push({r,p,due,done});}return out;}
+    function repeatOverdue(){const out=[];for(const r of [...recs('repeatTask'),...activeLegacyRepeats()])for(const p of repeatTargets(r)){const done=v8records['repeatdone_'+r.id+'_'+p.id]?.date;const due=repeatDue(r,done);if(due&&getTodayString()>due&&(!done||Number(r.cycle)>0))out.push({r,p,due,done});}return out;}
     function practiceFails(){const latest={};for(const r of recs('practice').sort((a,b)=>String(a.date||a.updatedAt||'').localeCompare(String(b.date||b.updatedAt||''))))latest[r.traineeId+'|'+(r.itemKey||r.title)]=r;return Object.values(latest).filter(r=>r.result==='不通過'||(r.result===undefined&&Number(r.score)<Number(r.pass)));}
     function certAlerts(){return recs('cert').filter(r=>r.expiryDate&&dayDiff(r.expiryDate,getTodayString())<=30).sort((a,b)=>a.expiryDate.localeCompare(b.expiryDate));}
     const badge=(txt,cls)=>`<span class="px-2 py-0.5 rounded-full text-xs font-bold ${cls}">${h(txt)}</span>`;
@@ -4203,11 +4204,14 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
       +`<label class="block text-xs font-bold">證照名稱<input id="vc_title" placeholder="例：CPR/AED、消防安全、食品衛生" class="block w-full border rounded-lg p-2 mt-1"></label>`
       +field('vc_issued','取得日','date')+field('vc_expiry','到期日','date')+field('vc_note','備註')+'</div>'
       +btn('儲存證照','certSave2')+`<h4 class="font-bold text-sm">全體證照一覽（依到期日排序）</h4>`+table);}
-    function repeatPanel(admin){const tasks=recs('repeatTask'),legacy=recs('repeat');
+    function repeatPanel(admin){const tasks=recs('repeatTask'),legacy=activeLegacyRepeats(),removedLegacy=recs('repeat').filter(r=>r.removed);
+      const canManage=state.isAdminAuthenticated;
+      const legacyAction=r=>canManage?btn('移除舊資料','legacyRepeatRemove:'+r.id):'';
+      const legacyVisible=admin?legacy:legacy.filter(r=>repeatTargets(r).some(p=>p.id===tid()));
       const taskLine=r=>{const targets=repeatTargets(r);const doneCount=targets.filter(p=>v8records['repeatdone_'+r.id+'_'+p.id]).length;const myDone=v8records['repeatdone_'+r.id+'_'+tid()]?.date;const due=repeatDue(r,myDone);
-        if(admin){const od=targets.filter(p=>{const d=v8records['repeatdone_'+r.id+'_'+p.id]?.date;return getTodayString()>repeatDue(r,d)&&(!d||Number(r.cycle)>0);});return line(`${r.title}｜週期 ${r.cycle||0} 天｜截止 ${r.dueDate||r.date||''}｜完成 ${doneCount}/${targets.length}${od.length?'｜🔴 逾期：'+od.map(p=>p.name).join('、'):''}${r.examId?'｜連動考卷 '+r.examId:''}`);}
+        if(admin){const od=targets.filter(p=>{const d=v8records['repeatdone_'+r.id+'_'+p.id]?.date;return getTodayString()>repeatDue(r,d)&&(!d||Number(r.cycle)>0);});return line(`${r.title}｜週期 ${r.cycle||0} 天｜截止 ${r.dueDate||r.date||''}｜完成 ${doneCount}/${targets.length}${od.length?'｜🔴 逾期：'+od.map(p=>p.name).join('、'):''}${r.examId?'｜連動考卷 '+r.examId:''}`,r.kind==='repeat'?legacyAction(r):'');}
         const overdueNow=due&&getTodayString()>due&&(!myDone||Number(r.cycle)>0);
-        return line(`${r.title}｜${myDone&&!Number(r.cycle)?'✅ 已完成 '+myDone:'截止 '+due+(overdueNow?' 🔴 已逾期':'')+(myDone?'｜上次完成 '+myDone:'')}`,(myDone&&!Number(r.cycle)?'':btn('完成確認','repeatDone:'+r.id))+(r.examId?btn('前往考試','goExam') :''));};
+        return line(`${r.title}｜${myDone&&!Number(r.cycle)?'✅ 已完成 '+myDone:'截止 '+due+(overdueNow?' 🔴 已逾期':'')+(myDone?'｜上次完成 '+myDone:'')}`,(myDone&&!Number(r.cycle)?'':btn('完成確認','repeatDone:'+r.id))+(r.examId?btn('前往考試','goExam') :'')+(r.kind==='repeat'?legacyAction(r):''));};
       const visibleTasks=admin?tasks:tasks.filter(r=>repeatTargets(r).some(p=>p.id===tid()));
       let body='';
       if(admin){const items=poolItems().filter(i=>useOf(i.key).repeat);
@@ -4217,7 +4221,7 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
         +`<label class="block text-xs font-bold">對象<select id="vr_target" class="block w-full border rounded-lg p-2 mt-1"><option value="ALL">全體客服</option>${people().map(p=>`<option value="${h(p.id)}">${h(p.name)}</option>`).join('')}</select></label>`
         +`<label class="block text-xs font-bold">連動小測驗（選填）<select id="vr_exam" class="block w-full border rounded-lg p-2 mt-1"><option value="">不連動，僅完成確認</option>${publishedExamIds().map(e=>`<option value="${h(e)}">${h(state.examBank[e]?.title||e)}</option>`).join('')}</select></label></div>`
         +btn('發布複訓任務','repeatTaskSave');}
-      return panel('定期複訓',body+`<h4 class="font-bold text-sm">複訓任務</h4>`+lines(visibleTasks.map(taskLine))+(legacy.length?`<h4 class="font-bold text-sm">既有複訓（舊資料）</h4>`+lines(legacy.map(taskLine)):'') );}
+      return panel('定期複訓',body+`<h4 class="font-bold text-sm">複訓任務</h4>`+lines(visibleTasks.map(taskLine))+(legacyVisible.length?`<h4 class="font-bold text-sm">既有複訓（舊資料）</h4>`+(canManage?'<p class="text-xs text-slate-500">移除後所有適用學員不再顯示此舊任務；完成紀錄保留，可復原。</p>':'')+lines(legacyVisible.map(taskLine)):'')+(canManage&&removedLegacy.length?`<details class="border rounded-lg p-3"><summary class="cursor-pointer font-bold text-sm">已移除的舊複訓（${removedLegacy.length} 項）</summary>`+lines(removedLegacy.map(r=>line(r.title,btn('復原','legacyRepeatRestore:'+r.id))))+'</details>':'') );}
     function renderV8(admin){const root=v8el(admin?'adminTabV8':'viewLearning');if(!root)return;const t=getCurrentTrainee();const tabs=admin?{dashboard:'主管總覽',pool:'項目庫',schedule:'學習排程',sop:'SOP 管理',notice:'公告管理',practice:'實務考核',cert:'資格認證',repeat:'定期複訓',archive:'封存與備份',audit:'異動紀錄'}:{today:'今日任務',sop:'SOP 知識中心',notice:'公告中心',mock:'模擬考試',wrong:'個人錯題本',growth:'成長報告',practice:'實務考核',cert:'資格認證',repeat:'定期複訓'};const active=admin?v8admin:v8tab;let b=`<div class="flex flex-wrap gap-2">${Object.entries(tabs).map(([k,v])=>btn(v,(admin?'A:':'U:')+k)).join('')}</div><p class="text-xs text-slate-500">${v8ready?'V8 雲端已連線':'V8 雲端尚未就緒，暫不可儲存'}｜${h(t.name)}｜本版沿用既有權限，尚非獨立帳號驗證</p>`;
     if(active==='dashboard'){b+=panel('全體教育訓練總覽',`<p class="text-xs text-slate-500">${isValidDateString(state.progressBaselineDate)?'進度自 '+formatTwDate(state.progressBaselineDate)+' 起算（全體基準日，個別覆寫者另有標示；到職較晚者以到職日起算）':'進度以各學員到職日起算（尚未設定全體基準日，可於主管後台學員管理設定）'}</p>`+lines(people().map(p=>line(`${p.name}｜${pct(p)}%｜${effectiveProgressStartDate(p)?overdue(p).length?'🔴 逾期 '+overdue(p).length+' 項':'🟢 無逾期':'⚪ 未設定起算日'}｜起算：${progressStartSourceLabel(p)}｜待培訓 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.checked&&!p.entries[i.id]?.trainerChecked).length}｜待主任 ${TRAINING_ITEMS.filter(i=>p.entries[i.id]?.trainerChecked&&!p.entries[i.id]?.directorChecked).length}`,btn('查看','select:'+p.id)))) +dashboardAlerts()+`<p>待批改考卷：${Object.values(state.submissions).filter(s=>!s.essayGraded).length} 份</p>`);}
     if(active==='schedule'||active==='today'){const plans=personal('plan').sort((a,b)=>a.date.localeCompare(b.date));b+=panel('學習排程', (admin?field('vdate','排程起始日','date',getTodayString())+field('vminutes','每天訓練分鐘','number','60')+field('vunit','每項預估分鐘','number','20')+btn('依未完成項目產生排程','generate'):'')+lines(plans.flatMap(p=>p.items.map(i=>line(`${p.date}｜${TRAINING_ITEMS.find(x=>x.id===i)?.item||i}｜${t.entries[i]?.checked?'完成':'待學習'}`))))+`<p class="text-xs">未排程項目：${todo(t).length}；逾期：${overdue(t).length}（${progressStartSourceLabel(t)}）。排程按日曆日分配，休假須另行調整。</p>`);}
@@ -4245,7 +4249,29 @@ html[data-v10theme=blue] #mainHeader{background:#12325a!important;border-color:#
     if(op==='practiceSave'){const score=Number(val('vscore')),pass=Number(val('vpass'));if(!val('vscore')||!val('vpass')||![score,pass].every(x=>Number.isFinite(x)&&x>=0&&x<=100))throw Error('分數須介於 0–100');await v8save(uid(),{kind:'practice',traineeId:tid(),title,score,pass,note:val('vnote')});}
     if(op==='certSave')await v8save('cert_'+tid()+'_'+encodeURIComponent(title),{kind:'cert',traineeId:tid(),title,status:val('vstatus')});
     if(op==='repeatSave'){const cycle=Number(val('vcycle'));if(!date||!Number.isInteger(cycle)||cycle<0)throw Error('請確認日期及週期');await v8save(uid(),{kind:'repeat',title,date,cycle});}
-    if(op==='repeatDone')await v8save('repeatdone_'+id+'_'+tid(),{kind:'repeatdone',traineeId:tid(),date:getTodayString()},false);
+    if(op==='legacyRepeatRemove'||op==='legacyRepeatRestore'){
+      if(!state.isAdminAuthenticated)throw Error('需要主管登入');
+      if(!v8ready)throw Error('雲端尚未連線');
+      const record=v8records[id], removing=op==='legacyRepeatRemove';
+      if(!record||record.kind!=='repeat')throw Error('只可移除或復原既有複訓（舊資料）');
+      if(!!record.removed===removing) return;
+      if(!window.confirm((removing?'確定移除舊複訓「':'確定復原舊複訓「')+record.title+'」？'+(removing?'所有適用學員將不再看到此任務，歷史完成紀錄會保留。':'任務將重新顯示並納入逾期提醒。')))return;
+      const stamp=new Date().toISOString();
+      await runTransaction(state.db,async tx=>{
+        const ref=v8ref(id),snap=await tx.get(ref);
+        if(!snap.exists()||snap.data().kind!=='repeat')throw Error('舊複訓不存在');
+        if(!!snap.data().removed===removing)return;
+        tx.set(ref,{removed:removing,updatedAt:stamp,removedAt:removing?stamp:null},{merge:true});
+        tx.set(v8ref('audit_'+uid()),{kind:'audit',target:id,actor:'主管（共用帳號）',action:removing?'移除舊複訓':'復原舊複訓',at:stamp,before:JSON.stringify(snap.data())});
+      });
+      showToast(removing?'已移除舊複訓（可復原）':'已復原舊複訓');
+      return;
+    }
+    if(op==='repeatDone'){
+      const r=v8records[id];
+      if(!r||!['repeat','repeatTask'].includes(r.kind)||r.removed||!repeatTargets(r).some(p=>p.id===tid()))throw Error('此複訓已移除或不適用目前學員');
+      await v8save('repeatdone_'+id+'_'+tid(),{kind:'repeatdone',traineeId:tid(),date:getTodayString()},false);
+    }
 
     if(op==='customSave'){const ct=val('vcustomtitle');if(!ct)throw Error('請輸入自訂項目名稱');await v8save(uid(),{kind:'customItem',title:ct,category:val('vcustomcat')});renderV8(true);}
     if(op==='customDel'){await v8save(id,{kind:'customItemDeleted',deleted:true});renderV8(true);}
